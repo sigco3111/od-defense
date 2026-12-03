@@ -239,7 +239,7 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 @media (max-width:600px) { #castle-view { height:230px; object-fit:cover; object-position:center; } }
 
 /* 세력별 성 개수 (세계맵 상단) */
-#map-factions { position:absolute; top:46px; left:8px; z-index:6; display:flex; gap:4px 8px; flex-wrap:wrap; max-width:calc(100% - 16px);
+#map-factions { position:absolute; bottom:68px; left:50%; transform:translateX(-50%); z-index:6; justify-content:center; width:max-content; display:flex; gap:4px 8px; flex-wrap:wrap; max-width:calc(100% - 16px);
   background:rgba(24,16,10,.82); border:1px solid #8a6a2e; border-radius:6px; padding:3px 8px; font-size:12px; color:#d8cfae; pointer-events:none; }
 #map-factions span { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
 #map-factions span.me { color:#f1d98a; }
@@ -269,3 +269,14 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 .d-box h4 { margin:0 0 4px; color:#e8c96a; font-size:13px; }
 .d-box.wide { grid-column:1/-1; }
 .d-log { font-size:12px; line-height:1.5; max-height:130px; overflow:auto; } .d-log b { color:#e8c96a; }
+
+/* 위임 세부 설정 */
+#deleg-cfg { position:absolute; right:8px; top:134px; z-index:6; padding:6px 12px; font-size:12px; pointer-events:auto; }
+.overlay-box.deleg { max-width:340px; width:92%; }
+.deleg h3 { margin:0 0 8px; color:#f1d98a; font-size:16px; }
+.dg-label { color:#b8a888; font-size:12px; margin:8px 0 4px; }
+.dg-row { display:flex; flex-wrap:wrap; gap:6px; }
+.deleg .chip { padding:6px 10px; border:1px solid #8a6d2f; border-radius:12px; font-size:13px; color:#b8a888; background:rgba(29,21,14,.85); cursor:pointer; }
+.deleg .chip.on { background:#8a6d2f; color:#fff2cc; font-weight:bold; }
+.dg-note { font-size:11px; color:#9a8a68; margin:8px 0; line-height:1.4; }
+.dg-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }

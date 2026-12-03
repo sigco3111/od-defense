@@ -47,6 +47,7 @@ const MapScreen = {
     const sm = document.getElementById('strat-mode');
     const syncMode = ()=>{ const cur = State.stratMode(); sm.innerHTML = '<em>위임 신중도</em>' + Object.entries(State.STRAT_MODES).map(([k,v])=>`<span data-m="${k}" class="${k===cur?'on':''}">${v.ko}</span>`).join(''); sm.querySelectorAll('span').forEach(el=>el.onclick=()=>{ try { localStorage.setItem('od-strat-mode', el.dataset.m); } catch (e) {} syncMode(); const m=State.STRAT_MODES[el.dataset.m]; this.toast(`위임 신중도 ${m.ko}: 전력이 수비의 ${m.margin}배 이상일 때 하루 ${m.per}회까지 공격`); }); };
     syncMode();
+    { const gear = document.createElement('button'); gear.id='deleg-cfg'; gear.className='pill'; gear.textContent='위임 설정'; sm.after(gear); gear.onclick = ()=>this.showDelegCfg(); }
     document.getElementById('btn-endday').onclick = ()=>{
       if (typeof Sfx!=='undefined') Sfx.play('day');
       let acts = null; if (stratOn()) acts = State.delegate();
@@ -578,6 +579,25 @@ const MapScreen = {
     if (!t) { t = document.createElement('div'); t.id='map-toast'; document.body.appendChild(t); }
     t.textContent = msg; t.classList.add('show');
     clearTimeout(this._tt); this._tt = setTimeout(()=>t.classList.remove('show'), 6000);
+  },
+  showDelegCfg() {
+    const old = document.getElementById('deleg-ov'); if (old) old.remove();
+    const ov = document.createElement('div'); ov.id='deleg-ov'; ov.className='overlay';
+    const ITEMS = [['raid','침공 증원'],['build','시설 건설'],['research','연구'],['hero','영웅 고용'],['hire','유닛 고용'],['attack','공격·점령']];
+    const FOCUS = [['balanced','균형'],['build','시설 우선'],['research','연구 우선'],['hire','고용 우선']];
+    const draw = ()=>{
+      const c = State.delegSettings();
+      ov.innerHTML = `<div class="overlay-box deleg"><h3>전략 위임 설정</h3>
+        <div class="dg-label">우선순위</div><div class="dg-row">${FOCUS.map(([k,v])=>`<span data-f="${k}" class="chip ${c.focus===k?'on':''}">${v}</span>`).join('')}</div>
+        <div class="dg-label">위임할 항목 (끄면 직접 관리)</div><div class="dg-row">${ITEMS.map(([k,v])=>`<span data-k="${k}" class="chip ${c[k]?'on':''}">${v}</span>`).join('')}</div>
+        <div class="dg-note">시설 우선: 예비비를 줄이고 건설을 늘림 · 연구 우선: 공방·연구를 먼저, 파편을 영웅 몫으로 남기지 않음 · 고용 우선: 하루 고용 수 +2</div>
+        <div class="dg-actions"><button class="btn primary" id="dg-all">모두 위임</button><button class="btn ghost" id="dg-close">닫기</button></div></div>`;
+      ov.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{ State.setDelegSettings({focus:e.dataset.f}); draw(); });
+      ov.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{ const k=e.dataset.k; State.setDelegSettings({[k]: State.delegSettings()[k]?0:1}); draw(); });
+      ov.querySelector('#dg-all').onclick = ()=>{ State.setDelegSettings({raid:1,build:1,research:1,hero:1,hire:1,attack:1,focus:'balanced'}); try { localStorage.setItem('od-strategy','1'); } catch (e) {} ov.remove(); App.refresh(); setTimeout(()=>MapScreen.toast('모두 위임: 침공·시설·연구·영웅·고용·공격을 AI가 맡습니다'),80); };
+      ov.querySelector('#dg-close').onclick = ()=>ov.remove();
+    };
+    draw(); document.getElementById('ui').appendChild(ov);
   },
   showLog() {
     const panel=document.getElementById('castle-panel');

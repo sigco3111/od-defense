@@ -21,7 +21,7 @@ Object.assign(State, {
   },
   _aiOwned(nid) { return CASTLES.filter(c=>this.s.castles[c.id].owner===nid); },
   _aiBorder(c, nid) { return this.neighbors(c.id).some(n=>this.s.castles[n].owner!==nid); },
-  _aiCap(c, nid) { return c.capital ? 18 : (this._aiBorder(c,nid) ? 16 : 8); },
+  _aiCap(c, nid) { return c.capital ? 24 : (this._aiBorder(c,nid) ? 22 : 10); },
   /* 하루 운영: 수입 → 유지비 → 시설 → 연구 → 영웅 → 병력 보충 */
   _aiEconomy(nid) {
     const s = this.s, A = this._aiState(nid), owned = this._aiOwned(nid);
@@ -29,24 +29,28 @@ Object.assign(State, {
     const dm = ((typeof DIFF_MOD!=='undefined' && DIFF_MOD[s.nation]) || {ai:1}).ai;   // 선택한 국가 난이도(수입 효율)
     let g=0, a=0;
     for (const c of owned) { const f = s.castles[c.id].facilities; g += 30+(f.market||0)*60; a += 20+(f.aude_mine||0)*40; }
-    A.gold += g*dm; A.aude += a*dm; A.shards += owned.length*0.08;
+    A.gold += g*dm; A.aude += a*dm; A.shards += Math.min(owned.length,10)*0.035;   // 파편은 점령·전투로만 얻는 희소 자원 (성 10개 이상은 증가 없음)
     let up = 0; for (const c of owned) up += this._gList(s.castles[c.id].garrison).length*2;
     A.gold = Math.max(0, A.gold-up);
     // 시설: 하루 최대 2건
     const cap = owned.find(c=>c.capital) || owned[0];
-    for (let k=0;k<2;k++) {
+    const hasW = owned.some(c=>(s.castles[c.id].facilities.workshop||0)>0), maxW = Math.max(...owned.map(c=>s.castles[c.id].facilities.workshop||0));
+    const hasPub = owned.some(c=>(s.castles[c.id].facilities.pub||0)>0);
+    for (let k=0;k<3;k++) {
       let best=null;
       for (const c of owned) {
         const f = s.castles[c.id].facilities;
         for (const fid of ['market','aude_mine','workshop','pub','wall']) {
           const lv = f[fid]||0, F = FACILITIES[fid]; if (lv >= F.max) continue;
           if (fid==='workshop' && (c.id!==cap.id || A.research[3])) continue;
-          if (fid==='pub' && (c.id!==cap.id || A.heroes.length >= Math.min(4, Math.floor(owned.length/3)+1))) continue;
+          if (fid==='pub' && (c.id!==cap.id || A.heroes.length >= Math.min(4, Math.floor(owned.length/4)+1))) continue;
           const cost = F.cost(lv+1).gold; if (A.gold - cost < 80) continue;
           let sc = {market:3, aude_mine:3, workshop:2.6, pub:2.3, wall:0}[fid];
           if (fid==='market'||fid==='aude_mine') sc -= lv*0.45;
           if (fid==='workshop') sc -= lv*0.3;
-          if (fid==='wall') sc = this._aiBorder(c,nid) ? 1.8 - lv*0.35 : -1;
+          if (fid==='workshop') sc = !hasW ? 5 : (!A.research[maxW] || maxW<3 ? 3.4 : -1);   // 연구 라인을 일찍 연다
+          if (fid==='pub') sc = (!hasPub ? 4.6 : -1);
+          if (fid==='wall') sc = this._aiBorder(c,nid) ? 2.0 - lv*0.3 : -1;
           if (sc>0 && (!best || sc>best.sc)) best = {c, fid, lv, cost, sc};
         }
       }
@@ -62,22 +66,23 @@ Object.assign(State, {
       break;
     }
     // 영웅 고용 (술집이 있는 성이 있고 상한 이내일 때). 가장 위협받는 국경 성에 배치
-    if (owned.some(c=>(s.castles[c.id].facilities.pub||0)>0) && A.heroes.length < Math.min(4, Math.floor(owned.length/3)+1)) {
+    if (owned.some(c=>(s.castles[c.id].facilities.pub||0)>0) && A.heroes.length < Math.min(4, Math.floor(owned.length/4)+1)) {
       const cand = HEROES.filter(h=>!A.heroes.includes(h.id) && A.gold-h.cost.gold>=150 && A.shards>=h.cost.shards)
         .sort((x,y)=>((x.role==='healer'&&!A.heroes.some(i=>HERO_BY_ID[i].role==='healer'))?-1:0)-((y.role==='healer'&&!A.heroes.some(i=>HERO_BY_ID[i].role==='healer'))?-1:0) || y.atk-x.atk);
       if (cand.length) {
         const h = cand[0]; A.gold -= h.cost.gold; A.shards -= h.cost.shards; A.heroes.push(h.id);
-        const spot = this._aiThreatOrder(nid, owned)[0] || cap;
+        const hc = c=>s.castles[c.id].garrison.filter(x=>(this._unitStat(x.unitId)||{}).hero).length;
+        const spot = this._aiThreatOrder(nid, owned).slice(0,4).sort((x,y)=>hc(x)-hc(y))[0] || cap;   // 위협받는 성들에 분산 배치
         s.castles[spot.id].garrison.push({unitId:h.id, count:1});
       }
     }
-    // 병력 보충: 하루 최대 4기, 해금된 유닛 중 역할 비율(근접6:원거리4:치유2)에 맞춰
+    // 병력 보충: 하루 최대 10기, 해금된 유닛 중 역할 비율(근접6:원거리4:치유2)에 맞춰
     const maxTier = A.research[3]?3 : A.research[2]?2 : A.research[1]?1 : 0;
     const pool = UNITS.filter(u=>!u.enemy && u.tier<=maxTier);
     const grp = u=>u.role==='healer'?'H':(u.role==='ranged'||u.role==='mage')?'R':'M';
     const value = u=>(u.hp*0.3+u.atk*4)/u.cost;
     const order = this._aiThreatOrder(nid, owned);
-    for (let n=0; n<4; n++) {
+    for (let n=0; n<10; n++) {
       let did=false;
       for (const c of order) {
         const cs = s.castles[c.id], list = this._gList(cs.garrison).filter(id=>!(this._unitStat(id)||{}).hero);
@@ -85,7 +90,10 @@ Object.assign(State, {
         const cnt = {M:0,R:0,H:0}; for (const id of list) if (UNIT_BY_ID[id]) cnt[grp(UNIT_BY_ID[id])]++;
         const tgt = {M:0.5, R:0.33, H:0.17};
         const kind = ['M','R','H'].map(k=>({k, d:tgt[k]*Math.max(list.length,6)-cnt[k]})).sort((x,y)=>y.d-x.d)[0].k;
-        const best = pool.filter(u=>grp(u)===kind).sort((x,y)=>y.tier-x.tier || value(y)-value(x))[0];
+        const have = {}; for (const id of list) have[id]=(have[id]||0)+1;
+        // 해금된 상위 2개 단계 중 이미 많이 가진 종류를 피해 다양하게 편성
+        const best = pool.filter(u=>grp(u)===kind && u.tier>=Math.max(0,maxTier-1)).sort((x,y)=>(have[x.id]||0)-(have[y.id]||0) || y.tier-x.tier || value(y)-value(x))[0]
+          || pool.filter(u=>grp(u)===kind).sort((x,y)=>y.tier-x.tier || value(y)-value(x))[0];
         if (!best || A.aude < best.cost+40) continue;
         if (total < capN) { A.aude -= best.cost; list.push(best.id); did=true; }
         else {

@@ -119,10 +119,19 @@ const State = {
   },
   /* 전략 위임 (확장판): 침공 증원 · 시설 다건 건설 · 연구 · 영웅 고용 · 균형 유닛 고용/편성. 신중도에 따라 투자 성향이 달라짐.
      신중=수입/방어 우선·예비비 많음, 보통=균형, 공격=군사(훈련소·공방·영웅) 우선·예비비 적음. 공격·점령은 delegateAttack이 담당. */
+  /* 위임 세부 설정: 항목별 포함/제외 + 우선순위 프리셋 (localStorage od-deleg) */
+  DELEG_DEFAULT: {raid:1, build:1, research:1, hero:1, hire:1, attack:1, focus:'balanced'},
+  delegSettings() {
+    let o = {}; try { o = JSON.parse(localStorage.getItem('od-deleg')||'{}')||{}; } catch (e) {}
+    const r = {...this.DELEG_DEFAULT, ...o};
+    if (!['balanced','build','research','hire'].includes(r.focus)) r.focus = 'balanced';
+    return r;
+  },
+  setDelegSettings(patch) { const r = {...this.delegSettings(), ...patch}; try { localStorage.setItem('od-deleg', JSON.stringify(r)); } catch (e) {} return r; },
   delegate() {
-    const s = this.s, acts = [], mode = this.stratMode();
+    const s = this.s, acts = [], mode = this.stratMode(), st = this.delegSettings(), fx = st.focus;
     const say = (m)=>{ acts.push(m); this.addLog('[위임] '+m); };
-    if (s.pendingRaid) {
+    if (s.pendingRaid && st.raid) {
       const pr = s.pendingRaid, c = CASTLE_BY_ID[pr.castleId];
       if (pr.cost <= s.aude*0.6) { this.resolveRaid(true); say(`${c.name} 침공에 아우데 ${pr.cost}로 증원`); }
       else { this.resolveRaid(false); say(`${c.name} 침공 증원비 ${pr.cost}가 과해 포기`); }
@@ -132,6 +141,9 @@ const State = {
       normal:  {gRes:1.0, aRes:1.0, hire:3, order:['aude_mine','market','wall','workshop','barracks','pub']},
       bold:    {gRes:0.6, aRes:0.7, hire:4, order:['barracks','aude_mine','workshop','pub','market','wall']},
     }[mode];
+    if (fx==='build') P.gRes *= 0.6;
+    if (fx==='hire') { P.hire += 2; P.aRes *= 0.6; }
+    if (fx==='research') { P.gRes *= 0.7; P.order = ['workshop'].concat(P.order); }
     const mine = this.playerCastles();
     let upkeep = 0; for (const c of mine) for (const g of s.castles[c.id].garrison) upkeep += g.count*2;
     const reserve = (upkeep*2 + 60) * P.gRes;
@@ -140,7 +152,7 @@ const State = {
     const stages = s.day < 12 ? [2] : s.day < 35 ? [2,3] : [2,3,4,5];
     const caps = {workshop:3, pub:1};
     let built = 0;
-    for (let guard=0; guard<6; guard++) {
+    for (let guard=0; guard<(st.build ? (fx==='build'?9:6) : 0); guard++) {
       let pick = null;
       // 핵심 시설 선행: 연구용 공방(수도) → 영웅용 술집(수도). 파편이 있을 때만 의미가 있음
       const cap = mine.find(c=>c.capital);
@@ -173,16 +185,16 @@ const State = {
     const heroes = s.heroes||[];
     const hasPub = mine.some(c=>(s.castles[c.id].facilities.pub||0)>0);
     const heroNext = HEROES.filter(h=>!heroes.includes(h.id)).sort((a,b)=>a.cost.shards-b.cost.shards)[0];
-    for (const t of [1,2,3]) {
+    for (const t of (st.research ? [1,2,3] : [])) {
       if (s.research[t]) continue;
       if (!this.canResearch(t)) break;
       const rc = RESEARCH_COST[t];
-      const keep = (hasPub && heroNext && heroes.length<3 && mode!=='cautious') ? heroNext.cost.shards : 0;
+      const keep = fx==='research' ? 0 : ((hasPub && heroNext && heroes.length<3 && mode!=='cautious') ? heroNext.cost.shards : 0);
       if (s.gold - rc.gold < reserve || s.shards - rc.shards < keep) break;
       this.doResearch(t); say(`${t}단계 유닛 연구 (◈${rc.gold} ✦${rc.shards})`);
     }
     // 3) 영웅: 술집이 있고 여유가 있으면 최대 3명 (힐러 역할 영웅 우선)
-    if (hasPub && heroNext && heroes.length < 3) {
+    if (st.hero && hasPub && heroNext && heroes.length < 3) {
       const cand = HEROES.filter(h=>!heroes.includes(h.id)).sort((a,b)=>(a.role==='healer' && !heroes.some(x=>HERO_BY_ID[x].role==='healer')?-1:0)-(b.role==='healer' && !heroes.some(x=>HERO_BY_ID[x].role==='healer')?-1:0) || a.cost.shards-b.cost.shards);
       const h = cand.find(x=>s.gold - x.cost.gold >= reserve*1.5 && s.shards >= x.cost.shards);
       if (h) { s.gold -= h.cost.gold; s.shards -= h.cost.shards; (s.heroes = s.heroes||[]).push(h.id); say(`영웅 ${h.ko} 고용 (◈${h.cost.gold} ✦${h.cost.shards})`); }
@@ -195,7 +207,7 @@ const State = {
     const bestOf = (g)=>pool.filter(u=>grp(u)===g).sort((a,b)=>b.tier-a.tier || value(b)-value(a))[0];
     const hasN = {M:0,R:0,H:0}; for (const id of s.formation) if (UNIT_BY_ID[id]) hasN[grp(UNIT_BY_ID[id])]++;
     let hired = 0;
-    for (let g=0; g<P.hire; g++) {
+    for (let g=0; g<(st.hire ? P.hire : 0); g++) {
       const deficit = ['M','R','H'].map(k=>({k, d:target[k]-hasN[k]})).sort((a,b)=>b.d-a.d)[0];
       if (deficit.d <= 0) break;
       const u = bestOf(deficit.k) || pool[0]; if (!u) break;
@@ -205,7 +217,7 @@ const State = {
       if (this.hireUnit(u.id)) { s.formation.push(u.id); hasN[grp(u)]++; hired++; say(`${u.ko} 고용 후 편성 (◆${u.cost})`); }
     }
     // 교체: 편성이 가득 찼고 더 높은 단계가 있으면 가장 싼 유닛 1기를 교체
-    if (hired===0 && s.formation.length>=12 && s.aude > 400*P.aRes) {
+    if (st.hire && hired===0 && s.formation.length>=12 && s.aude > 400*P.aRes) {
       const cheapest = s.formation.map((id,i)=>({id,i,u:UNIT_BY_ID[id]})).filter(x=>x.u).sort((a,b)=>a.u.tier-b.u.tier || a.u.cost-b.u.cost)[0];
       const up = bestOf(grp(cheapest.u));
       if (up && up.tier > cheapest.u.tier && this.hireUnit(up.id)) { s.formation[cheapest.i] = up.id; say(`${cheapest.u.ko} → ${up.ko} 교체 편성 (◆${up.cost})`); }
@@ -229,6 +241,7 @@ const State = {
   stratMode() { let m='normal'; try { m = localStorage.getItem('od-strat-mode')||'normal'; } catch (e) {} return this.STRAT_MODES[m]?m:'normal'; },
   delegateAttack() {
     const s = this.s, mode = this.STRAT_MODES[this.stratMode()];
+    if (!this.delegSettings().attack) return null;
     if ((s.delAtk||0) >= mode.per) return null;
     if (s.ap<=0 || !s.formation.length || s.over) return null;
     const SQ=3; let minCost=Infinity, tot=0;
@@ -285,6 +298,7 @@ const State = {
     if (!s.challenge && CASTLES.every(c=>s.castles[c.id].owner===s.nation)) { s.won = true; s.over = true; this.addLog('대륙을 통일했습니다!'); }
     this.save();
   },
+  RAID_K: 0.15,   // 침공군 전력 반영 비율 (플레이어 야전군 지원·성벽이 있다고 보고 낮춤)
   _enemyRaids() {
     const s = this.s;
     const diff = (typeof DIFF_MOD!=='undefined' && DIFF_MOD[s.nation]) || {raid:1};
@@ -304,7 +318,7 @@ const State = {
         } else {
           fromId = pick.id; sp = this._splitGarrison(s.castles[pick.id].garrison, 0.6, 2);
           if (sp.sent.length < 3) continue;
-          atkPower = sp.sent.reduce((a,id)=>a+this._uPow(id),0);
+          atkPower = sp.sent.reduce((a,id)=>a+this._uPow(id),0) * this.RAID_K;
           from = {name: CASTLE_BY_ID[pick.id].name, nation: s.castles[pick.id].owner};
         }
       } else {
@@ -354,6 +368,7 @@ const State = {
       fcs.garrison = this._gPack(rest).concat(heroes);
       cs.facilities = {aude_mine:0, market:0, workshop:0, barracks:0, wall:0, pub:0};
     } else cs.garrison = this._startingGarrison(from);
+    if (this.s.stats) this.s.stats.fall = (this.s.stats.fall||0)+1;
     this.addLog(`${c.name}이(가) ${NATIONS[from.nation].ko}에게 함락되었습니다!`);
     if (!this.playerCastles().length) { s.over = true; this.addLog('모든 성을 잃었습니다.'); }
   },
