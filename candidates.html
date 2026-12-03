@@ -212,7 +212,9 @@ async function renderCard(def) {
   let obj = null;
   try { obj = await def.make(); } catch (e) { console.warn(def.name, e); }
   if (!obj) return null;
-  obj.traverse?.((o) => { if (o.isMesh) { o.castShadow = true; } });
+  const junk = [];
+  obj.traverse?.((o) => { if (o.isMesh) { o.castShadow = true; } else if (o.isLine || o.isPoints) junk.push(o); });
+  junk.forEach(o => o.parent && o.parent.remove(o));
   scene.add(frame(obj));
   const cam = new THREE.PerspectiveCamera(34, 500 / 376, 0.1, 100);
   cam.position.set(2.7, 2.2, 2.7); cam.lookAt(0, 0.85, 0);
