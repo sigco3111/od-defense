@@ -602,7 +602,9 @@ const Battle3D = {
     scene.fog = new THREE.FogExp2(new THREE.Color(TH.fog), TH.fogD);
 
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -50, 200);
-    this.placeCam(opts.az ?? -58, opts.el ?? 34, opts.zoom ?? 1.52);
+    this.az = opts.az ?? -58; this.el = opts.el ?? 34; this.zoom = opts.zoom ?? 1.52;
+    this.placeCam(this.az, this.el, this.zoom);
+    this.attachInput(renderer.domElement);
 
     scene.add(new THREE.HemisphereLight(new THREE.Color(TH.hemi[0]), new THREE.Color(TH.hemi[1]), TH.hemi[2]));
     const sun = this.sun = new THREE.DirectionalLight(new THREE.Color(TH.sun), TH.sunI);
@@ -853,7 +855,7 @@ const Battle3D = {
     const seed = (this.opts.castleId || 'xx').split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
     const forced = new URLSearchParams(location.search).get('castle');
     // 고정 매핑: 수도=왕성형(⑦), 그 외 전부 장성형(⑤). ?castle=0|1|2 는 미리보기 오버라이드
-    const intactG = forced !== null && PREVIEW_CASTLES[+forced] ? PREVIEW_CASTLES[+forced]() : (this.opts.capital ? castleGridCitadel() : castleGridLong());
+    const intactG = forced !== null && PREVIEW_CASTLES[+forced] ? PREVIEW_CASTLES[+forced]() : (this.opts.capital ? castleGridGate() : castleGridWall());
     const ruinG = ruinify(cloneGrid(intactG), rngOf(seed * 31 + 5));
     // 성 전체(성벽·탑 포함)가 필드 사각 경계 안에 들어오도록 스케일·위치 클램프.
     // 고원(뒤쪽 2타일) 폭과 필드 깊이를 넘지 않게 축소하고, 뒤쪽 경계 안쪽에 우정렬.
@@ -984,6 +986,54 @@ const Battle3D = {
       geo.attributes.position.needsUpdate = true;
     };
     return pts;
+  },
+
+  /* 카메라 조작: 드래그=방위각/고도 회전, 휠·핀치=줌 */
+  attachInput(el) {
+    this.detachInput();
+    el.style.touchAction = 'none';
+    el.style.cursor = 'grab';
+    const st = this._input = { el, pts: new Map(), pinchD: 0 };
+    st.down = (e) => { st.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); el.setPointerCapture && el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; };
+    st.move = (e) => {
+      const p = st.pts.get(e.pointerId);
+      if (!p) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      p.x = e.clientX; p.y = e.clientY;
+      if (st.pts.size === 1) {
+        this.az += dx * 0.35;
+        this.el = Math.max(15, Math.min(70, this.el + dy * 0.25));
+        this.placeCam(this.az, this.el, this.zoom);
+      } else if (st.pts.size === 2) {
+        const [a, b] = [...st.pts.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (st.pinchD > 0) this.setZoom(this.zoom * (d / st.pinchD));
+        st.pinchD = d;
+      }
+    };
+    st.up = (e) => { st.pts.delete(e.pointerId); st.pinchD = 0; if (!st.pts.size) el.style.cursor = 'grab'; };
+    st.wheel = (e) => { e.preventDefault(); this.setZoom(this.zoom * (e.deltaY > 0 ? 0.92 : 1.087)); };
+    el.addEventListener('pointerdown', st.down);
+    el.addEventListener('pointermove', st.move);
+    el.addEventListener('pointerup', st.up);
+    el.addEventListener('pointercancel', st.up);
+    el.addEventListener('wheel', st.wheel, { passive: false });
+  },
+
+  detachInput() {
+    const st = this._input;
+    if (!st) return;
+    st.el.removeEventListener('pointerdown', st.down);
+    st.el.removeEventListener('pointermove', st.move);
+    st.el.removeEventListener('pointerup', st.up);
+    st.el.removeEventListener('pointercancel', st.up);
+    st.el.removeEventListener('wheel', st.wheel);
+    this._input = null;
+  },
+
+  setZoom(z) {
+    this.zoom = Math.max(0.8, Math.min(2.8, z));
+    this.placeCam(this.az, this.el, this.zoom);
   },
 
   placeCam(az, el, zoom) {
@@ -1140,6 +1190,7 @@ const Battle3D = {
 
   dispose() {
     this.active = false;
+    this.detachInput();
     if (this.scene) this.scene.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
       if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { if (m.map && !Object.values(this._sheets || {}).includes(m.map)) m.map.dispose(); m.dispose(); }); }
