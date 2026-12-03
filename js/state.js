@@ -82,7 +82,7 @@ const State = {
     return EDGES.filter(e=>e[0]===castleId||e[1]===castleId).map(e=>e[0]===castleId?e[1]:e[0]);
   },
   /* 전략 위임: 중간 수준 정책. 침공 증원 · 시설 1건 · 유닛 1기 고용. 공격/점령은 하지 않음. 반환: 이번 판단 목록 */
-  delegate() {
+  delegateBasic() {
     const s = this.s, acts = [];
     const say = (m)=>{ acts.push(m); this.addLog('[위임] '+m); };
     if (s.pendingRaid) {
@@ -112,6 +112,104 @@ const State = {
     if (pool.length && s.formation.length < 12 && s.aude > 250 + pool[0].cost) {
       const u = pool[0];
       if (this.hireUnit(u.id)) { s.formation.push(u.id); say(`${u.ko} 1기 고용 후 편성 (◆${u.cost})`); }
+    }
+    if (!acts.length) say('이번엔 조치 없음 (자원 보존)');
+    this.save();
+    return acts;
+  },
+  /* 전략 위임 (확장판): 침공 증원 · 시설 다건 건설 · 연구 · 영웅 고용 · 균형 유닛 고용/편성. 신중도에 따라 투자 성향이 달라짐.
+     신중=수입/방어 우선·예비비 많음, 보통=균형, 공격=군사(훈련소·공방·영웅) 우선·예비비 적음. 공격·점령은 delegateAttack이 담당. */
+  delegate() {
+    const s = this.s, acts = [], mode = this.stratMode();
+    const say = (m)=>{ acts.push(m); this.addLog('[위임] '+m); };
+    if (s.pendingRaid) {
+      const pr = s.pendingRaid, c = CASTLE_BY_ID[pr.castleId];
+      if (pr.cost <= s.aude*0.6) { this.resolveRaid(true); say(`${c.name} 침공에 아우데 ${pr.cost}로 증원`); }
+      else { this.resolveRaid(false); say(`${c.name} 침공 증원비 ${pr.cost}가 과해 포기`); }
+    }
+    const P = {
+      cautious:{gRes:1.8, aRes:1.4, hire:2, order:['market','aude_mine','wall','barracks','workshop','pub']},
+      normal:  {gRes:1.0, aRes:1.0, hire:3, order:['aude_mine','market','wall','workshop','barracks','pub']},
+      bold:    {gRes:0.6, aRes:0.7, hire:4, order:['barracks','aude_mine','workshop','pub','market','wall']},
+    }[mode];
+    const mine = this.playerCastles();
+    let upkeep = 0; for (const c of mine) for (const g of s.castles[c.id].garrison) upkeep += g.count*2;
+    const reserve = (upkeep*2 + 60) * P.gRes;
+    const border = (c)=>this.neighbors(c.id).some(n=>s.castles[n].owner!==s.nation);
+    // 1) 시설: 자원이 허락하는 만큼 (하루 최대 6건). 단계 상한은 일수에 따라 열림
+    const stages = s.day < 12 ? [2] : s.day < 35 ? [2,3] : [2,3,4,5];
+    const caps = {workshop:3, pub:1};
+    let built = 0;
+    for (let guard=0; guard<6; guard++) {
+      let pick = null;
+      outer: for (const lim of stages) for (const fid of P.order) {
+        let max = Math.min(lim, caps[fid]||5);
+        if (fid==='workshop') max = 3;
+        if (fid==='pub' && !mine.some(c=>c.capital)) continue;
+        for (const c of mine) {
+          if (fid==='wall' && !border(c)) continue;
+          if (fid==='pub' && !c.capital) continue;
+          if (fid==='workshop') { const need = [1,2,3].find(t=>!s.research[t]); if (!need) continue; if (mine.some(x=>(s.castles[x.id].facilities.workshop||0)>=need)) continue; if (!c.capital) continue; }
+          const lv = s.castles[c.id].facilities[fid]||0;
+          if (lv >= max) continue;
+          const cost = FACILITIES[fid].cost(lv+1).gold;
+          if (s.gold - cost >= reserve) { pick = {c,fid,lv,cost}; break outer; }
+        }
+      }
+      if (!pick) break;
+      s.gold -= pick.cost; s.castles[pick.c.id].facilities[pick.fid] = pick.lv+1; built++;
+      say(`${pick.c.name} ${FACILITIES[pick.fid].ko} Lv.${pick.lv+1} 건설 (◈${pick.cost})`);
+    }
+    // 2) 연구: 공방 보유 시 낮은 단계부터, 골드 예비비 유지. 파편은 영웅 몫을 남겨 둠(술집 있고 영웅 미고용이면 최소 4)
+    const heroes = s.heroes||[];
+    const hasPub = mine.some(c=>(s.castles[c.id].facilities.pub||0)>0);
+    const heroNext = HEROES.filter(h=>!heroes.includes(h.id)).sort((a,b)=>a.cost.shards-b.cost.shards)[0];
+    for (const t of [1,2,3]) {
+      if (s.research[t]) continue;
+      if (!this.canResearch(t)) break;
+      const rc = RESEARCH_COST[t];
+      const keep = (hasPub && heroNext && heroes.length<3 && mode!=='cautious') ? heroNext.cost.shards : 0;
+      if (s.gold - rc.gold < reserve || s.shards - rc.shards < keep) break;
+      this.doResearch(t); say(`${t}단계 유닛 연구 (◈${rc.gold} ✦${rc.shards})`);
+    }
+    // 3) 영웅: 술집이 있고 여유가 있으면 최대 3명 (힐러 역할 영웅 우선)
+    if (hasPub && heroNext && heroes.length < 3) {
+      const cand = HEROES.filter(h=>!heroes.includes(h.id)).sort((a,b)=>(a.role==='healer' && !heroes.some(x=>HERO_BY_ID[x].role==='healer')?-1:0)-(b.role==='healer' && !heroes.some(x=>HERO_BY_ID[x].role==='healer')?-1:0) || a.cost.shards-b.cost.shards);
+      const h = cand.find(x=>s.gold - x.cost.gold >= reserve*1.5 && s.shards >= x.cost.shards);
+      if (h) { s.gold -= h.cost.gold; s.shards -= h.cost.shards; (s.heroes = s.heroes||[]).push(h.id); say(`영웅 ${h.ko} 고용 (◈${h.cost.gold} ✦${h.cost.shards})`); }
+    }
+    // 4) 유닛: 12기 편성을 근접 6 / 원거리·마법 4 / 치유 2로 맞추고, 상위 단계가 열리면 약한 유닛을 교체
+    const pool = this.unlockedUnits();
+    const grp = (u)=>u.role==='healer'?'H':(u.role==='ranged'||u.role==='mage')?'R':'M';
+    const target = {M:6, R:4, H:2};
+    const value = (u)=>(u.hp*0.3+u.atk*4)/u.cost;
+    const bestOf = (g)=>pool.filter(u=>grp(u)===g).sort((a,b)=>b.tier-a.tier || value(b)-value(a))[0];
+    const hasN = {M:0,R:0,H:0}; for (const id of s.formation) if (UNIT_BY_ID[id]) hasN[grp(UNIT_BY_ID[id])]++;
+    let hired = 0;
+    for (let g=0; g<P.hire; g++) {
+      const deficit = ['M','R','H'].map(k=>({k, d:target[k]-hasN[k]})).sort((a,b)=>b.d-a.d)[0];
+      if (deficit.d <= 0) break;
+      const u = bestOf(deficit.k) || pool[0]; if (!u) break;
+      const room = s.formation.length < 12;
+      if (!room) break;
+      if (s.aude < 250*P.aRes + u.cost) break;
+      if (this.hireUnit(u.id)) { s.formation.push(u.id); hasN[grp(u)]++; hired++; say(`${u.ko} 고용 후 편성 (◆${u.cost})`); }
+    }
+    // 교체: 편성이 가득 찼고 더 높은 단계가 있으면 가장 싼 유닛 1기를 교체
+    if (hired===0 && s.formation.length>=12 && s.aude > 400*P.aRes) {
+      const cheapest = s.formation.map((id,i)=>({id,i,u:UNIT_BY_ID[id]})).filter(x=>x.u).sort((a,b)=>a.u.tier-b.u.tier || a.u.cost-b.u.cost)[0];
+      const up = bestOf(grp(cheapest.u));
+      if (up && up.tier > cheapest.u.tier && this.hireUnit(up.id)) { s.formation[cheapest.i] = up.id; say(`${cheapest.u.ko} → ${up.ko} 교체 편성 (◆${up.cost})`); }
+    }
+    // 부대 3기씩 섞어서 재배열: [근접,원거리,근접] [근접,치유,원거리] ...
+    {
+      const arr = s.formation.filter(id=>UNIT_BY_ID[id]);
+      const L = {M:[],R:[],H:[]}; for (const id of arr) L[grp(UNIT_BY_ID[id])].push(id);
+      for (const k in L) L[k].sort((a,b)=>UNIT_BY_ID[b].cost-UNIT_BY_ID[a].cost);
+      const nf = []; const pat = [['M','R','M'],['M','H','R'],['M','R','M'],['M','H','R']];
+      for (const sq of pat) for (const k of sq) { const id = L[k].shift() || L.M.shift() || L.R.shift() || L.H.shift(); if (id) nf.push(id); }
+      for (const k in L) while (L[k].length) nf.push(L[k].shift());
+      if (nf.length === arr.length) s.formation = nf.slice(0,12);
     }
     if (!acts.length) say('이번엔 조치 없음 (자원 보존)');
     this.save();
