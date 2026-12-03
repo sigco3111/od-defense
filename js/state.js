@@ -142,6 +142,15 @@ const State = {
     let built = 0;
     for (let guard=0; guard<6; guard++) {
       let pick = null;
+      // 핵심 시설 선행: 연구용 공방(수도) → 영웅용 술집(수도). 파편이 있을 때만 의미가 있음
+      const cap = mine.find(c=>c.capital);
+      if (cap) {
+        const f = s.castles[cap.id].facilities, need = [1,2,3].find(t=>!s.research[t]);
+        if (need && (f.workshop||0) < need && s.shards >= RESEARCH_COST[need].shards) { const cost = FACILITIES.workshop.cost((f.workshop||0)+1).gold; if (s.gold-cost >= reserve) pick = {c:cap, fid:'workshop', lv:f.workshop||0, cost}; }
+        const pubDay = mode==='cautious' ? 25 : 10;
+        if (!pick && !f.pub && s.day >= pubDay && (s.heroes||[]).length<3 && s.shards >= 4) { const cost = FACILITIES.pub.cost(1).gold; if (s.gold-cost >= reserve*1.5) pick = {c:cap, fid:'pub', lv:0, cost}; }
+      }
+      if (!pick)
       outer: for (const lim of stages) for (const fid of P.order) {
         let max = Math.min(lim, caps[fid]||5);
         if (fid==='workshop') max = 3;
