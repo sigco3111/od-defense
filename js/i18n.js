@@ -191,7 +191,7 @@ window.GAME_TITLE.full = (l)=> l==='en' ? GAME_TITLE.en + (GAME_TITLE.enSub?': '
     [/^(\d+)\. (.+?) → (.+)$/, (m, n, a, b) => n + '. ' + tr(a) + ' → ' + tr(b)],
     [/^파편 대륙$/, 'Fragment Continent']
   );
-  RX.push([/이\(가\)|을\(를\)|은\(는\)|와\(과\)|로\(으로\)/g, ''], [/예상 전력: /g, 'Estimated strength: ']);
+  RX.push([/^(.+?) 점령$/, '$1 captured'], [/(?<![가-힣]) 점령했습니다\./g, ' captured.'], [/^(.+?) ?\+ ?점령$/, '$1 captured'], [/이\(가\)|을\(를\)|은\(는\)|와\(과\)|로\(으로\)/g, ''], [/예상 전력: /g, 'Estimated strength: ']);
   Object.assign(EX, {'개발':'Develop'});
   const nmKeys = Object.keys(NM).sort((a, b) => b.length - a.length);
   const cache = new Map();
@@ -200,7 +200,8 @@ window.GAME_TITLE.full = (l)=> l==='en' ? GAME_TITLE.en + (GAME_TITLE.enSub?': '
     if (cache.has(s)) return cache.get(s);
     const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
     let r;
-    if (EX[core] !== undefined) r = EX[core];
+    if (core.includes(' | ') && !EX[core]) { r = core.split(' | ').map(tr).join(' | '); }
+    else if (EX[core] !== undefined) r = EX[core];
     else {
       r = core;
       for (const [re, rep] of RX) r = r.replace(re, rep);
