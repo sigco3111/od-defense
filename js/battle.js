@@ -484,19 +484,26 @@ const BattleScreen = {
     }
     }  // end 2D fallback (use3d === false)
     // 데미지 숫자
+    // 3D 모드의 오버레이 캔버스는 호스트 크기로 늘어나므로, 글자·말풍선은 y축을 역보정해 비율 유지
+    const stK = (this.cv.clientWidth/this.W) / ((this.cv.clientHeight||this.H*this.cv.clientWidth/this.W)/this.H) || 1;
+    const unst = (x,y)=>{ ctx.save(); ctx.translate(x,y); ctx.scale(1, 1/stK); ctx.translate(-x,-y); };
     for (const d of this.dmgNums) {
+      unst(d.x, d.y);
       ctx.fillStyle=d.color; ctx.font='bold 15px serif'; ctx.textAlign='center';
       ctx.fillText(d.text, d.x, d.y - (0.9-d.t)*40);
+      ctx.restore();
     }
     // 말풍선
     for (const b of this.bubbles) {
       const pos = this.toXY(b.unit.p, b.unit.lane);
+      unst(pos.x, pos.y);
       ctx.font='12px "Noto Serif KR",serif';
       const tw = ctx.measureText(b.text).width+14;
       ctx.fillStyle='rgba(255,250,235,0.95)';
       ctx.beginPath(); ctx.roundRect(pos.x-tw/2, pos.y-105, tw, 22, 6); ctx.fill();
       ctx.beginPath(); ctx.moveTo(pos.x-5, pos.y-84); ctx.lineTo(pos.x+5, pos.y-84); ctx.lineTo(pos.x, pos.y-74); ctx.fill();
       ctx.fillStyle='#3a2f22'; ctx.textAlign='center'; ctx.fillText(b.text, pos.x, pos.y-89);
+      ctx.restore();
     }
     // 영웅 어빌리티 카드 오버레이 (원작 Irawn 카드 방식)
     if (this.heroCard) {
