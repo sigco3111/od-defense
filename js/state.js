@@ -181,7 +181,7 @@ const State = {
   _enemyRaids() {
     const s = this.s;
     const diff = (typeof DIFF_MOD!=='undefined' && DIFF_MOD[s.nation]) || {raid:1};
-    const raidCh = 0.15 * diff.raid * (s.challenge ? 2.2 : 1);
+    const raidCh = 0.18 * diff.raid * (s.challenge ? 2.2 : 1);
     for (const c of this.playerCastles()) {
       if (Math.random() > raidCh) continue;  // 성당 반격 확률 (난이도 배율)
       const enemyNeighbors = this.neighbors(c.id).filter(n=>s.castles[n].owner!==s.nation);

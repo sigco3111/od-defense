@@ -80,7 +80,7 @@ const MapScreen = {
     ov.className = 'overlay'; ov.id = 'raid-overlay';
     ov.innerHTML = `<div class="overlay-box tut-box">
       <div class="overlay-title" style="font-size:22px">침공 경보</div>
-      <div class="tut-body">${pr.fromName}의 군대가 ${c.name}을(를) 공격했습니다.<br>수비군만으로는 막을 수 없습니다.<br>아우데 ◆${pr.cost}로 증원하면 막아낼 수 있습니다.</div>
+      <div class="tut-body">${pr.fromName}의 군대가 '${c.name}' 성을 공격했습니다.<br>수비군만으로는 막을 수 없습니다.<br>아우데 ◆${pr.cost}로 증원하면 막아낼 수 있습니다.</div>
       <div class="btnrow">
         <button class="btn primary" id="raid-yes" ${can?'':'disabled'}>증원 (◆${pr.cost})</button>
         <button class="btn ghost" id="raid-no">포기</button>
