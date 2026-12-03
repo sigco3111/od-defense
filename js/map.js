@@ -38,8 +38,27 @@ const MapScreen = {
     if (!this.view) this.resetView();
     this.draw();
     if (State.s.over) this.showEnding();
+    else if (State.s.pendingRaid) this.showRaid();
   },
   /* 캠페인 종료 연출: 통일 엔딩 / 멸망 */
+  showRaid() {
+    const pr = State.s.pendingRaid, c = CASTLE_BY_ID[pr.castleId];
+    if (!pr || document.getElementById('raid-overlay')) return;
+    const can = State.s.aude >= pr.cost;
+    const ov = document.createElement('div');
+    ov.className = 'overlay'; ov.id = 'raid-overlay';
+    ov.innerHTML = `<div class="overlay-box tut-box">
+      <div class="overlay-title" style="font-size:22px">침공 경보</div>
+      <div class="tut-body">${pr.fromName}의 군대가 ${c.name}을(를) 공격했습니다.<br>수비군만으로는 막을 수 없습니다.<br>아우데 ◆${pr.cost}로 증원하면 막아낼 수 있습니다.</div>
+      <div class="btnrow">
+        <button class="btn primary" id="raid-yes" ${can?'':'disabled'}>증원 (◆${pr.cost})</button>
+        <button class="btn ghost" id="raid-no">포기</button>
+      </div></div>`;
+    document.getElementById('ui').appendChild(ov);
+    const done = s=>{ State.resolveRaid(s); App.refresh(); };
+    document.getElementById('raid-yes').onclick = ()=>done(true);
+    document.getElementById('raid-no').onclick = ()=>done(false);
+  },
   showEnding() {
     const s = State.s, st = s.stats || {};
     const won = s.won;

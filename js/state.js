@@ -84,6 +84,7 @@ const State = {
   /* 하루 종료: 수입, 보급, 적 반격 */
   endDay() {
     const s = this.s;
+    if (s.pendingRaid) this.resolveRaid(false);   // 방치한 침공은 함락 처리
     const inc = this.dailyIncome();
     s.gold += inc.gold; s.aude += inc.aude;
     s.day++; s.ap = s.apMax;
@@ -143,12 +144,38 @@ const State = {
         if (this.s.stats) this.s.stats.repel++;
         this.addLog(`${c.name}: ${from.name}의 침공을 격퇴했습니다.`);
       } else {
-        cs.owner = from.nation;
-        cs.garrison = this._startingGarrison(from);
-        this.addLog(`${c.name}이(가) ${NATIONS[from.nation].ko}에게 함락되었습니다!`);
-        if (!this.playerCastles().length) { s.over = true; this.addLog('모든 성을 잃었습니다.'); }
+        // 직접 방어 지원: 하루 1건, 아우데로 증원하면 함락을 막을 수 있음 (결정은 맵 화면에서)
+        const cost = Math.max(20, Math.ceil((atkPower-defPower)*0.6));
+        if (!s.pendingRaid && s.aude >= cost) {
+          s.pendingRaid = {castleId:c.id, fromName:from.name, nation:from.nation, monsters:from.monsters||null, cost};
+          continue;
+        }
+        this._raidFall(c, from);
       }
     }
+  },
+  _raidFall(c, from) {
+    const s = this.s, cs = s.castles[c.id];
+    cs.owner = from.nation;
+    cs.garrison = this._startingGarrison(from);
+    this.addLog(`${c.name}이(가) ${NATIONS[from.nation].ko}에게 함락되었습니다!`);
+    if (!this.playerCastles().length) { s.over = true; this.addLog('모든 성을 잃었습니다.'); }
+  },
+  /* 대기 중인 침공 처리: support=true면 아우데로 증원해 방어 성공 */
+  resolveRaid(support) {
+    const s = this.s, pr = s.pendingRaid;
+    if (!pr) return;
+    s.pendingRaid = null;
+    const c = CASTLE_BY_ID[pr.castleId];
+    if (s.castles[c.id].owner !== s.nation) return;
+    if (support && s.aude >= pr.cost) {
+      s.aude -= pr.cost;
+      if (s.stats) s.stats.repel++;
+      this.addLog(`${c.name}: 아우데 ${pr.cost}로 증원해 ${pr.fromName}의 침공을 막아냈습니다.`);
+    } else {
+      this._raidFall(c, {name:pr.fromName, nation:pr.nation, monsters:pr.monsters});
+    }
+    this.save();
   },
   /* 일일 무작위 사건 (15%): 자원 변동 이벤트 */
   _dailyEvent() {
