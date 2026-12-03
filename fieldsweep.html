@@ -13,8 +13,12 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 while (!window.Battle3D) await sleep(100);
 
 const themeByNation = { seyr: 'snow', valheim: 'lava', monster: 'desert', arendel: 'grass' };
+const M_THEMES = { m1:'goblin', m2:'orc', m3:'wraith', m4:'abyss', m5:'altar', m6:'cave', m7:'swamp', m8:'colony' };
+const themeOf = (c) => M_THEMES[c.id] || themeByNation[c.nation] || 'grass';
+const ONLY = new URLSearchParams(location.search).get('only');
+const LIST = ONLY ? CASTLES.filter(c => c.id.startsWith(ONLY)) : CASTLES;
 const TW = 480, TH = 270, COLS = 6, PAD = 22;
-const rows = Math.ceil(CASTLES.length / COLS);
+const rows = Math.ceil(LIST.length / COLS);
 const sheet = document.getElementById('sheet');
 sheet.width = COLS * TW;
 sheet.height = rows * (TH + PAD);
@@ -25,15 +29,15 @@ ctx.fillRect(0, 0, sheet.width, sheet.height);
 const stub = { t: 1.0, units: [], dur: 1, durMax: 1 };
 const status = document.getElementById('status');
 
-for (let i = 0; i < CASTLES.length; i++) {
-  const c = CASTLES[i];
-  const theme = themeByNation[c.nation] || 'grass';
+for (let i = 0; i < LIST.length; i++) {
+  const c = LIST[i];
+  const theme = themeOf(c);
   status.textContent = `render ${c.id} ${c.name} (${theme})`;
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;left:-9999px;top:0;width:960px;height:540px';
   document.body.appendChild(host);
   try {
-    const ok = Battle3D.init(host, { theme, castleId: c.id, capital: !!c.capital });
+    const ok = Battle3D.init(host, { theme, castleId: c.id, capital: !!c.capital, boss: !!M_THEMES[c.id] });
     if (!ok) throw new Error('init false');
     await sleep(2800);              // GLB 소품 로딩 대기
     Battle3D.sync(stub);            // 1프레임 렌더
@@ -49,7 +53,7 @@ for (let i = 0; i < CASTLES.length; i++) {
   }
   host.remove();
 }
-status.textContent = 'DONE ' + CASTLES.length;
+status.textContent = 'DONE ' + LIST.length;
 </script>
 </body>
 </html>
