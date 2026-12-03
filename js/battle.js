@@ -177,6 +177,7 @@ const BattleScreen = {
     if (State.s.aude < cost) { this.flashEther(); return; }
     State.s.aude -= cost;
     sq.deployed = true;
+    if (typeof Sfx!=='undefined') Sfx.play('deploy');
     btn.classList.add('deployed');
     btn.querySelector('.sq-ready').textContent = '출전 완료';
     sq.forEach((id,j)=>{
@@ -255,10 +256,12 @@ const BattleScreen = {
           if (isHeal && u.stats.role==='healer') {
             const power = (wantSkill? u.stats.skill.power : 1) * 18;
             target.hp = Math.min(target.maxHp, target.hp + power);
+            if (typeof Sfx!=='undefined') Sfx.play('heal');
             this.addDmg(target, '+'+Math.round(power), '#4a9e4a');
             u.atkCd = u.stats.cd; if (wantSkill) u.skillCd = u.stats.skill.cd;
             u.anim='attack'; u.animStart=u.animT;
           } else if (u.stats.skill && wantSkill) {
+            if (typeof Sfx!=='undefined') Sfx.play('magic');
             this.useSkill(u, target);
             u.skillCd = u.stats.skill.cd; u.atkCd = u.stats.cd;
             u.anim='attack'; u.animStart=u.animT;
@@ -301,7 +304,9 @@ const BattleScreen = {
     if (target.invulnT>0) return;
     target.hp -= dmg;
     this.addDmg(target, '-'+dmg);
+    if (typeof Sfx!=='undefined') Sfx.play(u && u.stats && u.stats.role==='ranged' ? 'arrow' : 'sword');
     if (target.hp<=0) {
+      if (typeof Sfx!=='undefined') Sfx.play('die');
       target.anim='death'; target.animStart=target.animT;
       if (target.side==='foe') {
         this.defEther = Math.max(0, this.defEther - (target.stats.cost||50));
@@ -508,6 +513,7 @@ const BattleScreen = {
       if (State.s.stats) retreat ? State.s.stats.retreat++ : State.s.stats.lose++;
       State.addLog(`${castle.name} 공격 ${retreat?'후퇴':'실패'}.`);
     }
+    if (typeof Sfx!=='undefined') Sfx.play(win ? 'fanfare' : 'defeat');
     State.save();
     const overlay = document.createElement('div');
     overlay.className = 'overlay';

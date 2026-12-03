@@ -6,6 +6,7 @@ const App = {
     if (this.current && this.current.unmount) this.current.unmount();
     this.currentName = name; this.currentOpts = opts;
     this.current = this.screens[name];
+    if (typeof Bgm!=='undefined') Bgm.play(name==='battle' ? 'battle' : 'map');
     this.current.mount(document.getElementById('ui'), opts);
   },
   refresh() { this.show(this.currentName, this.currentOpts); },

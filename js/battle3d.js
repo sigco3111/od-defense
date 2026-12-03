@@ -1247,8 +1247,8 @@ const Battle3D = {
       let g = this.guideObjs.get(u);
       if (!g) { g = this.makeGuide(); this.guideObjs.set(u, g); }
       const h = Math.min(1.7, 0.35 + d * 0.13);
-      fill(g.glow, a, c, h, 0.11, 0.43, 0.75, 1.0, (k) => 0.03 + 0.26 * k * k);  // 글로우(넓고 약함)
-      fill(g.core, a, c, h, 0.032, 0.72, 0.90, 1.0, (k) => 0.08 + 0.5 * k);      // 코어(가늘고 밝음)
+      fill(g.glow, a, c, h, 0.088, 0.43, 0.75, 1.0, (k) => 0.024 + 0.21 * k * k);  // 글로우(넓고 약함)
+      fill(g.core, a, c, h, 0.026, 0.72, 0.90, 1.0, (k) => 0.064 + 0.4 * k);       // 코어(가늘고 밝음)
       g.glow.visible = g.core.visible = true;
       // 흐르는 빛 입자 2개: 곡선을 따라 이동
       for (let j = 0; j < 2; j++) {
@@ -1257,7 +1257,7 @@ const Battle3D = {
         const s = g.comets[j];
         s.position.copy(tmp);
         const f = 0.7 + 0.5 * hd;
-        s.scale.set(0.26 * f, 0.26 * f, 1);
+        s.scale.set(0.21 * f, 0.21 * f, 1);
         s.visible = true;
       }
       // 타겟 마커: 대상 머리 위 역삼각형, 위아래로 살짝 흔들림

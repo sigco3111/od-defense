@@ -26,7 +26,7 @@ const MapScreen = {
     this.resize();
     this._onResize = ()=>this.resize();
     window.addEventListener('resize', this._onResize);
-    document.getElementById('btn-endday').onclick = ()=>{ State.endDay(); App.refresh(); };
+    document.getElementById('btn-endday').onclick = ()=>{ if (typeof Sfx!=='undefined') Sfx.play('day'); State.endDay(); App.refresh(); };
     document.getElementById('btn-army').onclick = ()=>App.show('formation');
     document.getElementById('btn-log').onclick = ()=>this.showLog();
     this.attachInput();

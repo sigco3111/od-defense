@@ -196,3 +196,9 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 .ending-stats div { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(232,201,106,0.25); padding: 4px 2px; }
 .ending-stats span { color: #b8a888; font-size: 13px; }
 .ending-stats b { color: #e8c96a; }
+
+/* 음향 토글 */
+#btn-sound { position: fixed; right: 8px; bottom: 8px; z-index: 60; font: 11px/1 serif; letter-spacing: 1px;
+  color: #b8a888; background: rgba(20,14,8,0.75); border: 1px solid rgba(232,201,106,0.4);
+  border-radius: 10px; padding: 5px 9px; cursor: pointer; }
+#btn-sound:active { transform: scale(0.96); }
