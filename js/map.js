@@ -26,7 +26,7 @@ const MapScreen = {
     document.getElementById('btn-army').onclick = ()=>App.show('formation');
     document.getElementById('btn-log').onclick = ()=>this.showLog();
     this.cv.addEventListener('click', e=>this.onTap(e));
-    if (!this.bg) { this.bg = new Image(); this.bg.src = 'assets/bg/world.jpg'; this.bg.onload = ()=>this.draw(); }
+    if (!this.bg) { this.bg = new Image(); this.bg.src = 'assets/bg/world.jpg'; this.bg.onload = ()=>{ this.computePositions(); this.draw(); }; }
     this.draw();
   },
   resize() {
@@ -36,7 +36,15 @@ const MapScreen = {
   },
   computePositions() {
     const W=this.cv.width, H=this.cv.height;
-    for (const c of CASTLES) this.castlePos[c.id] = {x: c.x/100*W, y: c.y/100*H};
+    // contain-fit rect와 같은 기준으로 좌표 매핑 (모바일 세로 화면에서도 성이 잘리지 않게)
+    let r = {dx:0, dy:0, dw:W, dh:H};
+    if (this.bg && this.bg.naturalWidth) {
+      const ir = this.bg.naturalWidth/this.bg.naturalHeight;
+      if (W/H > ir) { r.dh=H; r.dw=H*ir; r.dx=(W-r.dw)/2; }
+      else { r.dw=W; r.dh=W/ir; r.dy=(H-r.dh)/2; }
+    }
+    this.bgRect = r;
+    for (const c of CASTLES) this.castlePos[c.id] = {x: r.dx + c.x/100*r.dw, y: r.dy + c.y/100*r.dh};
   },
   /* 원작 스타일 미니 성 아이콘 */
   drawCastle(ctx, x, y, color, capital, mine) {
@@ -81,21 +89,22 @@ const MapScreen = {
     const W=this.cv.width, H=this.cv.height;
     // 배경: 대륙 이미지 cover
     if (this.bg && this.bg.complete && this.bg.naturalWidth) {
-      const ir = this.bg.naturalWidth/this.bg.naturalHeight, cr = W/H;
-      let dw,dh,dx,dy;
-      if (ir>cr) { dh=H; dw=H*ir; dx=(W-dw)/2; dy=0; } else { dw=W; dh=W/ir; dx=0; dy=(H-dh)/2; }
-      ctx.drawImage(this.bg,dx,dy,dw,dh);
+      const r = this.bgRect || {dx:0,dy:0,dw:W,dh:H};
+      ctx.drawImage(this.bg, r.dx, r.dy, r.dw, r.dh);
       // 살짝 어둡게 (UI 가독성)
       ctx.fillStyle='rgba(20,14,8,0.18)'; ctx.fillRect(0,0,W,H);
     } else { ctx.fillStyle='#241b12'; ctx.fillRect(0,0,W,H); }
     // 지역 라벨
-    ctx.fillStyle='rgba(60,40,20,0.75)'; ctx.font='italic 13px "Noto Serif KR",serif'; ctx.textAlign='center';
-    ctx.fillText('서풍 평원', W*0.14, H*0.72);
-    ctx.fillText('파편 산맥', W*0.50, H*0.47);
-    ctx.fillText('북부 설원', W*0.47, H*0.10);
-    ctx.fillText('동부 황야', W*0.84, H*0.52);
+    ctx.font='italic 14px "Noto Serif KR",serif'; ctx.textAlign='center';
+    ctx.lineWidth=3; ctx.strokeStyle='rgba(20,14,8,0.8)';
+    for (const [txt,fx,fy] of [['서풍 평원',0.14,0.72],['파편 산맥',0.50,0.47],['북부 설원',0.47,0.10],['동부 황야',0.84,0.52]]) {
+      const lx=W*fx, ly=H*fy;
+      ctx.strokeText(txt, lx, ly);
+      ctx.fillStyle='rgba(240,225,190,0.9)';
+      ctx.fillText(txt, lx, ly);
+    }
     // 길 (점선)
-    ctx.strokeStyle='rgba(110,40,30,0.8)'; ctx.lineWidth=2; ctx.setLineDash([6,5]);
+    ctx.strokeStyle='rgba(150,50,35,0.9)'; ctx.lineWidth=2.5; ctx.setLineDash([7,5]);
     for (const [a,b] of EDGES) {
       const pa=this.castlePos[a], pb=this.castlePos[b];
       if (!pa||!pb) continue;
