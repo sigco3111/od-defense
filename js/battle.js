@@ -37,8 +37,21 @@ const BattleScreen = {
     // 지형 테마 (수비 성 국가별): 원작처럼 사막/설원/용암/초원 보드
     const themeByNation = {seyr:'snow', valheim:'lava', monster:'desert', arendel:'grass'};
     this.theme = themeByNation[castle.nation] || 'grass';
-    this.boss = this.castleId === 'm4';   // 파편 심연: 보스 거점 (전용 심연 필드)
-    if (this.boss) this.theme = 'abyss';
+    // 몬스터 거점 전용 테마 + 입장 배너
+    const M_THEMES = {m1:'goblin', m2:'orc', m3:'wraith', m4:'abyss', m5:'altar', m6:'cave', m7:'swamp', m8:'colony'};
+    const M_BANNERS = {
+      m1:['몬스터 거점', '잡동사니와 욕심이 쌓인 소굴', '#c8a04a'],
+      m2:['몬스터 거점', '전쟁의 뿔피리가 울린다', '#ff8a4a'],
+      m3:['몬스터 거점', '망자의 속삭임이 스민다', '#8ab8e8'],
+      m4:['심연 몬스터 거점', '심연의 주인이 모습을 드러낸다', '#8a4aff'],
+      m5:['몬스터 거점', '꺼지지 않는 제불이 타오른다', '#d08a4a'],
+      m6:['몬스터 거점', '울음소리가 메아리친다', '#6a8ac8'],
+      m7:['몬스터 거점', '가시가 발목을 잡는다', '#7ac86a'],
+      m8:['몬스터 거점', '파편이 대지를 잠식한다', '#8a4aff'],
+    };
+    this.mBanner = M_BANNERS[this.castleId] || null;
+    this.boss = !!this.mBanner;   // 몬스터 거점: 전용 테마 + 보스급 성 스케일
+    if (M_THEMES[this.castleId]) this.theme = M_THEMES[this.castleId];
     // 3D 뷰 초기화 (실패 시 2D 폴백)
     this.use3d = false;
     if (window.Battle3D) {
@@ -93,11 +106,11 @@ const BattleScreen = {
     this.loop = this.loop.bind(this);
     this.alive = true;
     requestAnimationFrame(this.loop);
-    // 보스 인트로 배너 (파편 심연)
-    if (this.boss) {
+    // 몬스터 거점 인트로 배너
+    if (this.mBanner) {
       const bi = document.createElement('div');
       bi.id = 'boss-intro';
-      bi.innerHTML = `<div class="boss-intro-box"><div class="boss-intro-label">심연 몬스터 거점</div><div class="boss-intro-name">파편 심연</div><div class="boss-intro-sub">심연의 주인이 모습을 드러낸다</div></div>`;
+      bi.innerHTML = `<div class="boss-intro-box"><div class="boss-intro-label">${this.mBanner[0]}</div><div class="boss-intro-name" style="text-shadow:0 0 26px ${this.mBanner[2]}, 0 0 60px ${this.mBanner[2]}">${castle.name}</div><div class="boss-intro-sub">${this.mBanner[1]}</div></div>`;
       document.getElementById('battle-wrap').appendChild(bi);
       setTimeout(() => bi.remove(), 3000);
     }

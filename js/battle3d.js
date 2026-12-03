@@ -49,7 +49,49 @@ const THEMES = {
     top: ['#5c4a72', '#534265', '#665380', '#4b3c5e'], forest: ['#463a5a', '#3d3350'], dirt: ['#6e5a7e', '#655072', '#776388'], stone: ['#4a3f5c', '#433755', '#50455f'],
     canopy: ['#3a7a4a', '#2f6a40', '#458a52'], trunk: '#3a3346', tree: 'cactus', deco: 'drystone',
     water: { kind: 'water', color: '#7a4ad0', bed: '#3a2a55', opacity: 0.8 },
-    sky: ['#160b26', '#46266a'], fog: '#241637', fogD: 0.013, sun: '#c9a8ff', sunI: 2.1, hemi: ['#a88ae0', '#241a36', 0.8], pos: [-9, 13, 8], particle: 'void', frame: '#221832', exposure: 1.08, lights: 'abyss',
+    sky: ['#160b26', '#46266a'], fog: '#241637', fogD: 0.013, sun: '#c9a8ff', sunI: 2.1, hemi: ['#a88ae0', '#241a36', 0.8], pos: [-9, 13, 8], particle: 'void', frame: '#221832', exposure: 1.08, lights: 0x9a5aff, glow: 0x8a4aff, ring: 'mv:crystal_purple',
+  },
+  goblin: {
+    top: ['#d4b86e', '#c8ac62', '#bea058', '#e0c67c'], forest: ['#b09a54', '#a38d4c'], dirt: ['#b08c50', '#a6824a', '#bb9656'], stone: ['#9d7f47', '#8f7340', '#a98a4e'],
+    canopy: ['#4f9a4e', '#5aa95a', '#448a45'], trunk: '#4f9a4e', tree: 'cactus', deco: 'drystone',
+    water: { kind: 'water', color: '#3fb7c8', bed: '#e7d08e', opacity: 0.72 },
+    sky: ['#e8bd80', '#f8e2ba'], fog: '#eed3a2', fogD: 0.012, sun: '#ffedc2', sunI: 2.8, hemi: ['#ffe6bc', '#8d6b3a', 0.95], pos: [-10, 15, 7], particle: 'dust', frame: '#59422a', exposure: 1.05, glow: 0xffc86a,
+  },
+  orc: {
+    top: ['#a06a48', '#956040', '#ab7450', '#8a5a3c'], forest: ['#7a4e36', '#6f4630'], dirt: ['#8a5638', '#7e4e33', '#965e3e'], stone: ['#6e4a34', '#644430', '#785138'],
+    canopy: ['#4a7a3e', '#3f6a36'], trunk: '#4a3527', tree: 'spike', deco: 'drystone',
+    water: { kind: 'water', color: '#7a5a3a', bed: '#4a3626', opacity: 0.85 },
+    sky: ['#2e140e', '#7a3a20'], fog: '#3c1c12', fogD: 0.013, sun: '#ffb88a', sunI: 2.2, hemi: ['#e89a6a', '#331812', 0.85], pos: [-9, 13, 8], particle: 'ember', frame: '#2a1812', exposure: 1.1, glow: 0xff8a4a,
+  },
+  wraith: {
+    top: ['#9aa4b4', '#8d97a8', '#a6b0c0', '#848e9e'], forest: ['#6a7488', '#5f6a7e'], dirt: ['#7a8494', '#717b8b', '#84909f'], stone: ['#5f6879', '#566073', '#6a7488'],
+    canopy: ['#4a5568', '#3e4a5c'], trunk: '#4a4340', tree: 'spike', deco: 'drystone',
+    water: { kind: 'ice', color: '#b8d8e8', bed: '#d8e4ee', opacity: 0.85 },
+    sky: ['#12161f', '#2e3a50'], fog: '#1e2534', fogD: 0.014, sun: '#c8d8f0', sunI: 1.8, hemi: ['#a8bcd8', '#1c2230', 0.75], pos: [-9, 13, 9], particle: 'mist', frame: '#161c28', exposure: 1.0, lights: 0x8ac8e8, glow: 0x8ab8e8, ring: 'mv:crystal_white',
+  },
+  altar: {
+    top: ['#4a3a3e', '#423236', '#534046', '#3c2e33'], forest: ['#33282c', '#2d2327'], dirt: ['#3a2c30', '#33272b', '#433338'], stone: ['#2c2226', '#261e22', '#33282c'],
+    canopy: ['#c8863a', '#e0a04a'], trunk: '#2a2124', tree: 'spike', deco: 'drystone',
+    water: { kind: 'water', color: '#8a4ad0', bed: '#2e2038', opacity: 0.85 },
+    sky: ['#160d12', '#3e2030'], fog: '#1e1216', fogD: 0.013, sun: '#ffc98a', sunI: 2.2, hemi: ['#e8b87a', '#241218', 0.85], pos: [-9, 12, 8], particle: 'ember', frame: '#1c1216', exposure: 1.1, lights: 0xd08a4a, glow: 0xd08a4a, ring: 'mv:crystal_purple',
+  },
+  cave: {
+    top: ['#3d3a44', '#36333d', '#45424e', '#302d36'], forest: ['#2a2731', '#252229'], dirt: ['#332f3a', '#2e2a34', '#3a3641'], stone: ['#26232c', '#211f27', '#2d2a33'],
+    canopy: ['#4a5a7a', '#3e4c68'], trunk: '#28242e', tree: 'spike', deco: 'drystone',
+    water: { kind: 'water', color: '#2a4a6a', bed: '#161c26', opacity: 0.9 },
+    sky: ['#080a12', '#181e2e'], fog: '#0e1018', fogD: 0.015, sun: '#8aa8d0', sunI: 1.6, hemi: ['#6a8ab8', '#0e1016', 0.7], pos: [-8, 12, 8], particle: 'wail', frame: '#0e1018', exposure: 1.0, lights: 0x6a8ac8, glow: 0x6a8ac8,
+  },
+  swamp: {
+    top: ['#5a6e3a', '#526536', '#647744', '#4a5c32'], forest: ['#3e5230', '#36482a'], dirt: ['#565436', '#4e4c31', '#605e3c'], stone: ['#4e5240', '#464a3a', '#565c48'],
+    canopy: ['#3a6a3a', '#2f5a32'], trunk: '#3e3226', tree: 'cactus', deco: 'drystone',
+    water: { kind: 'water', color: '#4a7a3a', bed: '#32401f', opacity: 0.82 },
+    sky: ['#1a2414', '#3a4c2c'], fog: '#242f1c', fogD: 0.013, sun: '#d8e8b8', sunI: 1.9, hemi: ['#c0d0a0', '#202a18', 0.8], pos: [-9, 13, 8], particle: 'pollen', frame: '#1e2a18', exposure: 1.02, lights: 0x6ac84a, glow: 0x7ac86a,
+  },
+  colony: {
+    top: ['#8a6a9a', '#7e5f8e', '#9675a6', '#745685'], forest: ['#5f4a70', '#554166'], dirt: ['#7a5c88', '#715380', '#856694'], stone: ['#544268', '#4c3c5e', '#5e4a72'],
+    canopy: ['#5a4a8a', '#4c3e78'], trunk: '#3a3040', tree: 'spike', deco: 'drystone',
+    water: { kind: 'water', color: '#7a4ad0', bed: '#33224a', opacity: 0.82 },
+    sky: ['#180e24', '#4a2a72'], fog: '#261838', fogD: 0.012, sun: '#d0a8ff', sunI: 2.2, hemi: ['#b89ae8', '#261a38', 0.85], pos: [-9, 13, 8], particle: 'void', frame: '#221832', exposure: 1.08, lights: 0x9a5aff, glow: 0x8a4aff, ring: 'mv:crystal_purple',
   },
 };
 const TUFT = {
@@ -274,6 +316,12 @@ function pickTreeKind(theme, rng) {
   if (theme === 'grass') return r < 0.45 ? 'round' : r < 0.7 ? 'bigoak' : r < 0.86 ? 'cw:Tree_1' : r < 0.95 ? 'cw:Tree_2' : 'round';
   if (theme === 'snow') return r < 0.55 ? 'pine' : r < 0.8 ? 'bigpine' : r < 0.9 ? 'cw:Tree_3' : 'pine';
   if (theme === 'desert') return r < 0.75 ? 'cactus' : r < 0.9 ? 'cw:DeadTree_1' : 'cactus';
+  if (theme === 'goblin') return r < 0.7 ? 'cactus' : r < 0.9 ? 'cw:DeadTree_1' : 'cactus';
+  if (theme === 'orc') return r < 0.55 ? 'cw:DeadTree_1' : 'spike';
+  if (theme === 'wraith') return r < 0.85 ? 'cw:DeadTree_1' : 'spike';
+  if (theme === 'altar' || theme === 'cave') return r < 0.7 ? 'spike' : 'cw:DeadTree_1';
+  if (theme === 'swamp') return r < 0.5 ? 'cw:DeadTree_1' : r < 0.8 ? 'cactus' : 'spike';
+  if (theme === 'colony') return r < 0.6 ? 'spike' : 'cw:DeadTree_1';
   if (theme === 'abyss') return r < 0.6 ? 'cw:DeadTree_1' : 'spike';
   return r < 0.7 ? 'spike' : r < 0.9 ? 'cw:DeadTree_1' : 'spike';
 }
@@ -283,6 +331,13 @@ function pickPropKind(theme, rng) {
   if (theme === 'grass') return r < 0.3 ? 'Flowers_1' : r < 0.45 ? 'Chest_Closed' : pk(['dk:barrel','dk:crate','dk:mushrooms','dk:pot_large','dk:straw_pile','dk:sack_coins','mv:wheat','mv:hay','mv:pumpkin','mv:cabbage','mv:bush_a','mv:bush_b','mv:flower_red','mv:flower_yellow','mv:stall_b','mv:trough','mv:bush_d','mv:crate_big']);
   if (theme === 'snow') return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Flowers_1' : pk(['dk:lantern','dk:pillar_broken','dk:urn','dk:rubble_small','dk:obelisk','mv:snowdrift','mv:whiterock','mv:crystal_white','mv:igloo']);
   if (theme === 'desert') return r < 0.3 ? 'Chest_Closed' : r < 0.4 ? 'Crystal_Big' : pk(['dk:bones','dk:skull_pile','dk:rubble_large','dk:jars','dk:obelisk','dk:pillar_broken','mv:rock_b','mv:canopy_a','mv:canopy_b','mv:basket','mv:firepit','mv:rocks']);
+  if (theme === 'goblin') return r < 0.3 ? 'Chest_Closed' : pk(['dk:barrel','dk:crate','dk:sack_coins','dk:bones','dk:jars','dk:straw_pile','mv:canopy_a','mv:canopy_b','mv:basket','mv:firepit','mv:rock_b']);
+  if (theme === 'orc') return r < 0.35 ? 'dk:skull_pile' : pk(['dk:bones','dk:brazier','dk:chains','dk:obelisk','mv:totem','mv:darkrock','mv:bone_arch','mv:firepit']);
+  if (theme === 'wraith') return r < 0.3 ? 'Crystal_Big' : pk(['dk:obelisk','dk:pillar_broken','dk:urn','dk:rubble_small','dk:rubble_large','mv:whiterock','mv:crystal_white']);
+  if (theme === 'altar') return r < 0.4 ? 'dk:brazier' : pk(['dk:urn','dk:chains','dk:obelisk','mv:totem','mv:crystal_purple','mv:darkrock']);
+  if (theme === 'cave') return r < 0.3 ? 'Crystal_Big' : pk(['dk:rubble_large','dk:ore_rock','dk:chains','mv:darkrock','mv:whiterock','mv:crystal_white']);
+  if (theme === 'swamp') return r < 0.3 ? 'dk:bones' : pk(['dk:skull_pile','dk:mushrooms','dk:rubble_small','mv:bush_d','mv:rock_b','mv:whiterock']);
+  if (theme === 'colony') return r < 0.5 ? 'mv:crystal_purple' : pk(['mv:crystal_white','mv:darkrock','dk:obelisk','dk:rubble_large','mv:totem','Crystal_Big']);
   if (theme === 'abyss') return r < 0.45 ? 'mv:crystal_purple' : r < 0.55 ? 'Crystal_Big' : pk(['dk:chains','dk:obelisk','dk:bones','dk:skull_pile','dk:rubble_large','mv:darkrock','mv:totem','mv:crystal_purple']);
   return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Chest_Closed' : pk(['dk:brazier','dk:bones','dk:chains','dk:obelisk','dk:rubble_large','dk:ore_rock','mv:darkrock','mv:totem','mv:bone_arch']);
 }
@@ -431,6 +486,12 @@ const Battle3D = {
     if (opts.theme === 'grass') this.pools = [[2, 6], [3, 6], [2, 7], [3, 7]];
     if (opts.theme === 'snow') this.pools = [[2, 6], [3, 6]];
     if (opts.theme === 'desert') this.pools = [[5, 6], [5, 7]];   // 오아시스
+    if (opts.theme === 'goblin') this.pools = [[5, 6], [5, 7]];
+    if (opts.theme === 'wraith') this.pools = [[3, 2], [7, 5]];
+    if (opts.theme === 'altar') this.pools = [[5, 6], [8, 2]];
+    if (opts.theme === 'cave') this.pools = [[2, 7], [8, 2]];
+    if (opts.theme === 'swamp') this.pools = [[2, 6], [3, 7], [5, 6], [8, 3]];
+    if (opts.theme === 'colony') this.pools = [[5, 6], [8, 2], [2, 3]];
     if (opts.theme === 'abyss') this.pools = [[5, 6], [5, 7], [8, 2]];   // 파편 못
     if (opts.theme === 'lava') this.pools = [[4, 0], [5, 0], [7, 7], [8, 7]];
     const poolSet = new Set(this.pools.map(([x, z]) => x + ',' + z));
@@ -475,14 +536,14 @@ const Battle3D = {
       this.extProps.push({ kind: acc, tx: W - 2, tz: zMid - 2, ch: this.topVox(W - 2, zMid - 2) });
       this.extProps.push({ kind: acc, tx: W - 2, tz: zMid + 1, ch: this.topVox(W - 2, zMid + 1) });
     }
-    // 심연 필드: 성 입구 주변 파편 결정 고리
-    if (this.themeKey === 'abyss') {
+    // 테마별 성 입구 고리 장식 (TH.ring)
+    if (TH.ring) {
       for (const [cx, cz] of [[W - 3, zMid - 4], [W - 3, zMid + 3], [W - 6, zMid - 3], [W - 6, zMid + 2]])
-        this.extProps.push({ kind: 'mv:crystal_purple', tx: cx, tz: cz, ch: this.topVox(cx, cz) });
+        this.extProps.push({ kind: TH.ring, tx: cx, tz: cz, ch: this.topVox(cx, cz) });
     }
-    // 심연 필드: 성 주변 보라 광원
-    if (this.themeKey === 'abyss') {
-      const gl = new THREE.PointLight(0x8a4aff, 14, 12, 1.3);
+    // 테마별 성 주변 광원 (TH.glow)
+    if (TH.glow) {
+      const gl = new THREE.PointLight(TH.glow, 14, 12, 1.3);
       gl.position.set((MG + (W - 6) * TILE) * VS - this.size[0] / 2, 4.5, (MG + zMid * TILE) * VS - this.size[1] / 2);
       scene.add(gl);
     }
@@ -633,7 +694,7 @@ const Battle3D = {
       const wm = new THREE.Mesh(geo, m); wm.receiveShadow = !isLava; wm.renderOrder = 2;
       group.add(wm); this.waterMats.push(m);
       if (TH.lights) {
-        const lightCol = TH.lights === 'abyss' ? 0x9a5aff : 0xff6a2a;
+        const lightCol = typeof TH.lights === 'number' ? TH.lights : 0xff6a2a;
         this.lavaLights = waterTiles.slice(0, 4).map(([tx, tz, ch]) => {
           const l = new THREE.PointLight(lightCol, 9, 6.5, 1.5);
           l.position.set((MG + tx * TILE + 2) * VS, (ch + 4) * VS, (MG + tz * TILE + 2) * VS);
@@ -752,13 +813,13 @@ const Battle3D = {
   },
 
   makeParticles(th) {
-    const N = th.particle === 'snow' ? 260 : th.particle === 'dust' ? 90 : th.particle === 'void' ? 170 : 120;
+    const N = th.particle === 'snow' ? 260 : th.particle === 'dust' ? 90 : th.particle === 'void' ? 170 : th.particle === 'wail' ? 140 : 120;
     const geo = new THREE.BufferGeometry();
     const arr = new Float32Array(N * 3), seed = new Float32Array(N);
     const R = Math.max(this.size[0], this.size[1]) * 0.62;
     for (let i = 0; i < N; i++) { arr[i * 3] = (Math.random() - 0.5) * 2 * R; arr[i * 3 + 1] = Math.random() * 6; arr[i * 3 + 2] = (Math.random() - 0.5) * 2 * R; seed[i] = Math.random() * 100; }
     geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-    const colors = { pollen: 0xfff3a8, dust: 0xffe9c0, snow: 0xffffff, ember: 0xff8a3a, void: 0xb08aff }[th.particle] || 0xffffff;
+    const colors = { pollen: 0xfff3a8, dust: 0xffe9c0, snow: 0xffffff, ember: 0xff8a3a, void: 0xb08aff, mist: 0xcfd8e8, wail: 0x7a9ad0 }[th.particle] || 0xffffff;
     const m = new THREE.PointsMaterial({ color: colors, size: th.particle === 'snow' ? 0.07 : 0.09, sizeAttenuation: true, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false });
     const pts = new THREE.Points(geo, m);
     pts.frustumCulled = false;
@@ -769,7 +830,7 @@ const Battle3D = {
         const s = seed[i]; let y = a[i * 3 + 1];
         if (kind === 'snow') { y -= dt * 0.5; a[i * 3] += Math.sin(t + s) * dt * 0.1; }
         else if (kind === 'ember') { y += dt * (0.4 + (s % 1) * 0.5); a[i * 3] += Math.sin(t * 0.8 + s) * dt * 0.15; }
-        else if (kind === 'void') { y += dt * (0.15 + (s % 1) * 0.25); a[i * 3] += Math.sin(t * 0.5 + s) * dt * 0.2; a[i * 3 + 2] += Math.cos(t * 0.4 + s * 1.7) * dt * 0.2; }
+        else if (kind === 'void' || kind === 'wail') { y += dt * (0.15 + (s % 1) * 0.25); a[i * 3] += Math.sin(t * 0.5 + s) * dt * 0.2; a[i * 3 + 2] += Math.cos(t * 0.4 + s * 1.7) * dt * 0.2; }
         else { y += Math.sin(t * 0.6 + s) * dt * 0.12; a[i * 3] += Math.sin(t * 0.3 + s) * dt * 0.1; a[i * 3 + 2] += Math.cos(t * 0.25 + s * 2) * dt * 0.1; }
         if (y < 0) y = 6; if (y > 6) y = 0;
         a[i * 3 + 1] = y;
