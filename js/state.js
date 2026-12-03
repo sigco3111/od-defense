@@ -34,10 +34,29 @@ const State = {
     this.addLog(`${NATIONS[nationId].ko}의 여정이 시작됩니다.`);
     this.save();
   },
+  /* 자국 수도로부터의 그래프 거리 → 수비 강도 티어 (난이도 곡선) */
+  _castleTier(c) {
+    if (c.nation==='monster' || c.capital) return 0;
+    if (!this._distCache) {
+      this._distCache = {};
+      const adj = {};
+      for (const e of EDGES) { (adj[e[0]]=adj[e[0]]||[]).push(e[1]); (adj[e[1]]=adj[e[1]]||[]).push(e[0]); }
+      for (const cap of CASTLES.filter(x=>x.capital)) {
+        const dist = {[cap.id]:0}; const q=[cap.id];
+        while (q.length) { const cur=q.shift(); for (const nb of (adj[cur]||[])) if (!(nb in dist)) { dist[nb]=dist[cur]+1; q.push(nb); } }
+        this._distCache[cap.nation]=dist;
+      }
+    }
+    const d = (this._distCache[c.nation]||{})[c.id] ?? 3;
+    return d>=3 ? 1 : d===2 ? 2 : 3;   // 변경외곽=약, 수도 근위=강
+  },
   _startingGarrison(c) {
     if (c.nation === 'monster') return MONSTER_SETS[c.monsters].map(id=>({unitId:id, count:2}));
-    const base = c.capital ? ['lm-hk','lm-mw3','lm-hu2','lm-mw3'] : ['lm-mw3','lm-hu2'];
-    return base.map(id=>({unitId:id, count: c.capital?3:2}));
+    if (c.capital) return ['lm-hk','lm-mw3','lm-hu2','lm-mw3'].map(id=>({unitId:id, count:3}));
+    const t = this._castleTier(c);
+    if (t===1) return [{unitId:'lm-mw3',count:2},{unitId:'lm-hu2',count:2}];                    // 국경 4기
+    if (t===2) return [{unitId:'lm-mw3',count:2},{unitId:'lm-hu2',count:2},{unitId:'lm-fw',count:2}];  // 중간 6기
+    return [{unitId:'lm-mw3',count:2},{unitId:'lm-hu2',count:2},{unitId:'lm-fw',count:2},{unitId:'lm-hk',count:2}]; // 심부 8기
   },
   addLog(msg) { this.s.log.unshift({day:this.s.day, msg}); if (this.s.log.length>50) this.s.log.pop(); },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.s)); } catch(e){} },
