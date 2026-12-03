@@ -65,7 +65,7 @@ const BattleScreen = {
     this._fitView = () => {
       const w = wrapEl.clientWidth;
       const portrait = window.innerWidth < window.innerHeight;
-      const h = portrait ? Math.min(Math.round(window.innerHeight * 0.60), Math.round(w * 1.25)) : Math.round(w * 9 / 16);
+      const h = portrait ? Math.min(Math.round(window.innerHeight * 0.60), Math.round(w * 1.25)) : Math.max(260, Math.min(Math.round(w * 9 / 16), window.innerHeight - 70 - 190));   // 데스크톱: 하단 Entry 바가 잘리지 않게 필드 높이 제한
       hostEl.style.height = h + 'px';
       if (this.use3d && window.Battle3D) Battle3D.resize(w, h);
     };
@@ -319,7 +319,7 @@ const BattleScreen = {
       this.autoT = 1.5;
       const fl = this.units.filter(u=>u.side==='foe'&&u.hp>0).length;
       const al = this.units.filter(u=>u.side==='ally'&&u.hp>0&&!u.hero).length;
-      const idx = this.squads.findIndex(sq=>!sq.deployed);
+      const idx = this.squads.findIndex(sq=>!sq.deployed && State.s.aude>=sq.reduce((a,id)=>a+UNIT_BY_ID[id].cost,0));   // 출전 가능한(오드가 충분한) 첫 부대
       if (idx>=0 && (al===0 || al < fl*0.8)) {
         const btn = document.querySelector('[data-squad="'+idx+'"]');
         if (btn) this.deploy(idx, btn);
@@ -330,6 +330,7 @@ const BattleScreen = {
     const foesAlive = this.units.some(u=>u.side==='foe'&&u.hp>0);
     const alliesAlive = this.units.some(u=>u.side==='ally'&&u.hp>0);
     const canDeploy = this.squads.some(sq=>!sq.deployed && State.s.aude>=sq.reduce((a,id)=>a+UNIT_BY_ID[id].cost,0));
+    if (this.t > 480 && !this.over) { State.addLog('전투가 너무 길어져 철수 처리되었습니다.'); this.finish(false, true); return; }   // 교착 방지 워치독
     if (this.dur<=0 && !foesAlive) this.finish(true);
     else if (!alliesAlive && !canDeploy) this.finish(false);
   },
