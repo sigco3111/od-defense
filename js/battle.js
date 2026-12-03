@@ -31,23 +31,38 @@ const BattleScreen = {
     };
     this.cv = document.getElementById('battle-canvas');
     this.cv.width = this.W; this.cv.height = this.H;
+    // 보드 기하: 원작처럼 우상단으로 올라가는 경사 평면. O=좌하단, V=진행축, L=레인축
+    this.B = {O:{x:92,y:452}, V:{x:392,y:-232}, L:{x:412,y:64}};
+    // 지형 테마 (수비 성 국가별): 원작처럼 사막/설원/용암/초원 보드
+    const themeByNation = {seyr:'snow', valheim:'lava', monster:'desert', arendel:'grass'};
+    this.theme = themeByNation[castle.nation] || 'grass';
+    // 데코용 결정적 난수 (성 id 시드)
+    let seed = 0; for (const ch of this.castleId) seed = (seed*31 + ch.charCodeAt(0))>>>0;
+    this.rand = ()=>{ seed = (seed*1103515245 + 12345)>>>0; return seed/4294967296; };
+    this.decor = [];
+    for (let i=0;i<90;i++) this.decor.push({p:this.rand(), l:this.rand(), k:this.rand(), s:1+this.rand()*2.5});
     // 분대 편성: 편성 유닛을 SQUAD_SIZE명씩 묶음
     this.squads = [];
     for (let i=0;i<State.s.formation.length;i+=this.SQUAD_SIZE)
       this.squads.push(State.s.formation.slice(i,i+this.SQUAD_SIZE));
     this.renderEntry();
-    // 수비군: 성 주변에 배치 (진행축 p 0.82~0.95)
+    // 수비군: 원작처럼 성 앞에 대형을 갖춰 배치 (근접 전열 4열 종대)
     this.units = [];
-    let p = 0.95, lane = 0;
     this.defEther = 0;
-    for (const g of cs.garrison) {
-      for (let i=0;i<g.count;i++) {
-        const stats = UNIT_BY_ID[g.unitId] || {hp:60, atk:10, range:34, spd:1.0, cd:1.2, role:'melee', skill:null, ko:g.unitId, cost:50};
-        this.defEther += stats.cost||50;
-        this.units.push(this.mkUnit('foe', g.unitId, p, stats, (lane++%5-2)*0.35));
-        p -= 0.03; if (p<0.82) p = 0.95;
-      }
-    }
+    const roleOrder = {melee:0, ranged:1, mage:2, healer:3};
+    const expanded = [];
+    for (const g of cs.garrison) for (let i=0;i<g.count;i++) expanded.push(g.unitId);
+    expanded.sort((a,b)=>{
+      const ra = (UNIT_BY_ID[a]||{role:'melee'}).role, rb = (UNIT_BY_ID[b]||{role:'melee'}).role;
+      return (roleOrder[ra]??0) - (roleOrder[rb]??0);
+    });
+    const rankLanes = [-0.55,-0.18,0.19,0.56];
+    expanded.forEach((id,i)=>{
+      const row = Math.floor(i/4), col = i%4;
+      const stats = UNIT_BY_ID[id] || {hp:60, atk:10, range:34, spd:1.0, cd:1.2, role:'melee', skill:null, ko:id, cost:50};
+      this.defEther += stats.cost||50;
+      this.units.push(this.mkUnit('foe', id, 0.68+row*0.05, stats, rankLanes[col]));
+    });
     this.durMax = State.wallMax(this.castleId);
     this.dur = this.durMax;
     this.dmgNums = [];   // {x,y,text,t,color}
@@ -92,9 +107,11 @@ const BattleScreen = {
       atkCd:0, skillCd:2+Math.random()*2, animT:Math.random()*10, anim:'idle', animStart:0,
       spdMul:1, stunT:0, invulnT:0};
   },
-  /* 진행축 p(0=좌하단, 1=우상단 성) + 레인 → 화면 좌표 */
+  /* 진행축 p(0=좌하단 Entry, 1=우상단 성) + 레인 → 보드 좌표 (경사 평면) */
   toXY(p, lane) {
-    return { x: 130 + p*660 + (lane||0)*60, y: 430 - p*280 + (lane||0)*70 };
+    const {O,V,L} = this.B;
+    const l = ((lane||0)+0.9)/1.8;
+    return { x: O.x + V.x*p + L.x*l, y: O.y + V.y*p + L.y*l };
   },
   applyMacro(unit) {
     const foes = this.units.filter(u=>u.side!==unit.side && u.hp>0);
@@ -126,7 +143,7 @@ const BattleScreen = {
     this.draw();
     if (this.alive) requestAnimationFrame(this.loop);
   },
-  rangeP(unit) { return unit.stats.range / 660; },  // px 사거리 → p 축 거리
+  rangeP(unit) { return unit.stats.range / 460; },  // px 사거리 → p 축 거리
   update(dt) {
     for (const u of this.units) {
       if (u.hp<=0) continue;
@@ -144,7 +161,7 @@ const BattleScreen = {
       else dist = Math.abs(target.p - u.p);
       if (dist > this.rangeP(u)) {
         u.anim = 'run';
-        u.p += dir * (u.stats.spd*60/660) * dt * u.spdMul;
+        u.p += dir * (u.stats.spd*60/460) * dt * u.spdMul;
         u.p = Math.max(0.02, Math.min(u.side==='ally'?1:0.98, u.p));
       } else {
         const wantSkill = action==='skill' && u.stats.skill && u.skillCd<=0;
@@ -183,7 +200,7 @@ const BattleScreen = {
     else if (!alliesAlive && !canDeploy) this.finish(false);
   },
   addDmg(target, text, color) {
-    const pos = target==='castle' ? this.toXY(1,0) : this.toXY(target.p, target.lane);
+    const pos = target==='castle' ? {x:this.castleXY.x, y:this.castleXY.y+40} : this.toXY(target.p, target.lane);
     this.dmgNums.push({x:pos.x+(Math.random()-0.5)*30, y:pos.y-70, text, color:color||'#e84a3a', t:0.9});
   },
   hit(attacker, target, dmg) {
@@ -221,40 +238,93 @@ const BattleScreen = {
   },
   draw() {
     const ctx = this.cv.getContext('2d');
-    // 아이소메트릭 전장 배경
-    const g = ctx.createLinearGradient(0,0,this.W,this.H);
-    g.addColorStop(0,'#3a2c1c'); g.addColorStop(0.5,'#c9b083'); g.addColorStop(1,'#8a724f');
-    ctx.fillStyle=g; ctx.fillRect(0,0,this.W,this.H);
-    // 대각선 타일 라인
-    ctx.strokeStyle='rgba(90,70,45,0.35)'; ctx.lineWidth=1;
-    for (let i=-10;i<20;i++) {
-      ctx.beginPath(); ctx.moveTo(i*80,0); ctx.lineTo(i*80+300,this.H); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(i*80,this.H); ctx.lineTo(i*80+300,0); ctx.stroke();
+    const W=this.W, H=this.H;
+    const T = BattleScreen.THEMES[this.theme] || BattleScreen.THEMES.grass;
+    const {O,V,L} = this.B;
+    const pt=(p,l)=>({x:O.x+V.x*p+L.x*l, y:O.y+V.y*p+L.y*l});
+    const c00=pt(0,0), c01=pt(0,1), c11=pt(1,1), c10=pt(1,0);
+    // 밤하늘 배경 (원작의 어두운 남색 백드롭)
+    const bg = ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#151b32'); bg.addColorStop(0.55,'#242c50'); bg.addColorStop(1,'#101426');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    // 보드 두께 (스커트)
+    ctx.fillStyle=T.skirt;
+    ctx.beginPath(); ctx.moveTo(c00.x,c00.y); ctx.lineTo(c01.x,c01.y); ctx.lineTo(c01.x,c01.y+15); ctx.lineTo(c00.x,c00.y+15); ctx.closePath(); ctx.fill();
+    ctx.fillStyle=T.skirtDark;
+    ctx.beginPath(); ctx.moveTo(c01.x,c01.y); ctx.lineTo(c11.x,c11.y); ctx.lineTo(c11.x,c11.y+15); ctx.lineTo(c01.x,c01.y+15); ctx.closePath(); ctx.fill();
+    // 보드 면
+    const gg = ctx.createLinearGradient(c00.x,c00.y,c11.x,c11.y);
+    gg.addColorStop(0,T.g0); gg.addColorStop(1,T.g1);
+    ctx.beginPath(); ctx.moveTo(c00.x,c00.y); ctx.lineTo(c01.x,c01.y); ctx.lineTo(c11.x,c11.y); ctx.lineTo(c10.x,c10.y); ctx.closePath();
+    ctx.fillStyle=gg; ctx.fill();
+    ctx.save(); ctx.clip();
+    // 지형 디테일 (결정적)
+    for (const d of this.decor) {
+      const q = pt(d.p, d.l);
+      if (this.theme==='lava') {
+        if (d.k<0.22) {
+          ctx.strokeStyle='rgba(232,100,32,0.8)'; ctx.lineWidth=1.6;
+          ctx.beginPath(); ctx.moveTo(q.x,q.y);
+          ctx.lineTo(q.x+8+d.s*6, q.y-4); ctx.lineTo(q.x+15+d.s*8, q.y+3); ctx.stroke();
+        } else { ctx.fillStyle='rgba(18,12,10,0.5)'; ctx.fillRect(q.x,q.y,d.s*3,d.s*2); }
+      } else if (this.theme==='desert') {
+        if (d.k<0.10) {
+          ctx.strokeStyle='rgba(240,235,215,0.8)'; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.moveTo(q.x-5,q.y); ctx.lineTo(q.x+5,q.y+3); ctx.stroke();
+        } else { ctx.fillStyle = d.k<0.5?'rgba(160,120,70,0.35)':'rgba(235,210,150,0.35)'; ctx.fillRect(q.x,q.y,d.s*2.5,d.s*1.6); }
+      } else if (this.theme==='snow') {
+        ctx.fillStyle = d.k<0.5?'rgba(255,255,255,0.55)':'rgba(170,185,205,0.4)';
+        ctx.beginPath(); ctx.arc(q.x,q.y,d.s,0,7); ctx.fill();
+      } else {
+        ctx.fillStyle = d.k<0.5?'rgba(90,120,55,0.5)':'rgba(140,170,90,0.4)';
+        ctx.beginPath(); ctx.ellipse(q.x,q.y,d.s*2,d.s,0,0,7); ctx.fill();
+      }
     }
-    // 필드 경계 (파란 타일 테두리 느낌)
-    ctx.strokeStyle='rgba(90,140,170,0.5)'; ctx.lineWidth=10;
-    ctx.beginPath(); ctx.moveTo(this.toXY(0,-0.6).x-30, this.toXY(0,-0.6).y+60);
-    ctx.lineTo(this.toXY(1,-0.6).x+40, this.toXY(1,-0.6).y+40); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(this.toXY(0,0.8).x-30, this.toXY(0,0.8).y+60);
-    ctx.lineTo(this.toXY(1,0.8).x+40, this.toXY(1,0.8).y+40); ctx.stroke();
-    // 성 플랫폼 (우상단)
-    const cp = this.toXY(1,0);
+    // 격자
+    ctx.strokeStyle=T.grid; ctx.lineWidth=1;
+    for (let i=1;i<10;i++) { const a=pt(i/10,0), b=pt(i/10,1); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    for (let i=1;i<5;i++) { const a=pt(0,i/5), b=pt(1,i/5); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    ctx.restore();
+    // 트림 (두톤 테두리)
+    ctx.beginPath(); ctx.moveTo(c00.x,c00.y); ctx.lineTo(c01.x,c01.y); ctx.lineTo(c11.x,c11.y); ctx.lineTo(c10.x,c10.y); ctx.closePath();
+    ctx.strokeStyle=T.trim; ctx.lineWidth=7; ctx.stroke();
+    ctx.strokeStyle=T.trimLight; ctx.lineWidth=2; ctx.stroke();
+    // 성 플랫폼 (우상단, 높이 있음)
+    const RISE = 26;
+    const cp = pt(1.13, 0.5);
+    this.castleXY = {x:cp.x, y:cp.y-RISE};
+    const pc = [pt(1.03,0.12), pt(1.03,0.88), pt(1.25,0.88), pt(1.25,0.12)];
+    ctx.fillStyle='#4a3a2a';
+    ctx.beginPath(); ctx.moveTo(pc[0].x,pc[0].y-RISE); ctx.lineTo(pc[1].x,pc[1].y-RISE); ctx.lineTo(pc[1].x,pc[1].y); ctx.lineTo(pc[0].x,pc[0].y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#38291c';
+    ctx.beginPath(); ctx.moveTo(pc[1].x,pc[1].y-RISE); ctx.lineTo(pc[2].x,pc[2].y-RISE); ctx.lineTo(pc[2].x,pc[2].y); ctx.lineTo(pc[1].x,pc[1].y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#6b5a44';
+    ctx.beginPath(); ctx.moveTo(pc[0].x,pc[0].y-RISE); ctx.lineTo(pc[1].x,pc[1].y-RISE); ctx.lineTo(pc[2].x,pc[2].y-RISE); ctx.lineTo(pc[3].x,pc[3].y-RISE); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#3a2f22'; ctx.lineWidth=2; ctx.stroke();
+    // +Build 타일 (수비측 시설 슬롯, 원작 전투의 성 플랫폼 타일)
+    for (let i=0;i<3;i++) {
+      const b = pt(1.0, 0.25+i*0.25);
+      ctx.fillStyle='rgba(30,24,16,0.55)';
+      ctx.beginPath(); ctx.moveTo(b.x,b.y-24); ctx.lineTo(b.x+15,b.y-16); ctx.lineTo(b.x,b.y-8); ctx.lineTo(b.x-15,b.y-16); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(232,220,192,0.65)'; ctx.font='9px serif'; ctx.textAlign='center';
+      ctx.fillText('+Build', b.x, b.y-13);
+    }
+    // 성 본체 (내구도 0이면 폐허)
     ctx.save();
-    ctx.fillStyle = this.dur>0 ? '#6b5a44' : '#4a3e30';
-    ctx.beginPath();
-    ctx.moveTo(cp.x-70, cp.y-10); ctx.lineTo(cp.x+10, cp.y-70);
-    ctx.lineTo(cp.x+120, cp.y-30); ctx.lineTo(cp.x+40, cp.y+40);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='#3a2f22'; ctx.lineWidth=3; ctx.stroke();
-    // 성 건물 (본진)
+    const by = cp.y - RISE;
     if (this.dur>0) {
-      ctx.fillStyle='#7a6248'; ctx.fillRect(cp.x-30, cp.y-110, 70, 80);
-      ctx.fillStyle='#8a7258'; ctx.fillRect(cp.x-38, cp.y-122, 86, 14);
+      ctx.fillStyle='#7a6248'; ctx.fillRect(cp.x-30, by-110, 70, 110);
+      ctx.fillStyle='#8a7258'; ctx.fillRect(cp.x-38, by-122, 86, 14);
       ctx.fillStyle='#5a4a38';
-      for (let i=0;i<3;i++) ctx.fillRect(cp.x-22+i*24, cp.y-100, 16, 24);
-      ctx.fillStyle='#c9a227'; ctx.beginPath(); ctx.arc(cp.x+5, cp.y-130, 6, 0, 7); ctx.fill();
+      for (let i=0;i<3;i++) ctx.fillRect(cp.x-22+i*24, by-100, 16, 24);
+      // 망루
+      ctx.fillStyle='#7a6248'; ctx.fillRect(cp.x-52, by-70, 18, 70);
+      ctx.fillStyle='#8a7258'; ctx.fillRect(cp.x-56, by-80, 26, 12);
+      ctx.fillStyle='#c9a227'; ctx.beginPath(); ctx.arc(cp.x+5, by-130, 6, 0, 7); ctx.fill();
+      ctx.strokeStyle='#3a2f22'; ctx.lineWidth=2; ctx.strokeRect(cp.x-30, by-110, 70, 110);
     } else {
-      ctx.fillStyle='#4a3a2c'; ctx.fillRect(cp.x-20, cp.y-50, 50, 30);
+      ctx.fillStyle='#4a3a2c';
+      ctx.beginPath(); ctx.moveTo(cp.x-34,by); ctx.lineTo(cp.x-20,by-38); ctx.lineTo(cp.x-6,by-18); ctx.lineTo(cp.x+8,by-46); ctx.lineTo(cp.x+22,by-14); ctx.lineTo(cp.x+36,by-30); ctx.lineTo(cp.x+38,by); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
     // 유닛 (y 기준 정렬로 앞뒤 표현)
@@ -320,4 +390,12 @@ const BattleScreen = {
     document.getElementById('ov-ok').onclick=()=>App.show('map');
   },
   unmount() { this.alive = false; },
+};
+
+/* 전장 지형 테마 (원작 보드 분위기: 사막/설원/용암/초원) */
+BattleScreen.THEMES = {
+  desert: {g0:'#d8b878', g1:'#c09a58', skirt:'#8a6a42', skirtDark:'#6e5333', trim:'#3a6a8a', trimLight:'#7ab0c8', grid:'rgba(120,90,50,0.30)'},
+  snow:   {g0:'#eef1f6', g1:'#ccd6e4', skirt:'#8a94a8', skirtDark:'#6c7688', trim:'#4a5a7a', trimLight:'#9ab0d0', grid:'rgba(120,140,170,0.35)'},
+  lava:   {g0:'#4a3e38', g1:'#332a26', skirt:'#2a201c', skirtDark:'#1d1613', trim:'#8a8a92', trimLight:'#c8c8d0', grid:'rgba(0,0,0,0.30)'},
+  grass:  {g0:'#84a058', g1:'#688246', skirt:'#5a4a32', skirtDark:'#463a28', trim:'#8a6d2f', trimLight:'#d0b060', grid:'rgba(60,80,35,0.30)'},
 };
