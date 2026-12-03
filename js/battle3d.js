@@ -30,7 +30,7 @@ const THEMES = {
   snow: {
     top: ['#f0f5fa', '#e4ecf5', '#f7fafd', '#dbe6f2'], forest: ['#d4e0ec', '#c9d8e8'], dirt: ['#a3b1c2', '#97a6b8', '#adbacb'], stone: ['#7d8896', '#717c8a', '#8a95a3'],
     canopy: ['#2e5d4b', '#3a6e57', '#27503f'], trunk: '#5a4636', tree: 'pine', deco: 'snowrock',
-    water: { kind: 'ice', color: '#8cc9ea', bed: '#bcd6e8', opacity: 0.8 },
+    water: { kind: 'ice', color: '#b9dff0', bed: '#dcebf4', opacity: 0.88 },
     sky: ['#aecde8', '#f0f6fc'], fog: '#dfeaf4', fogD: 0.007, sun: '#fff6e4', sunI: 1.9, hemi: ['#dcecff', '#6f7f92', 0.7], pos: [-9, 13, 9], particle: 'snow', frame: '#3b3f4a', exposure: 0.95,
   },
   desert: {
@@ -422,6 +422,7 @@ const Battle3D = {
     this.pools = [];
     if (opts.theme === 'grass') this.pools = [[2, 6], [3, 6], [2, 7], [3, 7]];
     if (opts.theme === 'snow') this.pools = [[2, 6], [3, 6]];
+    if (opts.theme === 'desert') this.pools = [[5, 6], [5, 7]];   // 오아시스
     if (opts.theme === 'lava') this.pools = [[4, 0], [5, 0], [7, 7], [8, 7]];
     const poolSet = new Set(this.pools.map(([x, z]) => x + ',' + z));
     // 숲 타일 (가장자리 위주)
@@ -456,6 +457,13 @@ const Battle3D = {
     this.extProps.push({ kind: 'dk:banner_standing', tx: W - 4, tz: zMid + 1, ch: this.topVox(W - 4, zMid + 1) });
     this.extProps.push({ kind: acc, tx: W - 3, tz: zMid - 2, ch: this.topVox(W - 3, zMid - 2) });
     this.extProps.push({ kind: acc, tx: W - 3, tz: zMid + 1, ch: this.topVox(W - 3, zMid + 1) });
+    // 수도 성: 고원 장식 2배 (깃발·화로 한 쌍씩 추가)
+    if (this.opts.capital) {
+      this.extProps.push({ kind: 'dk:banner_standing', tx: W - 3, tz: zMid - 3, ch: this.topVox(W - 3, zMid - 3) });
+      this.extProps.push({ kind: 'dk:banner_standing', tx: W - 3, tz: zMid + 2, ch: this.topVox(W - 3, zMid + 2) });
+      this.extProps.push({ kind: acc, tx: W - 2, tz: zMid - 2, ch: this.topVox(W - 2, zMid - 2) });
+      this.extProps.push({ kind: acc, tx: W - 2, tz: zMid + 1, ch: this.topVox(W - 2, zMid + 1) });
+    }
     this.buildCastle();
     this.loadExtModels();
     this.unitObjs = new Map();
@@ -623,8 +631,8 @@ const Battle3D = {
     const kind = Math.abs(seed) % CASTLES.length;
     const intactG = CASTLES[kind]();
     const ruinG = ruinify(cloneGrid(intactG), rngOf(seed * 31 + 5));
-    // 보드 폭에 맞춰 스케일 (현재 성은 그대로, 대형은 축소 배치)
-    const k = Math.min(1, 3.4 / (intactG.X * VS), 6.9 / (intactG.Z * VS));
+    // 보드 폭에 맞춰 스케일 (현재 성은 그대로, 대형은 축소 배치). 수도는 1.28배 확대
+    const k = Math.min(1, 3.4 / (intactG.X * VS), 6.9 / (intactG.Z * VS)) * (this.opts.capital ? 1.28 : 1);
     const mkMesh = (grid) => {
       const geo = buildGeometry(grid, { ao: 0.8 });
       const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }));

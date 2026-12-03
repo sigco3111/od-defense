@@ -40,7 +40,7 @@ const BattleScreen = {
     // 3D 뷰 초기화 (실패 시 2D 폴백)
     this.use3d = false;
     if (window.Battle3D) {
-      try { this.use3d = Battle3D.init(document.getElementById('battle3d-host'), {theme:this.theme, castleId:this.castleId}); }
+      try { this.use3d = Battle3D.init(document.getElementById('battle3d-host'), {theme:this.theme, castleId:this.castleId, capital:!!castle.capital}); }
       catch(e) { console.warn('battle3d fallback', e); this.use3d = false; }
     }
     document.getElementById('battle-wrap').classList.toggle('has3d', this.use3d);

@@ -2,12 +2,12 @@
 <html lang="ko">
 <head><meta charset="UTF-8"><title>fieldsweep</title>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
-<script src="js/data/world.js?v=26"></script>
+<script src="js/data/world.js?v=27"></script>
 </head>
 <body style="background:#181210;margin:0">
 <div id="status" style="color:#e8c96a;font:14px monospace;padding:6px">loading…</div>
 <canvas id="sheet"></canvas>
-<script type="module" src="js/battle3d.js?v=26"></script>
+<script type="module" src="js/battle3d.js?v=27"></script>
 <script type="module">
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 while (!window.Battle3D) await sleep(100);
@@ -33,7 +33,7 @@ for (let i = 0; i < CASTLES.length; i++) {
   host.style.cssText = 'position:fixed;left:-9999px;top:0;width:960px;height:540px';
   document.body.appendChild(host);
   try {
-    const ok = Battle3D.init(host, { theme, castleId: c.id });
+    const ok = Battle3D.init(host, { theme, castleId: c.id, capital: !!c.capital });
     if (!ok) throw new Error('init false');
     await sleep(2800);              // GLB 소품 로딩 대기
     Battle3D.sync(stub);            // 1프레임 렌더
