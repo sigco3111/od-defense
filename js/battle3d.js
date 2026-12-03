@@ -1,5 +1,5 @@
 // 시트 원본이 왼쪽을 보는 유닛 (좌우 반전 기준 보정)
-const NATIVE_LEFT = new Set(['vx-dk','e-dark_knight','e-eye','uf-gunner','lm-mh']);
+const NATIVE_LEFT = new Set(['vx-dk','e-dark_knight','e-eye','uf-gunner','lm-mh','lm-hu2']);
 /* 오드 디펜스 — 전투 3D 뷰 (od-lore-diorama 방식: 정육면 복셀 디오라마 + SD 빌보드)
  * BattleScreen의 로직(p/lane/매크로)은 그대로 두고, 화면만 Three.js로 그린다.
  * 실패 시(WebGL 없음 등) BattleScreen이 2D 폴백을 쓴다.

@@ -478,7 +478,7 @@ const BattleScreen = {
     // 유닛 (y 기준 정렬로 앞뒤 표현)
     const sorted = this.units.map(u=>({u, pos:this.toXY(u.p,u.lane)})).sort((a,b)=>a.pos.y-b.pos.y);
     for (const {u,pos} of sorted) {
-      const flip = ((u.face!=null) ? u.face<0 : u.side==='foe') !== (['vx-dk','e-dark_knight','e-eye','uf-gunner','lm-mh'].indexOf(u.id)>=0);
+      const flip = ((u.face!=null) ? u.face<0 : u.side==='foe') !== (['vx-dk','e-dark_knight','e-eye','uf-gunner','lm-mh','lm-hu2'].indexOf(u.id)>=0);
       if (u.hp<=0) { Sprites.draw(ctx, u.id, 'death', u.animT-u.animStart, pos.x, pos.y, flip, 1.7); continue; }
       Sprites.draw(ctx, u.id, u.anim, u.anim==='attack'?u.animT-u.animStart:u.animT, pos.x, pos.y, flip, 1.7);
       // HP 바
