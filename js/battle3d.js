@@ -435,6 +435,97 @@ const CASTLES = [
   () => castleGridFortress(),
 ];
 
+/* 성 시안 미리보기 (?castle=0|1|2 → 장성형/첨탑형/왕성형, 게임 배치에는 미사용) */
+function castleGridLong() {
+  const g = createGrid(22, 30, 46); const rng = rngOf(641);
+  const stone = ['#8b8f96', '#7e828a', '#979ba2', '#84888f'], roofC = ['#a8433a', '#963a32', '#b44c40'];
+  const st = () => pick(stone, rng());
+  for (let z = 1; z <= 44; z++) for (let x = 1; x <= 20; x++) {
+    if (!(x === 1 || x === 20 || z === 1 || z === 44)) continue;
+    for (let y = 0; y < 6; y++) setVox(g, x, y, z, st());
+    if ((x + z) % 2 === 0) setVox(g, x, 6, z, shade(st(), 1.1));
+  }
+  for (const [tx, tz] of [[1, 1], [1, 21], [1, 42], [18, 1], [18, 21], [18, 42]]) {
+    for (let y = 0; y < 11; y++) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.02));
+    for (let l = 0; l < 2; l++) for (let a = l; a < 3 - l; a++) for (let b = l; b < 3 - l; b++) setVox(g, tx + a, 11 + l, tz + b, pick(roofC, rng()), true);
+    setVox(g, tx + 1, 13, tz + 1, shade(pick(roofC, rng()), 1.15));
+  }
+  for (const gx of [7, 13]) {
+    for (let y = 0; y < 9; y++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) setVox(g, gx + a, y, b, shade(st(), 1.05));
+    for (let l = 0; l < 2; l++) for (let a = l; a < 2 - l; a++) for (let b = l; b < 2 - l; b++) setVox(g, gx + a, 9 + l, b, pick(roofC, rng()), true);
+    setVox(g, gx, 11, 0, shade(pick(roofC, rng()), 1.15)); setVox(g, gx + 1, 11, 1, pick(roofC, rng()));
+  }
+  for (let z = 1; z <= 2; z++) for (let y = 0; y <= 4; y++) for (const x of [10, 11]) setVox(g, x, y, z, hx('#2c221c'), true);
+  for (let y = 0; y < 13; y++) for (let z = 33; z <= 42; z++) for (let x = 6; x <= 15; x++) {
+    if (x === 6 || x === 15 || z === 33 || z === 42) setVox(g, x, y, z, shade(st(), 0.97));
+  }
+  for (let z = 33; z <= 42; z++) for (let x = 6; x <= 15; x++) if ((x + z) % 2 === 0) setVox(g, x, 13, z, shade(st(), 1.1));
+  for (let l = 0; l < 4; l++) for (let z = 34 + l; z <= 41 - l; z++) for (let x = 7 + l; x <= 14 - l; x++) setVox(g, x, 14 + l, z, pick(roofC, rng()), true);
+  for (let y = 18; y < 24; y++) setVox(g, 10, y, 37, hx('#4a3a28'));
+  setVox(g, 11, 23, 37, hx('#e8c96a')); setVox(g, 12, 23, 37, hx('#e8c96a')); setVox(g, 11, 22, 37, hx('#d4b04a'));
+  return g;
+}
+function castleGridSpire() {
+  const g = createGrid(24, 40, 30); const rng = rngOf(287);
+  const stone = ['#93979e', '#878b93', '#a0a4ab', '#7e828a'], roofC = ['#8a3a8e', '#7a3280', '#9a449c'];
+  const st = () => pick(stone, rng());
+  for (let z = 1; z <= 28; z++) for (let x = 1; x <= 22; x++) {
+    if (!(x === 1 || x === 22 || z === 1 || z === 28)) continue;
+    for (let y = 0; y < 8; y++) setVox(g, x, y, z, st());
+    if ((x + z) % 2 === 0) setVox(g, x, 8, z, shade(st(), 1.1));
+  }
+  for (let z = 1; z <= 2; z++) for (let y = 0; y <= 4; y++) for (const x of [11, 12]) setVox(g, x, y, z, hx('#2c221c'), true);
+  for (const [tx, tz] of [[1, 1], [1, 26], [20, 1], [20, 26]]) {
+    for (let y = 0; y < 15; y++) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.02));
+    for (let l = 0; l < 4; l++) for (let a = -1; a < 4; a++) for (let b = -1; b < 4; b++) {
+      if (Math.abs(a - 1) <= 1.6 - l * 0.55 && Math.abs(b - 1) <= 1.6 - l * 0.55) setVox(g, tx + a, 15 + l, tz + b, pick(roofC, rng()), true);
+    }
+    for (let y = 19; y < 23; y++) setVox(g, tx + 1, y, tz + 1, shade(pick(roofC, rng()), 1.1));
+    setVox(g, tx + 1, 23, tz + 1, hx('#e8c96a'));
+  }
+  for (let y = 0; y < 20; y++) for (let z = 10; z <= 19; z++) for (let x = 8; x <= 15; x++) {
+    if (x === 8 || x === 15 || z === 10 || z === 19) setVox(g, x, y, z, shade(st(), 0.97));
+  }
+  for (const [tx, tz] of [[8, 10], [8, 18], [14, 10], [14, 18]]) {
+    for (let y = 0; y < 23; y++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.04), true);
+    for (let l = 0; l < 2; l++) for (let a = l; a < 2 - l; a++) for (let b = l; b < 2 - l; b++) setVox(g, tx + a, 23 + l, tz + b, pick(roofC, rng()), true);
+    setVox(g, tx, 25, tz, hx('#e8c96a'));
+  }
+  for (let l = 0; l < 4; l++) for (let z = 11 + l; z <= 18 - l; z++) for (let x = 9 + l; x <= 14 - l; x++) setVox(g, x, 20 + l, z, pick(roofC, rng()), true);
+  for (let y = 24; y < 31; y++) setVox(g, 11, y, 14, hx('#4a3a28'));
+  setVox(g, 12, 30, 14, hx('#e8c96a')); setVox(g, 13, 30, 14, hx('#e8c96a')); setVox(g, 12, 29, 14, hx('#d4b04a'));
+  return g;
+}
+function castleGridCitadel() {
+  const g = createGrid(26, 36, 34); const rng = rngOf(454);
+  const stone = ['#9a8f7c', '#8d8270', '#a79b87', '#847a68'], roofC = ['#2f6b4f', '#2a6046', '#357757'];
+  const st = () => pick(stone, rng());
+  for (let z = 1; z <= 32; z++) for (let x = 1; x <= 24; x++) {
+    if (!(x === 1 || x === 24 || z === 1 || z === 32)) continue;
+    for (let y = 0; y < 7; y++) setVox(g, x, y, z, st());
+    if ((x + z) % 2 === 0) setVox(g, x, 7, z, shade(st(), 1.12));
+  }
+  for (let z = 1; z <= 2; z++) for (let y = 0; y <= 4; y++) for (const x of [12, 13]) setVox(g, x, y, z, hx('#2c221c'), true);
+  for (const [tx, tz] of [[1, 1], [1, 29], [21, 1], [21, 29]]) {
+    for (let y = 0; y < 10; y++) for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.04), true);
+    for (let a = -1; a < 5; a++) for (let b = -1; b < 5; b++) if (a === -1 || a === 4 || b === -1 || b === 4) setVox(g, tx + a, 10, tz + b, shade(st(), 1.15), true);
+    for (let a = 1; a < 3; a++) for (let b = 1; b < 3; b++) setVox(g, tx + a, 11, tz + b, pick(roofC, rng()), true);
+  }
+  for (let y = 0; y < 16; y++) for (let z = 20; z <= 30; z++) for (let x = 8; x <= 17; x++) {
+    if (x === 8 || x === 17 || z === 20 || z === 30) setVox(g, x, y, z, shade(st(), 0.95));
+  }
+  for (const [tx, tz] of [[8, 20], [8, 29], [16, 20], [16, 29]]) {
+    for (let y = 0; y < 19; y++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.05), true);
+    for (let l = 0; l < 3; l++) for (let a = l; a < 2 - l; a++) for (let b = l; b < 2 - l; b++) setVox(g, tx + a, 19 + l, tz + b, pick(roofC, rng()), true);
+    setVox(g, tx, 22, tz, hx('#e8c96a'));
+  }
+  for (let l = 0; l < 5; l++) for (let z = 21 + l; z <= 29 - l; z++) for (let x = 9 + l; x <= 16 - l; x++) setVox(g, x, 16 + l, z, pick(roofC, rng()), true);
+  for (let y = 21; y < 28; y++) setVox(g, 12, y, 25, hx('#4a3a28'));
+  setVox(g, 13, 27, 25, hx('#e8c96a')); setVox(g, 14, 27, 25, hx('#e8c96a')); setVox(g, 13, 26, 25, hx('#d4b04a'));
+  return g;
+}
+const PREVIEW_CASTLES = [castleGridLong, castleGridSpire, castleGridCitadel];
+
 const Battle3D = {
   active: false,
 
@@ -713,7 +804,8 @@ const Battle3D = {
   buildCastle() {
     const seed = (this.opts.castleId || 'xx').split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
     const kind = Math.abs(seed) % CASTLES.length;
-    const intactG = CASTLES[kind]();
+    const forced = new URLSearchParams(location.search).get('castle');
+    const intactG = forced !== null && PREVIEW_CASTLES[+forced] ? PREVIEW_CASTLES[+forced]() : CASTLES[kind]();
     const ruinG = ruinify(cloneGrid(intactG), rngOf(seed * 31 + 5));
     // 보드 폭에 맞춰 스케일 (현재 성은 그대로, 대형은 축소 배치). 수도는 1.28배 확대
     const k = Math.min(1, 3.4 / (intactG.X * VS), 6.9 / (intactG.Z * VS)) * (this.opts.capital ? 1.45 : 1) * (this.opts.boss ? 1.2 : 1);
