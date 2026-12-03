@@ -152,3 +152,8 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 #hero-ability-bar { position:absolute; right:10px; top:64px; display:flex; flex-direction:column; gap:6px; z-index:5; }
 .hero-btn { border-color:#6a4a9e; color:#c8aef0; }
 .hero-btn:disabled { opacity:0.5; }
+
+/* 3D 전투 뷰 */
+#battle-wrap { position:relative; }
+#battle-wrap.has3d #battle-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#battle3d-host { width:100%; }

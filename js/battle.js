@@ -22,7 +22,7 @@ const BattleScreen = {
           <div class="hud-ether">◆ <span id="def-ether">0</span></div>
           <div class="hud-dur"><div id="dur-fill"></div><span id="dur-text"></span></div></div>
       </div>
-      <div id="battle-wrap"><canvas id="battle-canvas"></canvas></div>
+      <div id="battle-wrap"><div id="battle3d-host"></div><canvas id="battle-canvas"></canvas></div>
       <div id="entry-bar"><span class="entry-label">▼ Entry</span><span id="entry-cards"></span></div>`;
     document.getElementById('retreat').onclick = ()=>this.finish(false, true);
     this.speed = 1;
@@ -37,6 +37,13 @@ const BattleScreen = {
     // 지형 테마 (수비 성 국가별): 원작처럼 사막/설원/용암/초원 보드
     const themeByNation = {seyr:'snow', valheim:'lava', monster:'desert', arendel:'grass'};
     this.theme = themeByNation[castle.nation] || 'grass';
+    // 3D 뷰 초기화 (실패 시 2D 폴백)
+    this.use3d = false;
+    if (window.Battle3D) {
+      try { this.use3d = Battle3D.init(document.getElementById('battle3d-host'), {theme:this.theme, castleId:this.castleId}); }
+      catch(e) { console.warn('battle3d fallback', e); this.use3d = false; }
+    }
+    document.getElementById('battle-wrap').classList.toggle('has3d', this.use3d);
     // 데코용 결정적 난수 (성 id 시드)
     let seed = 0; for (const ch of this.castleId) seed = (seed*31 + ch.charCodeAt(0))>>>0;
     this.rand = ()=>{ seed = (seed*1103515245 + 12345)>>>0; return seed/4294967296; };
@@ -149,6 +156,7 @@ const BattleScreen = {
   },
   /* 진행축 p(0=좌하단 Entry, 1=우상단 성) + 레인 → 보드 좌표 (경사 평면) */
   toXY(p, lane) {
+    if (this.use3d) return Battle3D.project(p, lane);
     const {O,V,L} = this.B;
     const l = ((lane||0)+0.9)/1.8;
     return { x: O.x + V.x*p + L.x*l, y: O.y + V.y*p + L.y*l };
@@ -243,7 +251,7 @@ const BattleScreen = {
     else if (!alliesAlive && !canDeploy) this.finish(false);
   },
   addDmg(target, text, color) {
-    const pos = target==='castle' ? {x:this.castleXY.x, y:this.castleXY.y+40} : this.toXY(target.p, target.lane);
+    const pos = target==='castle' ? (this.use3d ? Battle3D.project(0.99, 0, 2.6) : {x:this.castleXY.x, y:this.castleXY.y+40}) : this.toXY(target.p, target.lane);
     this.dmgNums.push({x:pos.x+(Math.random()-0.5)*30, y:pos.y-70, text, color:color||'#e84a3a', t:0.9});
   },
   hit(attacker, target, dmg) {
@@ -282,6 +290,10 @@ const BattleScreen = {
   draw() {
     const ctx = this.cv.getContext('2d');
     const W=this.W, H=this.H;
+    if (this.use3d) {
+      ctx.clearRect(0,0,W,H);
+      Battle3D.sync(this);
+    } else {
     const T = BattleScreen.THEMES[this.theme] || BattleScreen.THEMES.grass;
     const {O,V,L} = this.B;
     const pt=(p,l)=>({x:O.x+V.x*p+L.x*l, y:O.y+V.y*p+L.y*l});
@@ -382,6 +394,7 @@ const BattleScreen = {
       ctx.fillStyle = u.side==='ally' ? (pct>0.5?'#4a9e4a':'#c9a227') : '#b04030';
       ctx.fillRect(pos.x-w/2, pos.y-66, w*pct, 3);
     }
+    }  // end 2D fallback (use3d === false)
     // 데미지 숫자
     for (const d of this.dmgNums) {
       ctx.fillStyle=d.color; ctx.font='bold 15px serif'; ctx.textAlign='center';
@@ -462,7 +475,7 @@ const BattleScreen = {
     document.getElementById('ui').appendChild(overlay);
     document.getElementById('ov-ok').onclick=()=>App.show('map');
   },
-  unmount() { this.alive = false; },
+  unmount() { this.alive = false; if (this.use3d && window.Battle3D) Battle3D.dispose(); },
 };
 
 /* 전장 지형 테마 (원작 보드 분위기: 사막/설원/용암/초원) */

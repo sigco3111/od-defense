@@ -15,3 +15,10 @@ Defense of Fortune 2 오마주 웹 전략 게임. 같은 대륙을 공유하는 
 ## 에셋 출처
 - 스프라이트/배경/UI: 운명의 파편(fate-shards) 에셋 활용 (CC0 계열, CREDITS.md 참조)
 - 추가 이팩트: pixelfx (MIT, patch-gg/pixelfx)
+
+## 3D 전투 뷰 에셋 출처
+- Three.js (MIT) — vendor/three
+- 지형 PBR 텍스처(잔디/흙/자갈/돌): Poly Haven "Wild Fields 1648" (CC0, 경량화 0xInsiderhq) — assets3d/tex/pbr
+- 테마 텍스처(설원/사막/용암/던전): rubberduck "50 free textures" (CC0) — assets3d/tex/themes
+- 나무/풀/바위 모델: Kay Lousberg "KayKit Forest Nature Pack 1.0" (CC0) — assets3d/models/nature
+- 라이선스 원문: assets3d/licenses/
