@@ -7,7 +7,7 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 
 const TILE = 4, VS = 0.25, BASE = 4, STEP = 3, MG = 1;   // 타일=복셀4칸=월드1, 기본높이/단차(복셀)
-const W = 14, D = 8, UNIT_H = 1.35;                       // 보드 타일 수: x=진행축, z=레인축
+const W = 18, D = 9, UNIT_H = 1.35;                       // 보드 타일 수: x=진행축, z=레인축
 const HASH = (x, y, s = 0) => { let h = (x * 73856093) ^ (y * 19349663) ^ (s * 83492791); h = (h ^ (h >>> 13)) * 0x5bd1e995; return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
 function hash2(x, y, s = 0) { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 function rngOf(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -409,8 +409,8 @@ const Battle3D = {
     this.hm = [];
     for (let x = 0; x < W; x++) { this.hm[x] = []; for (let z = 0; z < D; z++) {
       let h = 0;
-      if (x >= 12) h = 2; else if (x >= 10) h = 1;
-      else if (x >= 5 && x <= 8 && (z <= 1 || z >= D - 2) && HASH(x, z, 7) < 0.5) h = 1;
+      if (x >= W - 2) h = 2; else if (x >= W - 4) h = 1;
+      else if (x >= 6 && x <= 10 && (z <= 1 || z >= D - 2) && HASH(x, z, 7) < 0.5) h = 1;
       this.hm[x][z] = h;
     } }
     // 물/용암 웅덩이 (장식, 측면 구석)
@@ -421,7 +421,7 @@ const Battle3D = {
     const poolSet = new Set(this.pools.map(([x, z]) => x + ',' + z));
     // 숲 타일 (가장자리 위주)
     this.forest = new Set();
-    for (let x = 3; x <= 9; x++) for (const z of [0, 1, D - 2, D - 1]) {
+    for (let x = 3; x <= W - 6; x++) for (const z of [0, 1, D - 2, D - 1]) {
       if (poolSet.has(x + ',' + z)) continue;
       const edge = (z === 0 || z === D - 1) ? 0.34 : 0.12;
       if (HASH(x, z, 21) < edge) this.forest.add(x + ',' + z);
@@ -470,7 +470,7 @@ const Battle3D = {
     for (let tx = 0; tx < W; tx++) { this.tops[tx] = []; for (let tz = 0; tz < D; tz++) {
       const ch = this.topVox(tx, tz); this.tops[tx][tz] = ch;
       const isW = this.poolSet.has(tx + ',' + tz), isF = this.forest.has(tx + ',' + tz);
-      const isDeck = tx <= 1 && (tz === 3 || tz === 4);   // Entry 나무 부두
+      const isDeck = tx <= 1 && (tz === 4 || tz === 5);   // Entry 나무 부두
       const checker = ((tx + tz) & 1) ? 1.0 : 0.94;
       for (let dz = 0; dz < TILE; dz++) for (let dx = 0; dx < TILE; dx++) {
         const vx = MG + tx * TILE + dx, vz = MG + tz * TILE + dz;
@@ -490,7 +490,7 @@ const Battle3D = {
       }
       if (isW) { waterTiles.push([tx, tz, ch]); continue; }
       const cx0 = MG + tx * TILE, cz0 = MG + tz * TILE;
-      if (isF && tx < 10) {
+      if (isF && tx < W - 4) {
         const kind = pickTreeKind(themeKey, rng);
         if (kind.startsWith('cw:')) this.extTrees.push({ kind: kind.slice(3), tx, tz, ch });
         else {
@@ -499,12 +499,12 @@ const Battle3D = {
           if (['round', 'pine', 'bigoak', 'bigpine'].includes(kind) && rng() < 0.45)
             placeTree(g, glow, th2, cx0 + (rng() < 0.5 ? 0 : 3), ch, cz0 + (rng() < 0.5 ? 0 : 3), rng);
         }
-      } else if (!isF && tx > 1 && tx < 10 && rng() < 0.18) {
+      } else if (!isF && tx > 1 && tx < W - 4 && rng() < 0.18) {
         if (rng() < 0.3) this.extProps.push({ kind: pickPropKind(themeKey, rng), tx, tz, ch });
         else placeDeco(g, glow, TH, cx0 + Math.floor(rng() * 4), ch, cz0 + Math.floor(rng() * 4), rng);
       }
       // 풀 다발 (비숲·비수면·전장 중앙부 제외 가장자리)
-      if (!isF && tx > 1 && tx < 10) {
+      if (!isF && tx > 1 && tx < W - 4) {
         const tc = TUFT[themeKey] || TUFT.grass;
         const n = 1 + Math.floor(rng() * 2);
         for (let i = 0; i < n; i++) {
@@ -587,9 +587,9 @@ const Battle3D = {
     this.castleIntact = mkMesh(intactG);
     this.castleRuin = mkMesh(ruinG);
     this.castleRuin.visible = false;
-    // 성 고원 위: 타일 x 12..13, z 2..5, 고원 윗면 높이
+    // 성 고원 위: 타일 x W-2..W-1, z 2..5, 고원 윗면 높이
     const topY = (BASE + 2 * STEP) * VS;
-    const gx = (MG + 12 * TILE) * VS - this.size[0] / 2;
+    const gx = (MG + (W - 2) * TILE) * VS - this.size[0] / 2;
     const gz = (MG + 2 * TILE) * VS - this.size[1] / 2;
     for (const c of [this.castleIntact, this.castleRuin]) { c.position.set(gx, topY, gz); this.scene.add(c); }
     let maxY = 0;
