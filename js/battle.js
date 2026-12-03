@@ -525,7 +525,11 @@ const BattleScreen = {
       ctx.strokeStyle='#c9a227'; ctx.lineWidth=3; ctx.strokeRect(cx-cw/2, cy-ch/2, cw, ch);
       ctx.strokeStyle='#8a6d2f'; ctx.lineWidth=1; ctx.strokeRect(cx-cw/2+6, cy-ch/2+6, cw-12, ch-12);
       // 초상 (스프라이트 확대)
-      Sprites.draw(ctx, h.sprite, 'idle', this.t, cx, cy+30, false, 4.2);
+      { const m = Sprites.manifests[h.sprite]; const top = cy-ch/2+14, bot = cy+ch/2-84, ah = bot-top;
+        const sc = m ? Math.min(4.2, ah/m.ch*0.96) : 4.2;
+        ctx.save(); ctx.beginPath(); ctx.rect(cx-cw/2+4, cy-ch/2+4, cw-8, ch-8-70); ctx.clip();
+        const py = m ? (top+ah/2) - (m.ch/2 - m.ay)*sc : cy+30;
+        Sprites.draw(ctx, h.sprite, 'idle', this.t, cx, py, false, sc); ctx.restore(); }
       // 이름 배너
       ctx.fillStyle='#7a1e1e'; ctx.fillRect(cx-cw/2+16, cy+ch/2-78, cw-32, 30);
       ctx.strokeStyle='#c9a227'; ctx.lineWidth=2; ctx.strokeRect(cx-cw/2+16, cy+ch/2-78, cw-32, 30);
