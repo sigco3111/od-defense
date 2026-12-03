@@ -447,6 +447,32 @@ const Battle3D = {
     const gx = (MG + 12 * TILE) * VS - this.size[0] / 2;
     const gz = (MG + 2 * TILE) * VS - this.size[1] / 2;
     for (const c of [this.castleIntact, this.castleRuin]) { c.position.set(gx, topY, gz); this.scene.add(c); }
+    this.castleAnchor = new THREE.Vector3(gx + 1.125, topY + 3.4, gz + 1.875);
+    this.castleSmoke = this.makeCastleSmoke();
+    if (this.castleSmoke) { this.castleSmoke.position.copy(this.castleAnchor); this.castleSmoke.visible = false; this.scene.add(this.castleSmoke); }
+  },
+
+  makeCastleSmoke() {
+    const N = 44;
+    const geo = new THREE.BufferGeometry();
+    const arr = new Float32Array(N * 3), seed = new Float32Array(N);
+    for (let i = 0; i < N; i++) { arr[i * 3] = (Math.random() - 0.5) * 0.5; arr[i * 3 + 1] = Math.random() * 2.2; arr[i * 3 + 2] = (Math.random() - 0.5) * 0.5; seed[i] = Math.random() * 100; }
+    geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    const m = new THREE.PointsMaterial({ color: 0x5a5550, size: 0.24, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false });
+    const pts = new THREE.Points(geo, m);
+    pts.frustumCulled = false;
+    pts.userData.update = (t, dt, k) => {
+      const a = geo.attributes.position.array;
+      for (let i = 0; i < N; i++) {
+        const s = seed[i];
+        a[i * 3 + 1] += dt * (0.5 + k * 0.7 + (s % 1) * 0.3);
+        a[i * 3] += Math.sin(t * 0.9 + s) * dt * 0.18;
+        a[i * 3 + 2] += Math.cos(t * 0.7 + s * 1.3) * dt * 0.12;
+        if (a[i * 3 + 1] > 2.4) { a[i * 3 + 1] = 0; a[i * 3] = (Math.random() - 0.5) * 0.5; a[i * 3 + 2] = (Math.random() - 0.5) * 0.5; }
+      }
+      geo.attributes.position.needsUpdate = true;
+    };
+    return pts;
   },
 
   makeParticles(th) {
@@ -612,6 +638,14 @@ const Battle3D = {
     const broken = b.dur <= 0;
     this.castleIntact.visible = !broken;
     this.castleRuin.visible = broken;
+    if (this.castleSmoke) {
+      const dmgK = b.durMax ? 1 - Math.max(0, b.dur) / b.durMax : 0;
+      this.castleSmoke.visible = dmgK > 0.25 && !broken;
+      if (this.castleSmoke.visible) {
+        this.castleSmoke.material.opacity = Math.min(0.85, 0.2 + dmgK * 0.8);
+        this.castleSmoke.userData.update(t, dt, dmgK);
+      }
+    }
     // 파티클/물/용암
     if (this.particles) this.particles.userData.update(t, dt);
     if (this.isLava) this.waterMats.forEach((m) => { const k = 0.92 + 0.12 * Math.sin(t * 1.3); m.color.setScalar(k); });
