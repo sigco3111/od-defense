@@ -76,15 +76,40 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 .n-diff { font-size:13px; color:#b0a68a; margin-top:4px; }
 .n-bonus { font-size:12px; color:#8a8068; margin-top:6px; }
 
-/* 전투 */
+/* 전투 HUD (원작 스타일: 공격/수비 정보 + 내구도 + 배속) */
+#battle-hud { display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:6px 12px; background:linear-gradient(#2b2016,#1d150e); border-bottom:2px solid #8a6d2f; }
+.hud-side { min-width:200px; }
+.hud-side.right { text-align:right; }
+.hud-label { font-size:10px; color:#8a8068; letter-spacing:2px; }
+.hud-name { font-size:16px; font-weight:bold; color:#e8c96a; }
+.hud-ether { color:#7ec8e8; font-size:14px; }
+.hud-mid { text-align:center; display:flex; gap:8px; align-items:center; }
+#hud-time { font-size:16px; color:#e8dcc0; font-variant-numeric:tabular-nums; }
+.hud-btn { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px solid #8a6d2f;
+  border-radius:4px; padding:3px 10px; font-size:13px; cursor:pointer; }
+.hud-dur { margin-top:3px; position:relative; width:180px; height:12px; background:#1a120c;
+  border:1px solid #8a6d2f; border-radius:3px; overflow:hidden; margin-left:auto; }
+#dur-fill { height:100%; background:linear-gradient(#c9a227,#8a6d2f); width:100%; }
+.hud-dur span { position:absolute; inset:0; text-align:center; font-size:10px; line-height:12px; color:#fff; text-shadow:0 1px 2px #000; }
+
+/* Entry 분대 카드 */
 #battle-wrap { display:flex; justify-content:center; background:#000; }
 #battle-canvas { width:100%; max-width:960px; height:auto; display:block; touch-action:manipulation; }
-#summon-bar { display:flex; gap:6px; overflow-x:auto; padding:8px; background:#1d150e; border-top:2px solid #8a6d2f; }
-.summon { font-family:inherit; flex:0 0 auto; background:linear-gradient(#4a3524,#2b2016); color:#e8dcc0;
-  border:2px solid #8a6d2f; border-radius:6px; padding:6px 12px; font-size:13px; cursor:pointer; }
-.summon:active { transform:translateY(1px); }
-.summon .cost { color:#7ec8e8; font-size:11px; }
-.summon .cnt { color:#b0a68a; font-size:11px; }
+#entry-bar { display:flex; align-items:center; gap:8px; overflow-x:auto; padding:8px;
+  background:#1d150e; border-top:2px solid #8a6d2f; }
+.entry-label { color:#8a8068; font-size:12px; white-space:nowrap; }
+#entry-cards { display:flex; gap:8px; }
+.entry-card { font-family:inherit; flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:2px;
+  background:linear-gradient(#3a2c1e,#241a10); color:#e8dcc0; border:2px solid #8a6d2f;
+  border-radius:6px; padding:6px 14px; cursor:pointer; min-width:110px; }
+.entry-card:active { transform:translateY(1px); }
+.entry-card.deployed { opacity:0.45; border-color:#554533; }
+.sq-num { font-size:15px; font-weight:bold; color:#e8c96a; }
+.sq-dots { display:flex; gap:4px; }
+.sq-dot { width:12px; height:12px; border-radius:50%; border:1px solid #000; display:inline-block; }
+.sq-ready { font-size:10px; color:#4a9e4a; font-style:italic; }
+.sq-cost { color:#7ec8e8; font-size:12px; }
 
 /* 오버레이 */
 .overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; z-index:100; }

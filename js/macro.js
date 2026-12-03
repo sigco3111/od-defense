@@ -18,7 +18,7 @@ const MacroScreen = {
       <span class="title">배틀 매크로</span>
       <button class="btn small" id="auto">자동 설정</button></div>
       <div class="screen">
-        <section><h3>우선순위 규칙 (최대 3개, 위부터 적용)</h3>
+        <section><h3>우선순위 규칙 (최대 6개, 위부터 적용)</h3>
         <div class="dim small-note">모든 유닛이 이 규칙을 따릅니다. 규칙이 없으면 가장 가까운 적을 기본 공격합니다.</div>
         <div id="rules"></div></section>
         <section><h3>규칙 추가</h3><div class="btnrow">
@@ -32,7 +32,7 @@ const MacroScreen = {
       State.save(); this.renderRules();
     };
     document.getElementById('add').onclick=()=>{
-      if (State.s.macro.length>=3) return;
+      if (State.s.macro.length>=6) return;
       State.s.macro.push({cond:document.getElementById('cond').value, action:document.getElementById('action').value});
       State.save(); this.renderRules();
     };
