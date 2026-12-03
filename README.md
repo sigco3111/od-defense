@@ -21,4 +21,10 @@ Defense of Fortune 2 오마주 웹 전략 게임. 같은 대륙을 공유하는 
 - 지형 PBR 텍스처(잔디/흙/자갈/돌): Poly Haven "Wild Fields 1648" (CC0, 경량화 0xInsiderhq) — assets3d/tex/pbr
 - 테마 텍스처(설원/사막/용암/던전): rubberduck "50 free textures" (CC0) — assets3d/tex/themes
 - 나무/풀/바위 모델: Kay Lousberg "KayKit Forest Nature Pack 1.0" (CC0) — assets3d/models/nature
+- 결정/소품 OBJ: Quaternius "Cube World" (CC0) — assets3d/cubeworld
+- 복셀 스프라이트시트: Kenney "Voxel Pack" (CC0) — assets3d/kenney-voxel
+- 중세 소품 GLB: "Medieval Theme Voxels Asset Pack" (CC0) — assets3d/medieval
+- 던전/거점 소품 GLB: zaddyfi "Voxel Dungeon Kit" Free Core (CC0) — assets3d/dungeon
 - 라이선스 원문: assets3d/licenses/
+
+전체 목록은 [CREDITS.md](CREDITS.md) 참조.

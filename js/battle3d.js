@@ -803,9 +803,9 @@ const Battle3D = {
 
   buildCastle() {
     const seed = (this.opts.castleId || 'xx').split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
-    const kind = Math.abs(seed) % CASTLES.length;
     const forced = new URLSearchParams(location.search).get('castle');
-    const intactG = forced !== null && PREVIEW_CASTLES[+forced] ? PREVIEW_CASTLES[+forced]() : CASTLES[kind]();
+    // 고정 매핑: 수도=왕성형(⑦), 그 외 전부 장성형(⑤). ?castle=0|1|2 는 미리보기 오버라이드
+    const intactG = forced !== null && PREVIEW_CASTLES[+forced] ? PREVIEW_CASTLES[+forced]() : (this.opts.capital ? castleGridCitadel() : castleGridLong());
     const ruinG = ruinify(cloneGrid(intactG), rngOf(seed * 31 + 5));
     // 보드 폭에 맞춰 스케일 (현재 성은 그대로, 대형은 축소 배치). 수도는 1.28배 확대
     const k = Math.min(1, 3.4 / (intactG.X * VS), 6.9 / (intactG.Z * VS)) * (this.opts.capital ? 1.45 : 1) * (this.opts.boss ? 1.2 : 1);
