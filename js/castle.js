@@ -22,7 +22,11 @@ const CastleScreen = {
   /* 아이소메트릭 성 개발 뷰 (원작 Development 화면 방식) */
   drawView(castleId) {
     const cv = document.getElementById('castle-view');
+    // 고DPI 선명도: 백킹 스토어를 기기 픽셀비로 확대하고 논리 좌표는 960x360 유지
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(960 * dpr)) { cv.width = Math.round(960 * dpr); cv.height = Math.round(360 * dpr); }
     const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const cs = State.s.castles[castleId];
     const TW=110, TH=56, OX=480, OY=60;
     const tile=(i,j)=>({x:OX+(i-j)*TW/2, y:OY+(i+j)*TH/2});

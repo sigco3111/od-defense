@@ -53,7 +53,7 @@ const App = {
   },
   async boot() {
     await Sprites.load();
-    this.title();
+    if (!this.current) this.title();   // 로드 대기 중 화면 전환이 있었으면 덮지 않음
   },
 };
 window.addEventListener('DOMContentLoaded', ()=>App.boot());
