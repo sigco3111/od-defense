@@ -102,8 +102,8 @@ const MapScreen = {
     const s = State.s, st = s.stats || {};
     const won = s.won;
     const ov = document.createElement('div');
-    ov.className = 'overlay';
-    ov.innerHTML = `<div class="overlay-box ending-box">
+    ov.className = 'overlay ending-ov ' + (won?'win':'lose');
+    ov.innerHTML = `<div class="ending-art" style="background-image:url(assets/ending/${won?'win':'lose'}.jpg?v=107)"></div><div class="ending-shade"></div><div class="overlay-box ending-box">
       <div class="overlay-title">${won?'대륙 통일':'멸망'}</div>
       <div class="overlay-sub">${won
         ? `${NATIONS[s.nation].ko}의 깃발이 41개 성 모두에 펼쳐졌습니다`
