@@ -273,9 +273,9 @@ function pickTreeKind(theme, rng) {
 function pickPropKind(theme, rng) {
   const pk = (arr) => arr[Math.floor(rng() * arr.length)];
   const r = rng();
-  if (theme === 'grass') return r < 0.3 ? 'Flowers_1' : r < 0.45 ? 'Chest_Closed' : pk(['dk:barrel','dk:crate','dk:mushrooms','dk:pot_large','dk:straw_pile','dk:sack_coins','mv:wheat','mv:hay','mv:pumpkin','mv:cabbage','mv:bush_a','mv:bush_b','mv:flower_red','mv:flower_yellow','mv:logs','mv:rock_a','mv:stall_a']);
+  if (theme === 'grass') return r < 0.3 ? 'Flowers_1' : r < 0.45 ? 'Chest_Closed' : pk(['dk:barrel','dk:crate','dk:mushrooms','dk:pot_large','dk:straw_pile','dk:sack_coins','mv:wheat','mv:hay','mv:pumpkin','mv:cabbage','mv:bush_a','mv:bush_b','mv:flower_red','mv:flower_yellow','mv:stall_b']);
   if (theme === 'snow') return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Flowers_1' : pk(['dk:lantern','dk:pillar_broken','dk:urn','dk:rubble_small','dk:obelisk']);
-  if (theme === 'desert') return r < 0.3 ? 'Chest_Closed' : r < 0.4 ? 'Crystal_Big' : pk(['dk:bones','dk:skull_pile','dk:rubble_large','dk:jars','dk:obelisk','dk:pillar_broken','mv:deadshrub','mv:rock_b']);
+  if (theme === 'desert') return r < 0.3 ? 'Chest_Closed' : r < 0.4 ? 'Crystal_Big' : pk(['dk:bones','dk:skull_pile','dk:rubble_large','dk:jars','dk:obelisk','dk:pillar_broken','mv:rock_b']);
   return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Chest_Closed' : pk(['dk:brazier','dk:bones','dk:chains','dk:obelisk','dk:rubble_large','dk:ore_rock']);
 }
 
@@ -457,10 +457,12 @@ const Battle3D = {
     this.extProps.push({ kind: 'dk:banner_standing', tx: W - 4, tz: zMid + 1, ch: this.topVox(W - 4, zMid + 1) });
     this.extProps.push({ kind: acc, tx: W - 3, tz: zMid - 2, ch: this.topVox(W - 3, zMid - 2) });
     this.extProps.push({ kind: acc, tx: W - 3, tz: zMid + 1, ch: this.topVox(W - 3, zMid + 1) });
-    // 수도 성: 고원 장식 2배 (깃발·화로 한 쌍씩 추가)
+    // 수도 성: 중세 복셀 석탑 쌍 + 고원 장식 2배 (깃발·화로 한 쌍씩 추가)
     if (this.opts.capital) {
-      this.extProps.push({ kind: 'dk:banner_standing', tx: W - 3, tz: zMid - 3, ch: this.topVox(W - 3, zMid - 3) });
-      this.extProps.push({ kind: 'dk:banner_standing', tx: W - 3, tz: zMid + 2, ch: this.topVox(W - 3, zMid + 2) });
+      this.extProps.push({ kind: 'mv:tower_c', tx: W - 3, tz: zMid - 3, ch: this.topVox(W - 3, zMid - 3) });
+      this.extProps.push({ kind: 'mv:tower_c', tx: W - 3, tz: zMid + 2, ch: this.topVox(W - 3, zMid + 2) });
+      this.extProps.push({ kind: 'dk:banner_standing', tx: W - 2, tz: zMid - 3, ch: this.topVox(W - 2, zMid - 3) });
+      this.extProps.push({ kind: 'dk:banner_standing', tx: W - 2, tz: zMid + 2, ch: this.topVox(W - 2, zMid + 2) });
       this.extProps.push({ kind: acc, tx: W - 2, tz: zMid - 2, ch: this.topVox(W - 2, zMid - 2) });
       this.extProps.push({ kind: acc, tx: W - 2, tz: zMid + 1, ch: this.topVox(W - 2, zMid + 1) });
     }
@@ -632,7 +634,7 @@ const Battle3D = {
     const intactG = CASTLES[kind]();
     const ruinG = ruinify(cloneGrid(intactG), rngOf(seed * 31 + 5));
     // 보드 폭에 맞춰 스케일 (현재 성은 그대로, 대형은 축소 배치). 수도는 1.28배 확대
-    const k = Math.min(1, 3.4 / (intactG.X * VS), 6.9 / (intactG.Z * VS)) * (this.opts.capital ? 1.28 : 1);
+    const k = Math.min(1, 3.4 / (intactG.X * VS), 6.9 / (intactG.Z * VS)) * (this.opts.capital ? 1.45 : 1);
     const mkMesh = (grid) => {
       const geo = buildGeometry(grid, { ao: 0.8 });
       const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }));
@@ -683,7 +685,7 @@ const Battle3D = {
         const bb = new THREE.Box3().setFromObject(tpl);
         const size = bb.getSize(new THREE.Vector3());
         const DK_TALL = ['dk:banner_standing','dk:obelisk','dk:pillar_broken','dk:brazier','dk:torch_standing','dk:lantern'];
-        const target = (it.kind.startsWith('Tree') || it.kind.startsWith('DeadTree')) ? 1.5 : DK_TALL.includes(it.kind) ? 0.95 : it.kind.startsWith('mv:stall') ? 0.85 : it.kind === 'mv:wheat' || it.kind === 'mv:hay' ? 0.7 : 0.55;
+        const target = (it.kind.startsWith('Tree') || it.kind.startsWith('DeadTree')) ? 1.5 : DK_TALL.includes(it.kind) ? 0.95 : it.kind === 'mv:tower_c' ? 1.6 : it.kind.startsWith('mv:stall') ? 0.85 : it.kind === 'mv:wheat' || it.kind === 'mv:hay' ? 0.7 : 0.55;
         const k = target / (size.y || 1);
         const m = tpl.clone(true);
         m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
