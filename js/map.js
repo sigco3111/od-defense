@@ -51,6 +51,7 @@ const MapScreen = {
     document.getElementById('btn-endday').onclick = ()=>{
       if (typeof Sfx!=='undefined') Sfx.play('day');
       let acts = null; if (stratOn()) acts = State.delegate();
+      if (State.s.pendingDefense) { State.s.pendingEndDay = true; State.save(); BattleScreen.forceAuto = true; App.show('battle',{castleId:State.s.pendingDefense.pr.castleId, defense:true}); return; }
       if (stratOn() && !State.s.over) {
         const tgt = State.delegateAttack();
         if (tgt) { State.s.pendingEndDay = true; State.save(); BattleScreen.forceAuto = true; App.show('battle',{castleId:tgt}); return; }
@@ -75,6 +76,7 @@ const MapScreen = {
     this.computePositions();
     if (!this.view) this.resetView();
     this.draw();
+    if (State.s.pendingDefense) { BattleScreen.forceAuto = true; setTimeout(()=>App.show('battle',{castleId:State.s.pendingDefense.pr.castleId, defense:true}),0); return; }
     if (State.s.pendingEndDay) { State.s.pendingEndDay = false; if (!State.s.over) { const more = State.delegateAttack(); if (more) { State.s.pendingEndDay = true; State.save(); BattleScreen.forceAuto = true; setTimeout(()=>App.show('battle',{castleId:more}),0); return; } State.endDay(); } setTimeout(()=>{ App.refresh(); },0); }
     if (State.s.over) this.showEnding();
     else if (State.s.pendingRaid) { if (localStorage.getItem('od-strategy')==='1') { const a = State.delegate(); App.refresh(); setTimeout(()=>this.toast('위임: '+a.join(' / ')), 80); } else this.showRaid(); }
@@ -91,7 +93,7 @@ const MapScreen = {
       <div class="tut-body">${pr.fromName}의 군대가 '${c.name}' 성을 공격했습니다.<br>수비군만으로는 막을 수 없습니다.<br>아우데 ◆${pr.cost}로 증원하면 막아낼 수 있습니다.</div>
       <div class="btnrow">
         <button class="btn primary" id="raid-yes" ${can?'':'disabled'}>증원 (◆${pr.cost})</button>
-        <button class="btn ghost" id="raid-no">포기</button>
+        <button class="btn ghost" id="raid-no">${State.delegSettings().viewDef?'증원 없이 방어':'포기'}</button>
       </div></div>`;
     document.getElementById('ui').appendChild(ov);
     const done = s=>{ State.resolveRaid(s); App.refresh(); };
@@ -590,9 +592,11 @@ const MapScreen = {
       ov.innerHTML = `<div class="overlay-box deleg"><h3>전략 위임 설정</h3>
         <div class="dg-label">우선순위</div><div class="dg-row">${FOCUS.map(([k,v])=>`<span data-f="${k}" class="chip ${c.focus===k?'on':''}">${v}</span>`).join('')}</div>
         <div class="dg-label">위임할 항목 (끄면 직접 관리)</div><div class="dg-row">${ITEMS.map(([k,v])=>`<span data-k="${k}" class="chip ${c[k]?'on':''}">${v}</span>`).join('')}</div>
+        <div class="dg-label">방어전 보기 (침공 시 전투 화면으로 관전)</div><div class="dg-row"><span data-vd="1" class="chip ${c.viewDef?'on':''}">ON</span><span data-vd="0" class="chip ${c.viewDef?'':'on'}">OFF</span></div>
         <div class="dg-note">시설 우선: 예비비를 줄이고 건설을 늘림 · 연구 우선: 공방·연구를 먼저, 파편을 영웅 몫으로 남기지 않음 · 고용 우선: 하루 고용 수 +2</div>
         <div class="dg-actions"><button class="btn primary" id="dg-all">모두 위임</button><button class="btn ghost" id="dg-close">닫기</button></div></div>`;
       ov.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{ State.setDelegSettings({focus:e.dataset.f}); draw(); });
+      ov.querySelectorAll('[data-vd]').forEach(e=>e.onclick=()=>{ State.setDelegSettings({viewDef:+e.dataset.vd}); draw(); });
       ov.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{ const k=e.dataset.k; State.setDelegSettings({[k]: State.delegSettings()[k]?0:1}); draw(); });
       ov.querySelector('#dg-all').onclick = ()=>{ State.setDelegSettings({raid:1,build:1,research:1,hero:1,hire:1,attack:1,focus:'balanced'}); try { localStorage.setItem('od-strategy','1'); } catch (e) {} ov.remove(); App.refresh(); setTimeout(()=>MapScreen.toast('모두 위임: 침공·시설·연구·영웅·고용·공격을 AI가 맡습니다'),80); };
       ov.querySelector('#dg-close').onclick = ()=>ov.remove();

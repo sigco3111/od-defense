@@ -120,7 +120,7 @@ const State = {
   /* 전략 위임 (확장판): 침공 증원 · 시설 다건 건설 · 연구 · 영웅 고용 · 균형 유닛 고용/편성. 신중도에 따라 투자 성향이 달라짐.
      신중=수입/방어 우선·예비비 많음, 보통=균형, 공격=군사(훈련소·공방·영웅) 우선·예비비 적음. 공격·점령은 delegateAttack이 담당. */
   /* 위임 세부 설정: 항목별 포함/제외 + 우선순위 프리셋 (localStorage od-deleg) */
-  DELEG_DEFAULT: {raid:1, build:1, research:1, hero:1, hire:1, attack:1, focus:'balanced'},
+  DELEG_DEFAULT: {raid:1, build:1, research:1, hero:1, hire:1, attack:1, focus:'balanced', viewDef:0},
   delegSettings() {
     let o = {}; try { o = JSON.parse(localStorage.getItem('od-deleg')||'{}')||{}; } catch (e) {}
     const r = {...this.DELEG_DEFAULT, ...o};
@@ -340,7 +340,7 @@ const State = {
         // 직접 방어 지원: 하루 1건, 아우데로 증원하면 함락을 막을 수 있음 (결정은 맵 화면에서)
         const cost = Math.max(20, Math.ceil((atkPower-defPower)*0.6));
         if (!s.pendingRaid && s.aude >= cost) {
-          s.pendingRaid = {castleId:c.id, fromName:from.name, nation:from.nation, monsters:from.monsters||null, cost, fromId, sent:sp?sp.sent:null};
+          s.pendingRaid = {castleId:c.id, fromName:from.name, nation:from.nation, monsters:from.monsters||null, cost, fromId, sent:sp?sp.sent:null, atk:sp?sp.sent:attackers};
           continue;
         }
         this._raidFall(c, {...from, fromId, sent: sp?sp.sent:null});
@@ -379,6 +379,13 @@ const State = {
     s.pendingRaid = null;
     const c = CASTLE_BY_ID[pr.castleId];
     if (s.castles[c.id].owner !== s.nation) return;
+    if (this.delegSettings().viewDef && pr.atk && pr.atk.length) {   // 방어전 보기: 실제 전투로 결판 (아우데 증원은 수비 병력 추가)
+      let reinf = 0;
+      if (support && s.aude >= pr.cost) { s.aude -= pr.cost; reinf = pr.cost; }
+      s.pendingDefense = {pr, reinf};
+      this.save();
+      return 'view';
+    }
     if (support && s.aude >= pr.cost) {
       s.aude -= pr.cost;
       if (s.stats) s.stats.repel++;
@@ -386,6 +393,19 @@ const State = {
       if (pr.sent && pr.fromId) this._raidCasualty(pr.fromId, {sent:pr.sent}, 0.25);
     } else {
       this._raidFall(c, {name:pr.fromName, nation:pr.nation, monsters:pr.monsters, fromId:pr.fromId, sent:pr.sent});
+    }
+    this.save();
+  },
+  /* 방어전(전투 화면) 종료 처리: attWon=true면 침공군이 성을 차지 */
+  finishDefense(attWon) {
+    const s = this.s, pd = s.pendingDefense; if (!pd) return;
+    s.pendingDefense = null;
+    const pr = pd.pr, c = CASTLE_BY_ID[pr.castleId];
+    if (attWon) this._raidFall(c, {name:pr.fromName, nation:pr.nation, monsters:pr.monsters, fromId:pr.fromId, sent:pr.sent});
+    else {
+      if (s.stats) s.stats.repel++;
+      this.addLog(`${c.name}: ${pr.fromName}의 침공을 방어전에서 막아냈습니다.`);
+      if (pr.sent && pr.fromId) this._raidCasualty(pr.fromId, {sent:pr.sent}, 0.25);
     }
     this.save();
   },

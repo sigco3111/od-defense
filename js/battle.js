@@ -8,11 +8,13 @@ const BattleScreen = {
   W: 960, H: 540, SQUAD_SIZE: 3,
   mount(el, opts) {
     this.castleId = opts.castleId;
+    this.def = !!opts.defense && !!State.s.pendingDefense;   // 방어전 관전 모드 (침공군=ally 쪽, 우리 성=foe 쪽)
+    const defPr = this.def ? State.s.pendingDefense.pr : null;
     const castle = CASTLE_BY_ID[opts.castleId];
     const cs = State.s.castles[opts.castleId];
     el.innerHTML = `
       <div id="battle-hud">
-        <div class="hud-side"><div class="hud-label">공격</div><div class="hud-name">${NATIONS[State.s.nation].ko}</div>
+        <div class="hud-side"><div class="hud-label">공격</div><div class="hud-name">${defPr?defPr.fromName:NATIONS[State.s.nation].ko}</div>
           <div class="hud-ether">◆ <span id="atk-ether">${State.s.aude}</span></div></div>
         <div class="hud-mid"><div id="hud-time">00:00</div>
           <button class="hud-btn" id="btn-speed">×1</button>
@@ -121,6 +123,7 @@ const BattleScreen = {
       u.hero = h; u.abilityCd = 0;
       this.units.push(u); this.heroUnits.push(u);
     });
+    if (this.def) this.setupDefense(defPr, castle);
     this.renderHeroButtons();
     this.heroCard = null;
     this.buffAtkUntil = 0; this.buffAtkMul = 1;
@@ -145,6 +148,35 @@ const BattleScreen = {
     bar.innerHTML = this.heroUnits.map((u,i)=>
       `<button class="hud-btn hero-btn" data-hero-i="${i}" title="${u.hero.ability.desc}">♞ ${u.hero.ability.ko}</button>`).join('');
     bar.querySelectorAll('[data-hero-i]').forEach(b=>b.onclick=()=>this.castAbility(this.heroUnits[+b.dataset.heroI]));
+  },
+  /* 방어전: 침공군(ally쪽, 자동 전개) vs 우리 수비군+영웅+증원(foe쪽) */
+  setupDefense(pr, castle) {
+    const cs = State.s.castles[this.castleId], pd = State.s.pendingDefense;
+    this.units = []; this.heroUnits = []; this.squads = []; this.defEther = 0;
+    const statsOf = (id)=>{
+      const eh = (typeof HERO_BY_ID!=='undefined') && HERO_BY_ID[id];
+      const st = eh ? {hp:eh.hp, atk:eh.atk, range:eh.range, spd:eh.spd, cd:eh.cd, role:eh.role, skill:null, ko:eh.ko, cost:150}
+        : (UNIT_BY_ID[id] || {hp:60, atk:10, range:34, spd:1.0, cd:1.2, role:'melee', skill:null, ko:id, cost:50});
+      return {st, sprite: eh ? eh.sprite : id};
+    };
+    const roleOrder = {melee:0, ranged:1, mage:2, healer:3}, lanes = [-0.55,-0.18,0.19,0.56];
+    const sortRole = (arr)=>arr.slice().sort((a,b)=>(roleOrder[statsOf(a).st.role]??0)-(roleOrder[statsOf(b).st.role]??0));
+    // 침공군
+    sortRole(pr.atk).forEach((id,i)=>{ const {st,sprite}=statsOf(id), row=Math.floor(i/4), col=i%4;
+      this.units.push(this.mkUnit('ally', sprite, 0.04+row*0.05, st, lanes[col])); });
+    // 수비군: 주둔군 + 우리 영웅 + 증원
+    const def = []; for (const g of cs.garrison) for (let i=0;i<g.count;i++) def.push(g.unitId);
+    for (const hid of (State.s.heroes||[])) def.push(hid);
+    if (pd.reinf>0) { const pool = State.unlockedUnits().slice().sort((a,b)=>a.cost-b.cost); if (pool.length) { const n = Math.max(2, Math.min(12, Math.round(pd.reinf/30))); for (let i=0;i<n;i++) def.push(pool[Math.min(pool.length-1, i%2)].id); } }
+    sortRole(def).forEach((id,i)=>{ const {st,sprite}=statsOf(id), row=Math.floor(i/4), col=i%4; this.defEther += st.cost||50;
+      this.units.push(this.mkUnit('foe', sprite, 0.68+row*0.05, st, lanes[col])); });
+    this.durMax = State.wallMax(this.castleId); this.dur = this.durMax;
+    const eb = document.getElementById('entry-bar'); if (eb) eb.style.display = 'none';
+    const rt = document.getElementById('retreat'); if (rt) rt.style.display = 'none';
+    const ab = document.getElementById('btn-auto'); if (ab) ab.style.display = 'none';
+    const lab = document.querySelector('#battle-hud .hud-side:not(.right) .hud-label'); if (lab) lab.textContent = '침공';
+    const lab2 = document.querySelector('#battle-hud .hud-side.right .hud-label'); if (lab2) lab2.textContent = '방어';
+    const ea = document.querySelector('#battle-hud .hud-side:not(.right) .hud-ether'); if (ea) ea.style.display = 'none';
   },
   castAbility(u) {
     if (this.over || !u || u.hp<=0 || u.abilityCd>0) return;
@@ -526,7 +558,7 @@ const BattleScreen = {
       ctx.strokeStyle='#8a6d2f'; ctx.lineWidth=1; ctx.strokeRect(cx-cw/2+6, cy-ch/2+6, cw-12, ch-12);
       // 초상 (스프라이트 확대)
       { const m = Sprites.manifests[h.sprite]; const top = cy-ch/2+14, bot = cy+ch/2-84, ah = bot-top;
-        const sc = m ? Math.min(4.2, ah/m.ch*0.96) : 4.2;
+        const sc = m ? Math.min(6.5, ah/m.ch*0.96) : 4.2;
         ctx.save(); ctx.beginPath(); ctx.rect(cx-cw/2+4, cy-ch/2+4, cw-8, ch-8-70); ctx.clip();
         const py = m ? (top+ah/2) - (m.ch/2 - m.ay)*sc : cy+30;
         Sprites.draw(ctx, h.sprite, 'idle', this.t, cx, py, false, sc); ctx.restore(); }
@@ -559,8 +591,24 @@ const BattleScreen = {
     const el = document.getElementById('atk-ether');
     el.style.color='#e84a3a'; setTimeout(()=>el.style.color='', 300);
   },
+  finishDefense(attWon) {
+    this.over = true; this.alive = false;
+    const castle = CASTLE_BY_ID[this.castleId], pr = State.s.pendingDefense.pr;
+    State.finishDefense(attWon);
+    if (typeof Sfx!=='undefined') Sfx.play(attWon ? 'defeat' : 'fanfare');
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.innerHTML = `<div class="overlay-box">
+      <div class="overlay-title">${attWon?'함락':'방어 성공'}</div>
+      <div class="overlay-sub">${attWon?castle.name+'이(가) '+pr.fromName+'에게 함락되었습니다':castle.name+' 방어에 성공했습니다'}</div>
+      <button class="btn" id="ov-ok">세계맵으로</button></div>`;
+    document.getElementById('ui').appendChild(overlay);
+    document.getElementById('ov-ok').onclick=()=>App.show('map');
+    if (this.autoForced) setTimeout(()=>{ if (App.currentName==='battle' && document.getElementById('ov-ok')) document.getElementById('ov-ok').click(); }, 4500);
+  },
   finish(win, retreat=false) {
     if (this.over) return;
+    if (this.def) return this.finishDefense(win && !retreat);
     this.over = true; this.alive = false;
     const castle = CASTLE_BY_ID[this.castleId];
     const cs = State.s.castles[this.castleId];
