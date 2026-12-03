@@ -28,6 +28,8 @@ const MapScreen = {
     this.resize();
     this._onResize = ()=>this.resize();
     window.addEventListener('resize', this._onResize);
+    if (this._anim) clearInterval(this._anim);
+    this._anim = setInterval(()=>{ if (App.currentName==='map' && !document.hidden) this.draw(); else if (App.currentName!=='map') { clearInterval(this._anim); this._anim=null; } }, 66);
     document.getElementById('btn-endday').onclick = ()=>{ if (typeof Sfx!=='undefined') Sfx.play('day'); State.endDay(); App.refresh(); };
     document.getElementById('btn-army').onclick = ()=>App.show('formation');
     document.getElementById('btn-log').onclick = ()=>this.showLog();
@@ -89,6 +91,7 @@ const MapScreen = {
     if (ch) ch.onclick = ()=>{ State.s.over = false; State.s.challenge = true; State.addLog('챌린지 모드: 파편 괴물이 다시 일어납니다!'); State.save(); App.refresh(); };
   },
   unmount() {
+    if (this._anim) { clearInterval(this._anim); this._anim = null; }
     if (this._onResize) { window.removeEventListener('resize', this._onResize); this._onResize = null; }
     this.detachInput();
   },
@@ -267,16 +270,28 @@ const MapScreen = {
       ctx.fillStyle='rgba(240,225,190,0.9)';
       ctx.fillText(txt, p.x, p.y);
     }
-    // 길 (점선)
-    ctx.strokeStyle='rgba(150,50,35,0.9)'; ctx.lineWidth=2; ctx.setLineDash([7,5]);
-    for (const [a,b] of EDGES) {
-      const pa=this.castlePos[a], pb=this.castlePos[b];
-      if (!pa||!pb) continue;
-      const sa=this.toScreen(pa.x,pa.y+8), sb=this.toScreen(pb.x,pb.y+8);
-      if ((sa.x<-60&&sb.x<-60)||(sa.x>W+60&&sb.x>W+60)||(sa.y<-60&&sb.y<-60)||(sa.y>H+60&&sb.y>H+60)) continue;
-      ctx.beginPath(); ctx.moveTo(sa.x,sa.y); ctx.lineTo(sb.x,sb.y); ctx.stroke();
-    }
-    ctx.setLineDash([]);
+    // 길: 어두운 외곽선 + 밝은 주황 점선. 부대가 있는 성에서 나가는 길은 금색 굵은 선 + 흐르는 점선
+    const army = State.s.armyAt, off = (performance.now()/45) % 24, lw = Math.max(3, 2.2 + 0.9*Math.min(z,2.2));
+    const drawEdges = (hot)=>{
+      for (const [a,b] of EDGES) {
+        const isHot = a===army || b===army;
+        if (isHot !== hot) continue;
+        const pa=this.castlePos[a], pb=this.castlePos[b];
+        if (!pa||!pb) continue;
+        const sa=this.toScreen(pa.x,pa.y+8), sb=this.toScreen(pb.x,pb.y+8);
+        if ((sa.x<-60&&sb.x<-60)||(sa.x>W+60&&sb.x>W+60)||(sa.y<-60&&sb.y<-60)||(sa.y>H+60&&sb.y>H+60)) continue;
+        const w = hot ? lw*1.5 : lw;
+        // 외곽선(어두움)
+        ctx.setLineDash([]); ctx.strokeStyle='rgba(16,10,6,0.85)'; ctx.lineWidth=w+3;
+        ctx.beginPath(); ctx.moveTo(sa.x,sa.y); ctx.lineTo(sb.x,sb.y); ctx.stroke();
+        // 점선(밝음)
+        ctx.setLineDash(hot ? [10,7] : [8,6]); ctx.lineDashOffset = hot ? -off : 0;
+        ctx.strokeStyle = hot ? '#ffd24a' : '#ff6a4a'; ctx.lineWidth=w;
+        ctx.beginPath(); ctx.moveTo(sa.x,sa.y); ctx.lineTo(sb.x,sb.y); ctx.stroke();
+      }
+    };
+    drawEdges(false); drawEdges(true);
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
     // 성
     const showName = z > 1.12, showDur = z > 1.7;
     for (const c of CASTLES) {
