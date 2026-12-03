@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><title>fieldsweep</title>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script src="js/data/world.js"></script>
+</head>
+<body style="background:#181210;margin:0">
+<div id="status" style="color:#e8c96a;font:14px monospace;padding:6px">loading…</div>
+<canvas id="sheet"></canvas>
+<script type="module" src="js/battle3d.js"></script>
+<script type="module">
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+while (!window.Battle3D) await sleep(100);
+
+const themeByNation = { seyr: 'snow', valheim: 'lava', monster: 'desert', arendel: 'grass' };
+const TW = 480, TH = 270, COLS = 6, PAD = 22;
+const rows = Math.ceil(CASTLES.length / COLS);
+const sheet = document.getElementById('sheet');
+sheet.width = COLS * TW;
+sheet.height = rows * (TH + PAD);
+const ctx = sheet.getContext('2d');
+ctx.fillStyle = '#241c14';
+ctx.fillRect(0, 0, sheet.width, sheet.height);
+
+const stub = { t: 1.0, units: [], dur: 1, durMax: 1 };
+const status = document.getElementById('status');
+
+for (let i = 0; i < CASTLES.length; i++) {
+  const c = CASTLES[i];
+  const theme = themeByNation[c.nation] || 'grass';
+  status.textContent = `render ${c.id} ${c.name} (${theme})`;
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-9999px;top:0;width:960px;height:540px';
+  document.body.appendChild(host);
+  try {
+    const ok = Battle3D.init(host, { theme, castleId: c.id });
+    if (!ok) throw new Error('init false');
+    await sleep(2800);              // GLB 소품 로딩 대기
+    Battle3D.sync(stub);            // 1프레임 렌더
+    const x = (i % COLS) * TW, y = Math.floor(i / COLS) * (TH + PAD);
+    ctx.drawImage(Battle3D.renderer.domElement, x, y, TW, TH);
+    ctx.fillStyle = '#e8c96a';
+    ctx.font = '13px monospace';
+    ctx.fillText(`${c.id} ${c.name} [${theme}]`, x + 6, y + TH + 15);
+    Battle3D.dispose();
+  } catch (e) {
+    ctx.fillStyle = '#b43a32';
+    ctx.fillText(`${c.id} FAIL ${e.message}`, (i % COLS) * TW + 6, Math.floor(i / COLS) * (TH + PAD) + 20);
+  }
+  host.remove();
+}
+status.textContent = 'DONE ' + CASTLES.length;
+</script>
+</body>
+</html>
