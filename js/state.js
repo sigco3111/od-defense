@@ -101,18 +101,29 @@ const State = {
     // 라이벌 국가 확장전 (AI vs AI/몬스터)
     this._aiNationTurns();
     // 승리 조건: 모든 성 점령
-    if (CASTLES.every(c=>s.castles[c.id].owner===s.nation)) { s.won = true; s.over = true; this.addLog('대륙을 통일했습니다!'); }
+    if (!s.challenge && CASTLES.every(c=>s.castles[c.id].owner===s.nation)) { s.won = true; s.over = true; this.addLog('대륙을 통일했습니다!'); }
     this.save();
   },
   _enemyRaids() {
     const s = this.s;
+    const diff = (typeof DIFF_MOD!=='undefined' && DIFF_MOD[s.nation]) || {raid:1};
+    const raidCh = 0.15 * diff.raid * (s.challenge ? 2.2 : 1);
     for (const c of this.playerCastles()) {
-      if (Math.random() > 0.15) continue;  // 성당 15% 반격 확률
+      if (Math.random() > raidCh) continue;  // 성당 반격 확률 (난이도 배율)
       const enemyNeighbors = this.neighbors(c.id).filter(n=>s.castles[n].owner!==s.nation);
-      if (!enemyNeighbors.length) continue;
-      const from = CASTLE_BY_ID[enemyNeighbors[Math.floor(Math.random()*enemyNeighbors.length)]];
-      const attackers = from.nation==='monster' ? MONSTER_SETS[from.monsters] : ['lm-mw3','lm-hu2','lm-hk'];
-      const atkPower = attackers.length * (20 + s.day*2);
+      let from, attackers;
+      if (enemyNeighbors.length) {
+        from = CASTLE_BY_ID[enemyNeighbors[Math.floor(Math.random()*enemyNeighbors.length)]];
+        attackers = from.nation==='monster' ? MONSTER_SETS[from.monsters] : ['lm-mw3','lm-hu2','lm-hk'];
+      } else {
+        if (!s.challenge) continue;
+        // 챌린지 모드: 통일 후에도 파편 괴물 봉기가 계속 발생
+        const mk = Object.keys(MONSTER_SETS);
+        const mkey = mk[Math.floor(Math.random()*mk.length)];
+        from = {name:'파편 괴물', nation:'monster', monsters:mkey};
+        attackers = MONSTER_SETS[mkey];
+      }
+      const atkPower = attackers.length * (20 + s.day*(s.challenge?4:2));
       const cs = s.castles[c.id];
       const defPower = cs.garrison.reduce((a,g)=>a+g.count*(UNIT_BY_ID[g.unitId]?UNIT_BY_ID[g.unitId].hp*0.3:30), 0) + this.wallMax(c.id)*0.2;
       if (defPower >= atkPower) {
@@ -137,7 +148,8 @@ const State = {
       if (nid === s.nation) continue;
       const owned = CASTLES.filter(c=>s.castles[c.id].owner===nid);
       if (!owned.length) continue;
-      if (Math.random() > 0.6) continue;   // 매일 움직이지는 않음
+      const aiDiff = (typeof DIFF_MOD!=='undefined' && DIFF_MOD[s.nation]) || {ai:1};
+      if (Math.random() > 0.6 * aiDiff.ai) continue;   // 매일 움직이지는 않음 (난이도 배율)
       // 공격 후보: 자국 성에 인접한 비자국·비플레이어 성
       const cand = new Set();
       for (const c of owned) for (const n of this.neighbors(c.id)) {

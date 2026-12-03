@@ -87,3 +87,10 @@ const START_BONUS = {
   valheim: {gold:500, aude:250, shards:5},
   seyr:    {gold:350, aude:200, shards:3},
 };
+
+/* 국가별 난이도 배율: raid=침공 빈도, ai=라이벌 AI 공격성 */
+const DIFF_MOD = {
+  arendel: {raid:0.8, ai:0.9},
+  valheim: {raid:1.0, ai:1.0},
+  seyr:    {raid:1.3, ai:1.2},
+};

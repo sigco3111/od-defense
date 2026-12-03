@@ -55,12 +55,15 @@ const MapScreen = {
         <div><span>침공 격퇴</span><b>${st.repel||0}</b></div>
       </div>
       <div class="btnrow">
-        <button class="btn primary" id="end-new">새 게임</button>
+        ${won?'<button class="btn primary" id="end-challenge">계속 플레이 (챌린지)</button>':''}
+        <button class="btn ${won?'':'primary'}" id="end-new">새 게임</button>
         <button class="btn" id="end-title">타이틀로</button>
-      </div></div>`;
+      </div>${won?'<div class="overlay-sub" style="margin-top:8px;font-size:12px">챌린지: 파편 괴물 봉기가 계속 일어나고 침공이 강해집니다</div>':''}</div>`;
     document.getElementById('ui').appendChild(ov);
     document.getElementById('end-new').onclick = ()=>{ State.wipe(); App.nationSelect(); };
     document.getElementById('end-title').onclick = ()=>App.title();
+    const ch = document.getElementById('end-challenge');
+    if (ch) ch.onclick = ()=>{ State.s.over = false; State.s.challenge = true; State.addLog('챌린지 모드: 파편 괴물이 다시 일어납니다!'); State.save(); App.refresh(); };
   },
   unmount() {
     if (this._onResize) { window.removeEventListener('resize', this._onResize); this._onResize = null; }
