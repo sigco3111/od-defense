@@ -3,6 +3,8 @@
  * 실패 시(WebGL 없음 등) BattleScreen이 2D 폴백을 쓴다.
  * 지형: 복셀 그리드 + 면 컬링 + 정점 AO (od-lore-diorama src/mesher.js, diorama.js 포팅) */
 import * as THREE from 'three';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 
 const TILE = 4, VS = 0.25, BASE = 4, STEP = 3, MG = 1;   // 타일=복셀4칸=월드1, 기본높이/단차(복셀)
 const W = 14, D = 8, UNIT_H = 1.35;                       // 보드 타일 수: x=진행축, z=레인축
@@ -158,6 +160,25 @@ function placeTree(g, glow, th, cx, by, cz, rng) {
       if (rng() < 0.6) setVox(glow, cx, by + h, cz, 0xff7aa8);
       break;
     }
+    case 'bigoak': {
+      for (let i = 0; i < 6; i++) { setVox(g, cx, by + i, cz, shade(trunk, 0.85 + rng() * 0.25)); setVox(g, cx + 1, by + i, cz, shade(trunk, 0.8 + rng() * 0.25)); }
+      sphere(g, cx, by + 8, cz, 3.2, (x, y) => shade(canopy(rng()), 0.86 + (y + 4) * 0.05), rng, 0.06);
+      sphere(g, cx - 2, by + 6, cz + 1, 2.1, (x, y) => shade(canopy(rng()), 0.85 + (y + 3) * 0.05), rng, 0.06);
+      sphere(g, cx + 2, by + 7, cz - 1, 2.1, (x, y) => shade(canopy(rng()), 0.85 + (y + 3) * 0.05), rng, 0.06);
+      break;
+    }
+    case 'bigpine': {
+      for (let i = 0; i < 3; i++) setVox(g, cx, by + i, cz, shade(trunk, 0.9));
+      let yy = by + 3;
+      for (let L = 0; L < 7; L++) {
+        const r = 3.6 - L * 0.5;
+        for (let z = -4; z <= 4; z++) for (let x = -4; x <= 4; x++)
+          if (Math.hypot(x, z) <= r && rng() > 0.08) setVox(g, cx + x, yy, cz + z, shade(pick(th.canopy, rng()), 0.85 + L * 0.04 + rng() * 0.1));
+        yy += (L % 2 === 0 ? 1 : 2);
+      }
+      setVox(g, cx, yy, cz, shade(pick(th.canopy, rng()), 1.15));
+      break;
+    }
     case 'spike': {
       const h = 5 + Math.floor(rng() * 5);
       for (let i = 0; i < h; i++) {
@@ -239,6 +260,116 @@ function buildCastleGrid(ruin, rng) {
   return g;
 }
 
+
+
+function pickTreeKind(theme, rng) {
+  const r = rng();
+  if (theme === 'grass') return r < 0.45 ? 'round' : r < 0.7 ? 'bigoak' : r < 0.86 ? 'cw:Tree_1' : r < 0.95 ? 'cw:Tree_2' : 'round';
+  if (theme === 'snow') return r < 0.55 ? 'pine' : r < 0.8 ? 'bigpine' : r < 0.9 ? 'cw:Tree_3' : 'pine';
+  if (theme === 'desert') return r < 0.75 ? 'cactus' : r < 0.9 ? 'cw:DeadTree_1' : 'cactus';
+  return r < 0.7 ? 'spike' : r < 0.9 ? 'cw:DeadTree_1' : 'spike';
+}
+function pickPropKind(theme, rng) {
+  const r = rng();
+  if (theme === 'grass') return r < 0.6 ? 'Flowers_1' : 'Chest_Closed';
+  if (theme === 'snow') return r < 0.7 ? 'Crystal_Big' : 'Flowers_1';
+  if (theme === 'desert') return r < 0.6 ? 'Chest_Closed' : 'Crystal_Big';
+  return r < 0.75 ? 'Crystal_Big' : 'Chest_Closed';
+}
+
+/* 대형 복셀 성 (Grand): 4코너 타워 + 게이트하우스 + 대형 킵 */
+function castleGridGrand() {
+  const g = createGrid(20, 38, 27); const rng = rngOf(772);
+  const stone = ['#8b8f96', '#7e828a', '#979ba2', '#84888f'], roofC = ['#a8433a', '#963a32', '#b44c40'];
+  const st = () => pick(stone, rng());
+  for (let z = 2; z <= 23; z++) for (let x = 1; x <= 18; x++) {
+    if (!(x === 1 || x === 18 || z === 2 || z === 23)) continue;
+    for (let y = 0; y < 9; y++) setVox(g, x, y, z, st());
+    if ((x + z) % 2 === 0) setVox(g, x, 9, z, shade(st(), 1.1));
+  }
+  for (let z = 2; z <= 3; z++) for (let y = 0; y <= 4; y++) for (const x of [9, 10]) setVox(g, x, y, z, hx('#2c221c'), true);
+  for (const [tx, tz] of [[1, 2], [1, 21], [16, 2], [16, 21]]) {
+    for (let y = 0; y < 14; y++) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.02));
+    for (let l = 0; l < 2; l++) for (let a = l; a < 3 - l; a++) for (let b = l; b < 3 - l; b++) setVox(g, tx + a, 14 + l, tz + b, pick(roofC, rng()), true);
+    setVox(g, tx + 1, 16, tz + 1, shade(pick(roofC, rng()), 1.15));
+  }
+  for (let y = 0; y < 18; y++) for (let z = 9; z <= 16; z++) for (let x = 7; x <= 12; x++) {
+    if (x === 7 || x === 12 || z === 9 || z === 16) setVox(g, x, y, z, shade(st(), 0.97));
+  }
+  for (let z = 9; z <= 16; z++) for (let x = 7; x <= 12; x++) if ((x === 7 || x === 12 || z === 9 || z === 16) && (x + z) % 2 === 0) setVox(g, x, 18, z, shade(st(), 1.1));
+  for (let y = 18; y < 27; y++) setVox(g, 9, y, 12, hx('#4a3a28'));
+  setVox(g, 10, 26, 12, hx('#e8c96a')); setVox(g, 11, 26, 12, hx('#e8c96a')); setVox(g, 10, 25, 12, hx('#d4b04a'));
+  return g;
+}
+/* 궁전형 복셀 성 (Palace): 백색 석재 + 청색 지붕 + 고층 킵 */
+function castleGridPalace() {
+  const g = createGrid(18, 42, 23); const rng = rngOf(515);
+  const stone = ['#c9cdd4', '#bfc4cc', '#d2d6dd'], roofC = ['#3a5f9e', '#33548c', '#4169ab'];
+  const st = () => pick(stone, rng());
+  for (let z = 2; z <= 19; z++) for (let x = 1; x <= 16; x++) {
+    if (!(x === 1 || x === 16 || z === 2 || z === 19)) continue;
+    for (let y = 0; y < 7; y++) setVox(g, x, y, z, st());
+    if ((x + z) % 2 === 0) setVox(g, x, 7, z, shade(st(), 1.06));
+  }
+  for (const [tx, tz] of [[1, 2], [1, 18], [15, 2], [15, 18]]) {
+    for (let y = 0; y < 13; y++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.0));
+    for (let l = 0; l < 3; l++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { if (l < 2 || (a + b) % 2 === 0) setVox(g, tx + a, 13 + l, tz + b, pick(roofC, rng()), true); }
+    setVox(g, tx, 16, tz, hx('#e8c96a')); setVox(g, tx + 1, 16, tz + 1, hx('#e8c96a'));
+  }
+  for (let y = 0; y < 24; y++) for (let z = 8; z <= 13; z++) for (let x = 6; x <= 11; x++) {
+    if (x === 6 || x === 11 || z === 8 || z === 13) setVox(g, x, y, z, shade(st(), 0.98));
+  }
+  for (let l = 0; l < 4; l++) for (let z = 8 + l; z <= 13 - l; z++) for (let x = 6 + l; x <= 11 - l; x++) setVox(g, x, 24 + l, z, pick(roofC, rng()), true);
+  for (let y = 28; y < 34; y++) setVox(g, 8, y, 10, hx('#4a3a28'));
+  setVox(g, 9, 33, 10, hx('#e8c96a')); setVox(g, 10, 33, 10, hx('#e8c96a')); setVox(g, 9, 32, 10, hx('#d4b04a'));
+  return g;
+}
+/* 요새형 복셀 성 (Fortress): 흑암 석재, 두꺼운 벽, 바스티온 */
+function castleGridFortress() {
+  const g = createGrid(22, 32, 26); const rng = rngOf(913);
+  const stone = ['#5f6066', '#565760', '#67686f'], roofC = ['#7a2f2a', '#6e2a26', '#863530'];
+  const st = () => pick(stone, rng());
+  for (let z = 2; z <= 21; z++) for (let x = 2; x <= 19; x++) {
+    if (!(x <= 3 || x >= 18 || z <= 3 || z >= 20)) continue;
+    for (let y = 0; y < 8; y++) setVox(g, x, y, z, st());
+    if ((x + z) % 2 === 0) setVox(g, x, 8, z, shade(st(), 1.12));
+  }
+  for (let z = 2; z <= 3; z++) for (let y = 0; y <= 3; y++) for (const x of [10, 11]) setVox(g, x, y, z, hx('#241c16'), true);
+  for (const [tx, tz] of [[1, 1], [1, 20], [17, 1], [17, 20]]) {
+    for (let y = 0; y < 11; y++) for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.04));
+    for (let a = -1; a < 5; a++) for (let b = -1; b < 5; b++) if (a === -1 || a === 4 || b === -1 || b === 4) setVox(g, tx + a, 11, tz + b, shade(st(), 1.15));
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) setVox(g, tx + a, 12, tz + b, pick(roofC, rng()), true);
+    for (let a = 1; a < 3; a++) for (let b = 1; b < 3; b++) setVox(g, tx + a, 13, tz + b, pick(roofC, rng()), true);
+  }
+  for (let y = 0; y < 12; y++) for (let z = 9; z <= 14; z++) for (let x = 8; x <= 13; x++) {
+    if (x === 8 || x === 13 || z === 9 || z === 14) setVox(g, x, y, z, shade(st(), 0.92));
+  }
+  for (let z = 9; z <= 14; z++) for (let x = 8; x <= 13; x++) if ((x + z) % 2 === 0) setVox(g, x, 12, z, shade(st(), 1.1));
+  for (let y = 12; y < 19; y++) setVox(g, 10, y, 11, hx('#3a2e20'));
+  setVox(g, 11, 18, 11, hx('#b43a32')); setVox(g, 12, 18, 11, hx('#b43a32')); setVox(g, 11, 17, 11, hx('#a03328'));
+  return g;
+}
+function cloneGrid(g) { return { X: g.X, Y: g.Y, Z: g.Z, d: g.d.slice() }; }
+/* 폐허화: 높을수록 많이 무너뜨리고 어둡게 + 잔해 더미 */
+function ruinify(g, rng) {
+  for (let z = 0; z < g.Z; z++) for (let y = 0; y < g.Y; y++) for (let x = 0; x < g.X; x++) {
+    const i = gi(g, x, y, z); const v = g.d[i];
+    if (!v) continue;
+    const p = y < 2 ? 0 : 0.16 + (y / g.Y) * 0.55;
+    if (rng() < p) { g.d[i] = 0; continue; }
+    g.d[i] = shade(v, 0.62);
+  }
+  const dark = ['#4a4d54', '#3f4249'];
+  sphere(g, Math.floor(g.X / 2), 1, Math.floor(g.Z / 2), 2.0, () => shade(pick(dark, rng()), 0.8 + rng() * 0.3), rng, 0.3);
+  return g;
+}
+const CASTLES = [
+  () => buildCastleGrid(false, rngOf(991)),
+  () => castleGridGrand(),
+  () => castleGridPalace(),
+  () => castleGridFortress(),
+];
+
 const Battle3D = {
   active: false,
 
@@ -297,8 +428,10 @@ const Battle3D = {
     }
     this.poolSet = poolSet;
 
+    this.extTrees = []; this.extProps = [];
     this.buildBoard();
     this.buildCastle();
+    this.loadExtModels();
     this.unitObjs = new Map();
     this.particles = this.makeParticles(TH);
     if (this.particles) scene.add(this.particles);
@@ -358,11 +491,17 @@ const Battle3D = {
       if (isW) { waterTiles.push([tx, tz, ch]); continue; }
       const cx0 = MG + tx * TILE, cz0 = MG + tz * TILE;
       if (isF && tx < 10) {
-        placeTree(g, glow, TH, cx0 + 1 + Math.floor(rng() * 2), ch, cz0 + 1 + Math.floor(rng() * 2), rng);
-        if ((TH.tree === 'round' || TH.tree === 'pine') && rng() < 0.45)
-          placeTree(g, glow, TH, cx0 + (rng() < 0.5 ? 0 : 3), ch, cz0 + (rng() < 0.5 ? 0 : 3), rng);
+        const kind = pickTreeKind(themeKey, rng);
+        if (kind.startsWith('cw:')) this.extTrees.push({ kind: kind.slice(3), tx, tz, ch });
+        else {
+          const th2 = { ...TH, tree: kind };
+          placeTree(g, glow, th2, cx0 + 1 + Math.floor(rng() * 2), ch, cz0 + 1 + Math.floor(rng() * 2), rng);
+          if (['round', 'pine', 'bigoak', 'bigpine'].includes(kind) && rng() < 0.45)
+            placeTree(g, glow, th2, cx0 + (rng() < 0.5 ? 0 : 3), ch, cz0 + (rng() < 0.5 ? 0 : 3), rng);
+        }
       } else if (!isF && tx > 1 && tx < 10 && rng() < 0.18) {
-        placeDeco(g, glow, TH, cx0 + Math.floor(rng() * 4), ch, cz0 + Math.floor(rng() * 4), rng);
+        if (rng() < 0.3) this.extProps.push({ kind: pickPropKind(themeKey, rng), tx, tz, ch });
+        else placeDeco(g, glow, TH, cx0 + Math.floor(rng() * 4), ch, cz0 + Math.floor(rng() * 4), rng);
       }
       // 풀 다발 (비숲·비수면·전장 중앙부 제외 가장자리)
       if (!isF && tx > 1 && tx < 10) {
@@ -432,24 +571,66 @@ const Battle3D = {
   },
 
   buildCastle() {
-    const rng = rngOf(991);
-    const mkMesh = (ruin) => {
-      const geo = buildGeometry(buildCastleGrid(ruin, rng), { ao: 0.8 });
+    const seed = (this.opts.castleId || 'xx').split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
+    const kind = Math.abs(seed) % CASTLES.length;
+    const intactG = CASTLES[kind]();
+    const ruinG = ruinify(cloneGrid(intactG), rngOf(seed * 31 + 5));
+    // 보드 폭에 맞춰 스케일 (현재 성은 그대로, 대형은 축소 배치)
+    const k = Math.min(1, 3.4 / (intactG.X * VS), 6.9 / (intactG.Z * VS));
+    const mkMesh = (grid) => {
+      const geo = buildGeometry(grid, { ao: 0.8 });
       const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }));
       m.castShadow = true; m.receiveShadow = true;
+      m.scale.setScalar(k);
       return m;
     };
-    this.castleIntact = mkMesh(false);
-    this.castleRuin = mkMesh(true);
+    this.castleIntact = mkMesh(intactG);
+    this.castleRuin = mkMesh(ruinG);
     this.castleRuin.visible = false;
     // 성 고원 위: 타일 x 12..13, z 2..5, 고원 윗면 높이
     const topY = (BASE + 2 * STEP) * VS;
     const gx = (MG + 12 * TILE) * VS - this.size[0] / 2;
     const gz = (MG + 2 * TILE) * VS - this.size[1] / 2;
     for (const c of [this.castleIntact, this.castleRuin]) { c.position.set(gx, topY, gz); this.scene.add(c); }
-    this.castleAnchor = new THREE.Vector3(gx + 1.125, topY + 3.4, gz + 1.875);
+    let maxY = 0;
+    for (let y = intactG.Y - 1; y >= 0; y--) { let found = false; for (let z = 0; z < intactG.Z && !found; z++) for (let x = 0; x < intactG.X && !found; x++) if (getVox(intactG, x, y, z)) { maxY = y; found = true; } if (found) break; }
+    this.castleAnchor = new THREE.Vector3(gx + intactG.X * 0.5 * VS * k, topY + (maxY + 1) * VS * k * 0.72, gz + intactG.Z * 0.5 * VS * k);
     this.castleSmoke = this.makeCastleSmoke();
     if (this.castleSmoke) { this.castleSmoke.position.copy(this.castleAnchor); this.castleSmoke.visible = false; this.scene.add(this.castleSmoke); }
+  },
+
+  loadExtModels() {
+    const items = [...(this.extTrees || []), ...(this.extProps || [])];
+    if (!items.length) return;
+    const BASEP = 'assets3d/cubeworld/';
+    const mtlL = new MTLLoader(), objL = new OBJLoader();
+    const cache = {};
+    const loadOne = (kind) => cache[kind] || (cache[kind] = new Promise((res) => {
+      mtlL.load(BASEP + kind + '.mtl', (mtl) => {
+        mtl.preload();
+        for (const kk in mtl.materials) { const mm = mtl.materials[kk]; if (mm.map) { mm.map.magFilter = THREE.NearestFilter; mm.map.minFilter = THREE.NearestFilter; } }
+        objL.setMaterials(mtl);
+        objL.load(BASEP + kind + '.obj', res, undefined, () => res(null));
+      }, undefined, () => { objL.setMaterials(null); objL.load(BASEP + kind + '.obj', res, undefined, () => res(null)); });
+    }));
+    for (const it of items) {
+      loadOne(it.kind).then((tpl) => {
+        if (!tpl || !this.active || !this.scene) return;
+        const bb = new THREE.Box3().setFromObject(tpl);
+        const size = bb.getSize(new THREE.Vector3());
+        const target = (it.kind.startsWith('Tree') || it.kind.startsWith('DeadTree')) ? 1.5 : 0.55;
+        const k = target / (size.y || 1);
+        const m = tpl.clone(true);
+        m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        m.scale.setScalar(k);
+        const wx = (MG + it.tx * TILE + TILE / 2) * VS - this.size[0] / 2;
+        const wz = (MG + it.tz * TILE + TILE / 2) * VS - this.size[1] / 2;
+        const wy = it.ch * VS - bb.min.y * k;
+        m.position.set(wx, wy, wz);
+        m.rotation.y = HASH(it.tx, it.tz, 3) * Math.PI * 2;
+        this.scene.add(m);
+      });
+    }
   },
 
   makeCastleSmoke() {
