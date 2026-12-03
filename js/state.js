@@ -81,6 +81,42 @@ const State = {
   neighbors(castleId) {
     return EDGES.filter(e=>e[0]===castleId||e[1]===castleId).map(e=>e[0]===castleId?e[1]:e[0]);
   },
+  /* 전략 위임: 중간 수준 정책. 침공 증원 · 시설 1건 · 유닛 1기 고용. 공격/점령은 하지 않음. 반환: 이번 판단 목록 */
+  delegate() {
+    const s = this.s, acts = [];
+    const say = (m)=>{ acts.push(m); this.addLog('[위임] '+m); };
+    if (s.pendingRaid) {
+      const pr = s.pendingRaid, c = CASTLE_BY_ID[pr.castleId];
+      if (pr.cost <= s.aude*0.6) { this.resolveRaid(true); say(`${c.name} 침공에 아우데 ${pr.cost}로 증원`); }
+      else { this.resolveRaid(false); say(`${c.name} 침공 증원비 ${pr.cost}가 과해 포기`); }
+    }
+    const mine = this.playerCastles();
+    let upkeep = 0; for (const c of mine) for (const g of s.castles[c.id].garrison) upkeep += g.count*2;
+    const reserve = upkeep*2 + 60;
+    const border = (c)=>this.neighbors(c.id).some(n=>s.castles[n].owner!==s.nation);
+    const plan = [];
+    for (const [fid,lim] of [['aude_mine',2],['market',2],['wall',2],['barracks',2],['aude_mine',3],['market',3]])
+      for (const c of mine) {
+        if (fid==='wall' && !border(c)) continue;
+        const lv = s.castles[c.id].facilities[fid]||0;
+        if (lv < lim) plan.push({c,fid,lv});
+      }
+    for (const p of plan) {
+      const cost = FACILITIES[p.fid].cost(p.lv+1).gold;
+      if (s.gold - cost >= reserve) {
+        s.gold -= cost; s.castles[p.c.id].facilities[p.fid] = p.lv+1;
+        say(`${p.c.name} ${FACILITIES[p.fid].ko} Lv.${p.lv+1} 건설 (◈${cost})`); break;
+      }
+    }
+    const pool = this.unlockedUnits().sort((a,b)=>a.cost-b.cost);
+    if (pool.length && s.formation.length < 12 && s.aude > 250 + pool[0].cost) {
+      const u = pool[0];
+      if (this.hireUnit(u.id)) { s.formation.push(u.id); say(`${u.ko} 1기 고용 후 편성 (◆${u.cost})`); }
+    }
+    if (!acts.length) say('이번엔 조치 없음 (자원 보존)');
+    this.save();
+    return acts;
+  },
   /* 하루 종료: 수입, 보급, 적 반격 */
   endDay() {
     const s = this.s;

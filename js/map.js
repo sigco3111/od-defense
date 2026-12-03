@@ -20,6 +20,7 @@ const MapScreen = {
       <div id="map-legend">⚑ 부대 위치 · ⚔ 공격 가능 · → 이동 가능 · 파란 숫자 = 주둔 병력</div>
       <div id="map-bottombar">
         <button id="btn-army" class="pill">부대 편성</button>
+        <button id="btn-strat" class="pill">위임 OFF</button>
         <button id="btn-log" class="pill">기록</button>
         <button id="btn-help" class="pill">도움말</button>
         <button id="btn-endday" class="pill primary">다음 날로</button>
@@ -31,7 +32,17 @@ const MapScreen = {
     window.addEventListener('resize', this._onResize);
     if (this._anim) clearInterval(this._anim);
     this._anim = setInterval(()=>{ if (App.currentName==='map' && !document.hidden) this.draw(); else if (App.currentName!=='map') { clearInterval(this._anim); this._anim=null; } }, 66);
-    document.getElementById('btn-endday').onclick = ()=>{ if (typeof Sfx!=='undefined') Sfx.play('day'); State.endDay(); App.refresh(); };
+    const sb = document.getElementById('btn-strat');
+    const stratOn = ()=>{ try { return localStorage.getItem('od-strategy')==='1'; } catch (e) { return false; } };
+    const syncStrat = ()=>{ sb.textContent = stratOn()?'위임 ON':'위임 OFF'; sb.classList.toggle('primary', stratOn()); };
+    sb.onclick = ()=>{ try { localStorage.setItem('od-strategy', stratOn()?'0':'1'); } catch (e) {} syncStrat(); this.toast(stratOn()?'전략 위임 ON: 다음 날로 넘길 때마다 AI가 증원·건설·고용을 대신합니다. 공격과 점령은 직접 하세요.':'전략 위임 OFF'); };
+    syncStrat();
+    document.getElementById('btn-endday').onclick = ()=>{
+      if (typeof Sfx!=='undefined') Sfx.play('day');
+      let acts = null; if (stratOn()) acts = State.delegate();
+      State.endDay(); App.refresh();
+      if (acts && App.currentName==='map') setTimeout(()=>MapScreen.toast('위임: '+acts.join(' / ')), 80);
+    };
     document.getElementById('btn-army').onclick = ()=>App.show('formation');
     document.getElementById('btn-log').onclick = ()=>this.showLog();
     document.getElementById('btn-help').onclick = ()=>Tutorial.show(0);
@@ -45,7 +56,7 @@ const MapScreen = {
     if (!this.view) this.resetView();
     this.draw();
     if (State.s.over) this.showEnding();
-    else if (State.s.pendingRaid) this.showRaid();
+    else if (State.s.pendingRaid) { if (localStorage.getItem('od-strategy')==='1') { const a = State.delegate(); App.refresh(); setTimeout(()=>this.toast('위임: '+a.join(' / ')), 80); } else this.showRaid(); }
   },
   /* 캠페인 종료 연출: 통일 엔딩 / 멸망 */
   showRaid() {
@@ -541,6 +552,12 @@ const MapScreen = {
       State.s.ap--; State.save();
       App.show('battle',{castleId:c.id});
     };
+  },
+  toast(msg) {
+    let t = document.getElementById('map-toast');
+    if (!t) { t = document.createElement('div'); t.id='map-toast'; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(this._tt); this._tt = setTimeout(()=>t.classList.remove('show'), 6000);
   },
   showLog() {
     const panel=document.getElementById('castle-panel');
