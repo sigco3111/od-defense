@@ -117,7 +117,7 @@ const State = {
   },
   unlockedUnits() {
     const maxTier = this.s.research[3]?3 : this.s.research[2]?2 : this.s.research[1]?1 : 0;
-    return UNITS.filter(u=>u.tier<=maxTier);
+    return UNITS.filter(u=>!u.enemy && u.tier<=maxTier);
   },
   /* 유닛 고용 (오드 소모) */
   hireUnit(unitId) {

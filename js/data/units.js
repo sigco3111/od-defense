@@ -28,6 +28,18 @@ const UNITS = [
  {id:'lm-mh',  ko:'프리스트', cost:90, hp:120, atk:14, range:160, spd:1.3, cd:1.5, role:'healer', tier:3, skill:{name:'부활의 기원', desc:'아군 전체 대폭 회복', cd:13, power:3.0, heal:true}},
  {id:'lm-kg',  ko:'로얄가드', cost:130, hp:400, atk:30, range:38, spd:1.2, cd:1.3, role:'melee', tier:3, skill:{name:'왕의 분노', desc:'범위 240% 피해', cd:10, power:2.4, aoe:true}},
  {id:'vx-mage', ko:'위자드', cost:140, hp:110, atk:40, range:180, spd:1.2, cd:1.8, role:'mage', tier:3, skill:{name:'메테오', desc:'광범위 300% 피해', cd:12, power:3.0, aoe:true}},
+  /* 적 유닛 (고용 불가, 주둔/전투 전용) */
+  {id:'e-goblin', ko:'고블린', enemy:true, cost:30, hp:90,  atk:12, range:30,  spd:1.7, cd:1.0, role:'melee',  tier:99, skill:null},
+  {id:'e-hobgoblin', ko:'홉고블린', enemy:true, cost:45, hp:150, atk:16, range:32,  spd:1.5, cd:1.1, role:'melee',  tier:99, skill:null},
+  {id:'e-orc', ko:'오크', enemy:true, cost:60, hp:220, atk:20, range:34,  spd:1.3, cd:1.2, role:'melee',  tier:99, skill:{name:'광격', desc:'공격력 170% 피해', cd:8, power:1.7}},
+  {id:'e-orc_chieftain', ko:'오크 족장', enemy:true, cost:90, hp:320, atk:26, range:36,  spd:1.3, cd:1.2, role:'melee',  tier:99, skill:{name:'격노', desc:'공격력 220% 피해', cd:9, power:2.2}},
+  {id:'e-skeleton', ko:'스켈레톤', enemy:true, cost:35, hp:100, atk:14, range:30,  spd:1.6, cd:0.9, role:'melee',  tier:99, skill:null},
+  {id:'e-ghost', ko:'고스트', enemy:true, cost:55, hp:90,  atk:18, range:120, spd:1.6, cd:1.3, role:'mage',   tier:99, skill:{name:'영혼 흡수', desc:'공격력 160% 피해', cd:8, power:1.6}},
+  {id:'e-mage', ko:'다크 메이지', enemy:true, cost:70, hp:80,  atk:26, range:160, spd:1.2, cd:1.7, role:'mage',   tier:99, skill:{name:'암흑구', desc:'범위 190% 피해', cd:9, power:1.9, aoe:true}},
+  {id:'e-spider', ko:'자이언트 스파이더', enemy:true, cost:50, hp:130, atk:18, range:34,  spd:2.1, cd:0.9, role:'melee',  tier:99, skill:null},
+  {id:'e-golem', ko:'골렘', enemy:true, cost:110, hp:420, atk:24, range:36,  spd:0.9, cd:1.6, role:'melee',  tier:99, skill:{name:'지반 강타', desc:'범위 180% 피해', cd:11, power:1.8, aoe:true}},
+  {id:'e-dark_knight', ko:'다크 나이트', enemy:true, cost:100, hp:300, atk:30, range:36,  spd:1.4, cd:1.2, role:'melee',  tier:99, skill:{name:'암흑 베기', desc:'공격력 240% 피해', cd:9, power:2.4}},
+  {id:'e-trex', ko:'티라노', enemy:true, cost:130, hp:480, atk:36, range:40,  spd:1.2, cd:1.4, role:'melee',  tier:99, skill:{name:'포효', desc:'범위 200% 피해', cd:10, power:2.0, aoe:true}},
 ];
 const UNIT_BY_ID = Object.fromEntries(UNITS.map(u=>[u.id,u]));
 const RESEARCH_COST = {1:{gold:300,shards:2}, 2:{gold:800,shards:5}, 3:{gold:1500,shards:10}};
