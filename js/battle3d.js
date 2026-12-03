@@ -807,8 +807,14 @@ const Battle3D = {
     // 고정 매핑: 수도=왕성형(⑦), 그 외 전부 장성형(⑤). ?castle=0|1|2 는 미리보기 오버라이드
     const intactG = forced !== null && PREVIEW_CASTLES[+forced] ? PREVIEW_CASTLES[+forced]() : (this.opts.capital ? castleGridCitadel() : castleGridLong());
     const ruinG = ruinify(cloneGrid(intactG), rngOf(seed * 31 + 5));
-    // 보드 폭에 맞춰 스케일 (현재 성은 그대로, 대형은 축소 배치). 수도는 1.28배 확대
-    const k = Math.min(1, 3.4 / (intactG.X * VS), 6.9 / (intactG.Z * VS)) * (this.opts.capital ? 1.45 : 1) * (this.opts.boss ? 1.2 : 1);
+    // 성 전체(성벽·탑 포함)가 필드 사각 경계 안에 들어오도록 스케일·위치 클램프.
+    // 고원(뒤쪽 2타일) 폭과 필드 깊이를 넘지 않게 축소하고, 뒤쪽 경계 안쪽에 우정렬.
+    const MARGIN = 0.12;
+    const plateauX0 = (MG + (W - 2) * TILE) * VS - this.size[0] / 2;
+    const fieldX1 = this.size[0] / 2 - MARGIN, fieldZ1 = this.size[1] / 2 - MARGIN;
+    const gz0 = (MG + 2 * TILE) * VS - this.size[1] / 2;
+    const k = Math.min(1, 3.4 / (intactG.X * VS), 6.9 / (intactG.Z * VS),
+      (fieldX1 - plateauX0) / (intactG.X * VS), (fieldZ1 - gz0) / (intactG.Z * VS));
     const mkMesh = (grid) => {
       const geo = buildGeometry(grid, { ao: 0.8 });
       const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }));
@@ -819,10 +825,10 @@ const Battle3D = {
     this.castleIntact = mkMesh(intactG);
     this.castleRuin = mkMesh(ruinG);
     this.castleRuin.visible = false;
-    // 성 고원 위: 타일 x W-2..W-1, z 2..5, 고원 윗면 높이
+    // 성 고원 위: 고원~필드 뒤쪽 경계 안에 우정렬, z는 고원 시작점부터 (경계 클램프 포함)
     const topY = (BASE + 2 * STEP) * VS;
-    const gx = (MG + (W - 2) * TILE) * VS - this.size[0] / 2;
-    const gz = (MG + 2 * TILE) * VS - this.size[1] / 2;
+    const gx = fieldX1 - intactG.X * VS * k;
+    const gz = Math.min(gz0, fieldZ1 - intactG.Z * VS * k);
     for (const c of [this.castleIntact, this.castleRuin]) { c.position.set(gx, topY, gz); this.scene.add(c); }
     let maxY = 0;
     for (let y = intactG.Y - 1; y >= 0; y--) { let found = false; for (let z = 0; z < intactG.Z && !found; z++) for (let x = 0; x < intactG.X && !found; x++) if (getVox(intactG, x, y, z)) { maxY = y; found = true; } if (found) break; }
