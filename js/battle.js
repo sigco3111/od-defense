@@ -31,10 +31,11 @@ const BattleScreen = {
       this.speed = this.speed===1?2:1;
       e.target.textContent = '×'+this.speed;
     };
-    this.auto = localStorage.getItem('od-autobattle')==='1'; this.autoT = 0;
+    this.autoForced = !!this.forceAuto; this.forceAuto = false;
+    this.auto = this.autoForced || localStorage.getItem('od-autobattle')==='1'; this.autoT = 0;
     const ab = document.getElementById('btn-auto');
     const syncAuto = ()=>{ ab.textContent = this.auto?'위임 ON':'위임 OFF'; ab.classList.toggle('on', this.auto); };
-    ab.onclick = ()=>{ this.auto=!this.auto; localStorage.setItem('od-autobattle', this.auto?'1':'0'); syncAuto(); };
+    ab.onclick = ()=>{ this.auto=!this.auto; if (!this.autoForced) localStorage.setItem('od-autobattle', this.auto?'1':'0'); syncAuto(); };
     syncAuto();
     this.cv = document.getElementById('battle-canvas');
     this.cv.width = this.W; this.cv.height = this.H;
@@ -576,6 +577,7 @@ const BattleScreen = {
       <button class="btn" id="ov-ok">세계맵으로</button></div>`;
     document.getElementById('ui').appendChild(overlay);
     document.getElementById('ov-ok').onclick=()=>App.show('map');
+    if (this.autoForced) setTimeout(()=>{ if (App.currentName==='battle' && document.getElementById('ov-ok')) document.getElementById('ov-ok').click(); }, 3500);
   },
   unmount() { this.alive = false; if (this._fitView) { window.removeEventListener('resize', this._fitView); this._fitView = null; } if (this.use3d && window.Battle3D) Battle3D.dispose(); },
 };

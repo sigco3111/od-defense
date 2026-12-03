@@ -40,6 +40,10 @@ const MapScreen = {
     document.getElementById('btn-endday').onclick = ()=>{
       if (typeof Sfx!=='undefined') Sfx.play('day');
       let acts = null; if (stratOn()) acts = State.delegate();
+      if (stratOn() && !State.s.over) {
+        const tgt = State.delegateAttack();
+        if (tgt) { State.s.pendingEndDay = true; State.save(); BattleScreen.forceAuto = true; App.show('battle',{castleId:tgt}); return; }
+      }
       State.endDay(); App.refresh();
       if (acts && App.currentName==='map') setTimeout(()=>MapScreen.toast('위임: '+acts.join(' / ')), 80);
     };
@@ -55,6 +59,7 @@ const MapScreen = {
     this.computePositions();
     if (!this.view) this.resetView();
     this.draw();
+    if (State.s.pendingEndDay) { State.s.pendingEndDay = false; if (!State.s.over) { State.endDay(); } setTimeout(()=>{ App.refresh(); },0); }
     if (State.s.over) this.showEnding();
     else if (State.s.pendingRaid) { if (localStorage.getItem('od-strategy')==='1') { const a = State.delegate(); App.refresh(); setTimeout(()=>this.toast('위임: '+a.join(' / ')), 80); } else this.showRaid(); }
   },

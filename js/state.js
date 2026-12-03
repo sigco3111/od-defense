@@ -117,6 +117,27 @@ const State = {
     this.save();
     return acts;
   },
+  /* 전략 위임의 공격 판단: 하루 최대 1회, 우세할 때만. 부대를 인접 거점으로 옮기고 목표 성 id 반환 (없으면 null) */
+  delegateAttack() {
+    const s = this.s;
+    if (s.ap<=0 || !s.formation.length || s.over) return null;
+    const SQ=3; let minCost=Infinity, tot=0;
+    for (let i=0;i<s.formation.length;i+=SQ) { const c=s.formation.slice(i,i+SQ).reduce((a,id)=>a+(UNIT_BY_ID[id]?UNIT_BY_ID[id].cost:50),0); minCost=Math.min(minCost,c); tot+=c; }
+    if (s.aude < Math.max(minCost*2, tot*0.5)) return null;
+    const pow = s.formation.reduce((a,id)=>a+(UNIT_BY_ID[id]?UNIT_BY_ID[id].hp*0.3:0),0) * 2;
+    const def = (id)=>this._garrisonPower(s.castles[id].garrison) + this.wallMax(id)*0.06;
+    const cand = [];
+    for (const c of this.playerCastles()) for (const n of this.neighbors(c.id)) if (s.castles[n].owner!==s.nation) cand.push({tgt:n, from:c.id, d:def(n)});
+    if (!cand.length) return null;
+    cand.sort((a,b)=>a.d-b.d);
+    const best = cand[0];
+    if (pow < best.d*1.5) { this.addLog('[위임] 아직 전력이 부족해 공격을 미룸'); return null; }
+    if (s.armyAt !== best.from && !this.neighbors(s.armyAt).includes(best.tgt)) { s.armyAt = best.from; }
+    s.ap--;
+    this.addLog('[위임] '+CASTLE_BY_ID[best.tgt].name+' 공격 개시');
+    this.save();
+    return best.tgt;
+  },
   /* 하루 종료: 수입, 보급, 적 반격 */
   endDay() {
     const s = this.s;
