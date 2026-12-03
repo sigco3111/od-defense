@@ -153,16 +153,15 @@ const castles = [
   { name: '② Medieval Castle A', src: 'eracoon — Medieval Castles & Tiles, CC0', make: async () => loadOBJ(BASE + 'castle-medieval/', 'Castle_1.obj') },
   { name: '③ Medieval Castle B', src: 'eracoon — Medieval Castles & Tiles, CC0', make: async () => loadOBJ(BASE + 'castle-medieval/', 'Castle_2.obj') },
   { name: '④ Medieval Castle C', src: 'eracoon — Medieval Castles & Tiles, CC0', make: async () => loadOBJ(BASE + 'castle-medieval/', 'Castle_3.obj') },
-  { name: '⑤ Kenney 타워 조합', src: 'Kenney — Castle Kit, CC0 (모듈 조합)', make: async () => {
+  { name: '⑤ Kenney 모듈 타워', src: 'Kenney — Castle Kit, CC0 (모듈 2단 조립)', make: async () => {
       const grp = new THREE.Group();
       const b1 = await loadOBJ(BASE + 'castle-kenney/', 'towerSquareBase.obj');
       const t1 = await loadOBJ(BASE + 'castle-kenney/', 'towerSquare.obj');
-      const w1 = await loadOBJ(BASE + 'castle-kenney/', 'wall.obj');
-      const g1 = await loadOBJ(BASE + 'castle-kenney/', 'gate.obj');
       if (b1) grp.add(b1);
-      if (t1) { t1.position.set(0, 1, 0); grp.add(t1); }
-      if (w1) { w1.position.set(1.5, 0, 0); grp.add(w1); const w2 = w1.clone(); w2.position.set(-1.5, 0, 0); grp.add(w2); }
-      if (g1) { g1.position.set(0, 0, 1.2); grp.add(g1); }
+      if (b1 && t1) {
+        const bb = new THREE.Box3().setFromObject(b1);
+        t1.position.y = bb.max.y; grp.add(t1);
+      }
       return grp;
     } },
 ];
@@ -188,10 +187,10 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const statusEl = document.getElementById('status');
 
-function frame(obj, tall) {
+function frame(obj) {
   const box = new THREE.Box3().setFromObject(obj);
   const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
-  const k = (tall ? 1.9 : 2.3) / Math.max(size.x, size.y, size.z);
+  const k = 1.8 / size.y;                 // 높이 기준 맞춤
   obj.scale.setScalar(k);
   obj.position.set(-center.x * k, -box.min.y * k, -center.z * k);
   return obj;
@@ -214,9 +213,9 @@ async function renderCard(def) {
   try { obj = await def.make(); } catch (e) { console.warn(def.name, e); }
   if (!obj) return null;
   obj.traverse?.((o) => { if (o.isMesh) { o.castShadow = true; } });
-  scene.add(frame(obj, false));
+  scene.add(frame(obj));
   const cam = new THREE.PerspectiveCamera(34, 500 / 376, 0.1, 100);
-  cam.position.set(2.6, 2.1, 2.6); cam.lookAt(0, 0.55, 0);
+  cam.position.set(2.7, 2.2, 2.7); cam.lookAt(0, 0.85, 0);
   renderer.render(scene, cam);
   return renderer.domElement.toDataURL('image/png');
 }
