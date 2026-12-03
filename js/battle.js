@@ -243,6 +243,7 @@ const BattleScreen = {
     return {target:null, action:'wait'};
   },
   loop(now) {
+    if (!this.alive || !document.getElementById('hud-time')) return;   // 화면 전환 후 남은 프레임 방지
     const dt = Math.min(0.05, Math.max(0,(now-this.last)/1000)) * this.speed;
     this.last = now; this.t += dt;
     if (!this.over) this.update(dt);
