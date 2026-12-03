@@ -1246,9 +1246,9 @@ const Battle3D = {
       seen.add(u);
       let g = this.guideObjs.get(u);
       if (!g) { g = this.makeGuide(); this.guideObjs.set(u, g); }
-      const h = Math.min(2.6, 0.5 + d * 0.22);
-      fill(g.glow, a, c, h, 0.17, 0.43, 0.75, 1.0, (k) => 0.05 + 0.5 * k * k);   // 글로우(넓고 약함)
-      fill(g.core, a, c, h, 0.05, 0.84, 0.94, 1.0, (k) => 0.12 + 0.8 * k);        // 코어(가늘고 밝음)
+      const h = Math.min(1.7, 0.35 + d * 0.13);
+      fill(g.glow, a, c, h, 0.11, 0.43, 0.75, 1.0, (k) => 0.03 + 0.26 * k * k);  // 글로우(넓고 약함)
+      fill(g.core, a, c, h, 0.032, 0.72, 0.90, 1.0, (k) => 0.08 + 0.5 * k);      // 코어(가늘고 밝음)
       g.glow.visible = g.core.visible = true;
       // 흐르는 빛 입자 2개: 곡선을 따라 이동
       for (let j = 0; j < 2; j++) {
