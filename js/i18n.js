@@ -161,6 +161,37 @@ window.GAME_TITLE.full = (l)=> l==='en' ? GAME_TITLE.en + (GAME_TITLE.enSub?': '
     '로스터 유닛을 이 성에 주둔시킵니다 (로스터에서 이동).':'Station roster units in this castle (moved from the roster).',
     '세력별 성 점유':'Castles by faction','영웅 어빌리티':'Hero Ability'
   };
+
+  Object.assign(EX, {
+    '파편 대륙':'Fragment Continent','행동력':'AP','드래그 이동 · 핀치/휠 확대 · 더블탭 전체 보기':'Drag to move · Pinch/wheel to zoom · Double-tap to fit all',
+    '⚑ 부대 위치 · ⚔ 공격 가능 · → 이동 가능 · 파란 숫자 = 주둔 병력':'⚑ Army · ⚔ Can attack · → Can move · Blue number = garrison',
+    '수비군만으로는 막을 수 없습니다.':'The garrison alone cannot hold.','수비':'Defense','증원':'Reinforce',
+    '시설 우선: 예비비를 줄이고 건설을 늘림 · 연구 우선: 공방·연구를 먼저, 파편을 영웅 몫으로 남기지 않음 · 고용 우선: 하루 고용 수 +2':'Build first: smaller reserve, more construction · Research first: workshop and research first, fragments are not saved for heroes · Hire first: +2 hires per day',
+    '← 세계맵':'← World Map','배틀 매크로':'Battle Macro','자동 편성':'Auto Formation','자동 설정':'Auto Setup','보유 유닛 (로스터)':'Owned Units (Roster)',
+    '전투에서 Entry 카드로 분대 단위 출전합니다. 슬롯을 탭하면 제외됩니다.':'Squads deploy from Entry cards in battle. Tap a slot to remove it.',
+    '← 부대':'← Army','규칙 추가':'Add Rule','삭제':'Delete','추가':'Add','우선순위 규칙 (최대 6개, 위부터 적용)':'Priority rules (max 6, applied top-down)',
+    '모든 유닛이 이 규칙을 따릅니다. 규칙이 없으면 가장 가까운 적을 기본 공격합니다.':'All units follow these rules. With no rules, they attack the nearest enemy.',
+    '내 경제':'My Economy','병력':'Strength','보유':'Stock','성':'Castles','순 골드':'Net Gold','일 수입 골드':'Daily Gold','일 수입 오드':'Daily Ode','일 수입':'Daily income','유지비':'Upkeep','시설':'Facilities','유닛':'Units','영웅':'Heroes','승률':'Win Rate','전투 기록':'Battle Record','최근 동향':'Recent Events','파편':'Fragments',
+    '주둔 편성':'Garrison','유닛 고용 (오드 소모)':'Hire Units (costs Ode)','영웅 (술집)':'Heroes (Tavern)','회수':'Recall','주둔':'Station','한국어':'한국어'
+  });
+  for (const k of Object.keys(EX)) if (k.includes('\n')) { const a = k.split('\n'), b = EX[k].split('\n'); if (a.length === b.length) a.forEach((x, i) => { EX[x] = b[i]; }); }
+  RX.unshift(
+    [/^(.+?)의 깃발이 41개 성 모두에 펼쳐졌습니다$/, (m, a) => 'The banner of ' + tr(a) + ' flies over all 41 castles'],
+    [/^(.+?)의 군대가 '(.+?)' 성을 공격했습니다\.$/, (m, a, b) => tr(a) + ' attacked ' + tr(b) + '.'],
+    [/^아우데 (◆\d+)로 증원하면 막아낼 수 있습니다\.$/, 'Reinforcing with $1 Ode will hold them off.'],
+    [/^증원 \((.+?)\)$/, 'Reinforce ($1)'],
+    [/^음량 ?(\d+)$/, 'Volume $1'],
+    [/^난이도: (.+)$/, (m, a) => 'Difficulty: ' + tr(a)],
+    [/^행동력 (\d+\/\d+)$/, 'AP $1'],
+    [/^성 (\d+\/\d+)$/, 'Castles $1'],
+    [/^건설 (◈\d+)$/, 'Build $1'],
+    [/^보유 (\d+)$/, 'Owned $1'],
+    [/^HP (\d+) \/ 공 (\d+)$/, 'HP $1 / ATK $2'],
+    [/\(로스터 (\d+)\)/, '(roster $1)'],
+    [/^출전 분대 \((\d+)\/(\d+)\)$/, 'Squads ($1/$2)'],
+    [/^(\d+)\. (.+?) → (.+)$/, (m, n, a, b) => n + '. ' + tr(a) + ' → ' + tr(b)],
+    [/^파편 대륙$/, 'Fragment Continent']
+  );
   const nmKeys = Object.keys(NM).sort((a, b) => b.length - a.length);
   const cache = new Map();
   function tr(s) {
@@ -208,7 +239,7 @@ window.GAME_TITLE.full = (l)=> l==='en' ? GAME_TITLE.en + (GAME_TITLE.enSub?': '
   /* DOM text + attributes */
   const ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
   function fix(node) {
-    if (node.nodeType === 3) { const v = node.nodeValue; if (HAN.test(v)) { const t = tr(v); if (t !== v) node.nodeValue = t; } return; }
+    if (node.nodeType === 3) { const v = node.nodeValue; const pc = node.parentElement && node.parentElement.classList; if (pc && pc.contains('hud-label')) { const o = {'공격':'Attack','수비':'Defense','침공':'Raid','방어':'Defense'}[v.trim()]; if (o) { node.nodeValue = o; return; } } if (HAN.test(v)) { const t = tr(v); if (t !== v) node.nodeValue = t; } return; }
     if (node.nodeType !== 1) return;
     if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
     for (const a of ATTRS) if (node.hasAttribute(a)) { const v = node.getAttribute(a); if (HAN.test(v)) node.setAttribute(a, tr(v)); }
