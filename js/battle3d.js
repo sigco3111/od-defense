@@ -550,12 +550,12 @@ const Battle3D = {
       const elig = [];
       for (let tx = 2; tx <= W - 5; tx++) for (let tz = 0; tz < D; tz++) {
         const k = tx + ',' + tz;
-        if (poolSet.has(k) || this.forest.has(k)) continue;
+        if (this.poolSet.has(k) || this.forest.has(k)) continue;
         elig.push([tx, tz, this.tops[tx][tz]]);
       }
       for (let tx = W - 4; tx <= W - 3; tx++) for (const tz of [0, 1, D - 2, D - 1]) {
         const k = tx + ',' + tz;
-        if (poolSet.has(k) || this.forest.has(k)) continue;
+        if (this.poolSet.has(k) || this.forest.has(k)) continue;
         elig.push([tx, tz, this.tops[tx][tz]]);
       }
       while ((this._decoN | 0) < 10 && elig.length) {
