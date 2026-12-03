@@ -26,9 +26,11 @@ const BattleScreen = {
       <div id="battle-wrap"><div id="battle3d-host"></div><canvas id="battle-canvas"></canvas></div>
       <div id="entry-bar"><span class="entry-label">▼ Entry</span><span id="entry-cards"></span></div>`;
     document.getElementById('retreat').onclick = ()=>this.finish(false, true);
-    this.speed = 1;
+    this.speed = (localStorage.getItem('od-speed')==='2') ? 2 : 1;
+    document.getElementById('btn-speed').textContent = '×'+this.speed;
     document.getElementById('btn-speed').onclick = (e)=>{
       this.speed = this.speed===1?2:1;
+      try { localStorage.setItem('od-speed', String(this.speed)); } catch(_){}
       e.target.textContent = '×'+this.speed;
     };
     this.autoForced = !!this.forceAuto; this.forceAuto = false;
