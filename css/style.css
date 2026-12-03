@@ -213,3 +213,11 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 
 #map-legend { position:absolute; left:50%; transform:translateX(-50%); bottom:62px; z-index:5; font-size:11px; color:#d8cfae;
   background:rgba(20,16,11,0.78); border:1px solid #5a4a30; border-radius:10px; padding:3px 10px; pointer-events:none; white-space:nowrap; }
+
+#snd-panel { position:fixed; right:8px; bottom:46px; z-index:210; background:rgba(26,19,12,0.96); border:1px solid #c9a227; border-radius:10px; padding:10px 12px; width:210px; color:#e8dcc0; font-size:13px; }
+#snd-panel.hidden { display:none; }
+#snd-panel .snd-row { display:flex; align-items:center; gap:8px; margin:4px 0; }
+#snd-panel input[type=range] { flex:1; accent-color:#e8c96a; height:28px; }
+#snd-panel .btn { width:100%; padding:6px; }
+#map-legend { bottom:112px !important; }
+@media (max-width: 600px) { #snd-panel { bottom: 108px; } }

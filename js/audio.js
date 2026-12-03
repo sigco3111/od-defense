@@ -3,15 +3,32 @@
 const Sfx = {
   ctx: null, master: null,
   muted() { try { return localStorage.getItem('od-mute') === '1'; } catch (e) { return false; } },
-  setMuted(m) { try { localStorage.setItem('od-mute', m ? '1' : '0'); } catch (e) {} if (this.master) this.master.gain.value = m ? 0 : 0.5; if (m) Bgm.stop(); else Bgm.resume(); },
+  volume() { try { const v = parseFloat(localStorage.getItem('od-vol')); return isNaN(v) ? 0.7 : Math.min(1, Math.max(0, v)); } catch (e) { return 0.7; } },
+  _gain() { return this.muted() ? 0 : this.volume() * 0.8; },
+  setVolume(v) { try { localStorage.setItem('od-vol', String(v)); } catch (e) {} if (this.master) this.master.gain.value = this._gain(); },
+  setMuted(m) { try { localStorage.setItem('od-mute', m ? '1' : '0'); } catch (e) {} if (this.master) this.master.gain.value = this._gain(); if (m) Bgm.stop(); else Bgm.resume(); },
+  /* 모바일 잠금 해제: 터치/클릭 제스처 안에서 컨텍스트 생성·resume + 무음 버퍼 재생(iOS) + 무음 <audio>(iOS 무음 스위치 우회) */
   unlock() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try {
-      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted() ? 0 : 0.5;
-      this.master.connect(this.ctx.destination);
-      Bgm._start();
+      if (!this.ctx) {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this._gain();
+        this.master.connect(this.ctx.destination);
+        this.ctx.onstatechange = () => { if (this.ctx.state === 'running') Bgm.resume(); else if (this.ctx.state === 'interrupted' || this.ctx.state === 'suspended') Bgm.stop(); };
+      }
+      if (this.ctx.state !== 'running') this.ctx.resume();
+      // 무음 버퍼 한 번 재생 (iOS 활성화 트릭)
+      const b = this.ctx.createBuffer(1, 1, 22050), s = this.ctx.createBufferSource();
+      s.buffer = b; s.connect(this.ctx.destination); s.start(0);
+      if (!this._silent) {
+        const a = document.createElement('audio');
+        a.setAttribute('playsinline', ''); a.loop = true; a.volume = 0.01;
+        a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+        this._silent = a;
+      }
+      this._silent.play().catch(() => {});
+      if (this.ctx.state === 'running') { Bgm._start(); }
     } catch (e) {}
   },
   /* 기본 음색 헬퍼 */
@@ -98,15 +115,27 @@ const Bgm = {
 };
 
 /* 첫 터치/클릭에 오디오 활성화 + 버튼 클릭음 + 음소거 토글 */
-document.addEventListener('pointerdown', () => Sfx.unlock(), { capture: true });
+['touchstart', 'touchend', 'pointerdown', 'mousedown', 'click', 'keydown'].forEach(ev =>
+  document.addEventListener(ev, () => { if (!Sfx.ctx || Sfx.ctx.state !== 'running') Sfx.unlock(); }, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Sfx.ctx && Sfx.ctx.state !== 'running') Sfx.ctx.resume(); });
 document.addEventListener('click', (e) => {
   if (e.target.closest && e.target.closest('button')) Sfx.play('click');
 }, { capture: true });
 window.addEventListener('DOMContentLoaded', () => {
   const b = document.createElement('button');
   b.id = 'btn-sound';
-  const label = () => { b.textContent = Sfx.muted() ? '음향 꺼짐' : '음향 켜짐'; };
-  b.onclick = () => { Sfx.setMuted(!Sfx.muted()); label(); };
-  label();
+  const panel = document.createElement('div');
+  panel.id = 'snd-panel'; panel.className = 'hidden';
+  panel.innerHTML = `<div class="snd-row"><span>음량</span><input type="range" id="snd-vol" min="0" max="100" step="1"><span id="snd-vol-n"></span></div>
+    <div class="snd-row"><button id="snd-mute" class="btn ghost">음소거</button></div>`;
+  const label = () => { b.textContent = Sfx.muted() ? '음향 꺼짐' : '음량 ' + Math.round(Sfx.volume() * 100); document.getElementById('snd-mute').textContent = Sfx.muted() ? '음소거 해제' : '음소거'; };
+  b.onclick = () => { panel.classList.toggle('hidden'); };
+  document.body.appendChild(panel);
   document.body.appendChild(b);
+  const vol = document.getElementById('snd-vol'), vn = document.getElementById('snd-vol-n');
+  vol.value = Math.round(Sfx.volume() * 100); vn.textContent = vol.value;
+  vol.oninput = () => { vn.textContent = vol.value; Sfx.setVolume(vol.value / 100); if (Sfx.muted() && vol.value > 0) Sfx.setMuted(false); label(); };
+  vol.onchange = () => Sfx.play('coin');
+  document.getElementById('snd-mute').onclick = () => { Sfx.setMuted(!Sfx.muted()); label(); };
+  label();
 });
