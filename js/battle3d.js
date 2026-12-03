@@ -271,11 +271,12 @@ function pickTreeKind(theme, rng) {
   return r < 0.7 ? 'spike' : r < 0.9 ? 'cw:DeadTree_1' : 'spike';
 }
 function pickPropKind(theme, rng) {
+  const pk = (arr) => arr[Math.floor(rng() * arr.length)];
   const r = rng();
-  if (theme === 'grass') return r < 0.3 ? 'Flowers_1' : r < 0.45 ? 'Chest_Closed' : pick(['dk:barrel','dk:crate','dk:mushrooms','dk:pot_large','dk:straw_pile','dk:sack_coins'], rng);
-  if (theme === 'snow') return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Flowers_1' : pick(['dk:lantern','dk:pillar_broken','dk:urn','dk:rubble_small','dk:obelisk'], rng);
-  if (theme === 'desert') return r < 0.3 ? 'Chest_Closed' : r < 0.4 ? 'Crystal_Big' : pick(['dk:bones','dk:skull_pile','dk:rubble_large','dk:jars','dk:obelisk','dk:pillar_broken'], rng);
-  return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Chest_Closed' : pick(['dk:brazier','dk:bones','dk:chains','dk:obelisk','dk:rubble_large','dk:ore_rock'], rng);
+  if (theme === 'grass') return r < 0.3 ? 'Flowers_1' : r < 0.45 ? 'Chest_Closed' : pk(['dk:barrel','dk:crate','dk:mushrooms','dk:pot_large','dk:straw_pile','dk:sack_coins']);
+  if (theme === 'snow') return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Flowers_1' : pk(['dk:lantern','dk:pillar_broken','dk:urn','dk:rubble_small','dk:obelisk']);
+  if (theme === 'desert') return r < 0.3 ? 'Chest_Closed' : r < 0.4 ? 'Crystal_Big' : pk(['dk:bones','dk:skull_pile','dk:rubble_large','dk:jars','dk:obelisk','dk:pillar_broken']);
+  return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Chest_Closed' : pk(['dk:brazier','dk:bones','dk:chains','dk:obelisk','dk:rubble_large','dk:ore_rock']);
 }
 
 /* 대형 복셀 성 (Grand): 4코너 타워 + 게이트하우스 + 대형 킵 */
