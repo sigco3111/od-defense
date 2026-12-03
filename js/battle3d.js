@@ -379,6 +379,9 @@ const Battle3D = {
     this.opts = opts;
     const TH = this.TH = THEMES[opts.theme] || THEMES.grass;
     this.themeKey = THEMES[opts.theme] ? opts.theme : 'grass';
+    // 성 id 시드: 숲/언덕 패턴의 소금으로 써서 성마다 고유한 지형 배치
+    this.seed = (opts.castleId || 'xx').split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
+    this.salt = this.seed % 977;
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -412,7 +415,7 @@ const Battle3D = {
     for (let x = 0; x < W; x++) { this.hm[x] = []; for (let z = 0; z < D; z++) {
       let h = 0;
       if (x >= W - 2) h = 2; else if (x >= W - 4) h = 1;
-      else if (x >= 6 && x <= 10 && (z <= 1 || z >= D - 2) && HASH(x, z, 7) < 0.5) h = 1;
+      else if (x >= 6 && x <= 10 && (z <= 1 || z >= D - 2) && HASH(x, z, 7 + this.salt) < 0.5) h = 1;
       this.hm[x][z] = h;
     } }
     // 물/용암 웅덩이 (장식, 측면 구석)
@@ -426,7 +429,21 @@ const Battle3D = {
     for (let x = 3; x <= W - 6; x++) for (const z of [0, 1, D - 2, D - 1]) {
       if (poolSet.has(x + ',' + z)) continue;
       const edge = (z === 0 || z === D - 1) ? 0.34 : 0.12;
-      if (HASH(x, z, 21) < edge) this.forest.add(x + ',' + z);
+      if (HASH(x, z, 21 + this.salt) < edge) this.forest.add(x + ',' + z);
+    }
+    // 숲 최소 밀도 보정: 시드 편차로 나무가 너무 적게 나온 필드 보완
+    {
+      const cands = [];
+      for (let x = 3; x <= W - 6; x++) for (const z of [0, 1, D - 2, D - 1]) {
+        const k = x + ',' + z;
+        if (!this.forest.has(k) && !poolSet.has(k)) cands.push([x, z]);
+      }
+      let fi = (this.seed * 13 + 7) % 1000003;
+      while (this.forest.size < 8 && cands.length) {
+        const [x, z] = cands.splice(fi % cands.length, 1)[0];
+        this.forest.add(x + ',' + z);
+        fi = (fi * 7 + 13) % 1000003;
+      }
     }
     this.poolSet = poolSet;
 
@@ -511,6 +528,7 @@ const Battle3D = {
       } else if (!isF && tx > 1 && tx < W - 4 && rng() < 0.18) {
         if (rng() < 0.3) this.extProps.push({ kind: pickPropKind(themeKey, rng), tx, tz, ch });
         else placeDeco(g, glow, TH, cx0 + Math.floor(rng() * 4), ch, cz0 + Math.floor(rng() * 4), rng);
+        this._decoN = (this._decoN | 0) + 1;
       }
       // 풀 다발 (비숲·비수면·전장 중앙부 제외 가장자리)
       if (!isF && tx > 1 && tx < W - 4) {
@@ -526,6 +544,27 @@ const Battle3D = {
       // 용암 테마: 갈라진 틈 발광
       if (themeKey === 'lava' && rng() < 0.35) setVox(glow, cx0 + Math.floor(rng() * 4), ch - 1, cz0 + Math.floor(rng() * 4), 0xff6a1f, true);
     } }
+
+    // 소품 최소 밀도 보정: 전장(tx 2..W-5) + 성 고원 측면 가장자리를 후보로 하한까지 추가
+    {
+      const elig = [];
+      for (let tx = 2; tx <= W - 5; tx++) for (let tz = 0; tz < D; tz++) {
+        const k = tx + ',' + tz;
+        if (poolSet.has(k) || this.forest.has(k)) continue;
+        elig.push([tx, tz, this.tops[tx][tz]]);
+      }
+      for (let tx = W - 4; tx <= W - 3; tx++) for (const tz of [0, 1, D - 2, D - 1]) {
+        const k = tx + ',' + tz;
+        if (poolSet.has(k) || this.forest.has(k)) continue;
+        elig.push([tx, tz, this.tops[tx][tz]]);
+      }
+      while ((this._decoN | 0) < 10 && elig.length) {
+        const i = Math.floor(rng() * elig.length);
+        const [tx, tz, ch] = elig.splice(i, 1)[0];
+        this.extProps.push({ kind: pickPropKind(themeKey, rng), tx, tz, ch });
+        this._decoN++;
+      }
+    }
 
     const geoMain = buildGeometry(g, { ao: 0.85 });
     const geoGlow = buildGeometry(glow, { ao: 0.4 });
