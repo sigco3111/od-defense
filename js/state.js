@@ -188,6 +188,9 @@ const State = {
       ()=>{ const a = 40 + n*5; s.aude += a; return `오드 광맥이 활발해졌습니다. 아우데 +${a}`; },
       ()=>{ const g = Math.min(s.gold, 40 + n*8); s.gold -= g; return `도적떼가 보급창고를 털었습니다. 골드 -${g}`; },
       ()=>{ const a = Math.min(s.aude, 30 + n*4); s.aude -= a; return `오드 누출 사고가 있었습니다. 아우데 -${a}`; },
+      ()=>{ const g = 40 + n*6, a = 25 + n*3; s.gold += g; s.aude += a; return `사냥꾼들이 몬스터 전리품을 바쳤습니다. 골드 +${g}, 아우데 +${a}`; },
+      ()=>{ const g = Math.min(s.gold, 30 + n*6); s.gold -= g; return `흉작으로 세금이 줄었습니다. 골드 -${g}`; },
+      ()=>{ const c = this.playerCastles()[Math.floor(Math.random()*n)], cs = s.castles[c.id]; const g = cs.garrison[0]; if (!g) return '순례자 행렬이 지나갔습니다.'; g.count += 1; return `${c.name}에 지원병이 합류했습니다. 수비군 +1`; },
     ];
     this.addLog(ev[Math.floor(Math.random()*ev.length)]());
   },
