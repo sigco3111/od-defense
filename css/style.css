@@ -171,3 +171,12 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
   .hud-mid { gap:5px; }
   .hud-dur { width:90px; }
 }
+
+/* 보스 인트로 (파편 심연) */
+#boss-intro { position:absolute; inset:0; z-index:20; pointer-events:none; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(ellipse at 50% 45%, rgba(26,12,44,0.25), rgba(10,5,20,0.88)); animation:bossIntroFade 2.9s ease forwards; }
+#boss-intro .boss-intro-box { text-align:center; }
+#boss-intro .boss-intro-label { color:#9a86c8; font-size:13px; letter-spacing:.45em; margin-bottom:10px; }
+#boss-intro .boss-intro-name { color:#e8dcc0; font-size:42px; letter-spacing:.3em; text-shadow:0 0 26px #8a4aff, 0 0 60px #5a2acc; }
+#boss-intro .boss-intro-sub { color:#c9b8e8; font-size:14px; letter-spacing:.18em; margin-top:12px; }
+@keyframes bossIntroFade { 0% {opacity:0} 14% {opacity:1} 74% {opacity:1} 100% {opacity:0} }

@@ -37,10 +37,12 @@ const BattleScreen = {
     // 지형 테마 (수비 성 국가별): 원작처럼 사막/설원/용암/초원 보드
     const themeByNation = {seyr:'snow', valheim:'lava', monster:'desert', arendel:'grass'};
     this.theme = themeByNation[castle.nation] || 'grass';
+    this.boss = this.castleId === 'm4';   // 파편 심연: 보스 거점 (전용 심연 필드)
+    if (this.boss) this.theme = 'abyss';
     // 3D 뷰 초기화 (실패 시 2D 폴백)
     this.use3d = false;
     if (window.Battle3D) {
-      try { this.use3d = Battle3D.init(document.getElementById('battle3d-host'), {theme:this.theme, castleId:this.castleId, capital:!!castle.capital}); }
+      try { this.use3d = Battle3D.init(document.getElementById('battle3d-host'), {theme:this.theme, castleId:this.castleId, capital:!!castle.capital, boss:this.boss}); }
       catch(e) { console.warn('battle3d fallback', e); this.use3d = false; }
     }
     document.getElementById('battle-wrap').classList.toggle('has3d', this.use3d);
@@ -91,6 +93,14 @@ const BattleScreen = {
     this.loop = this.loop.bind(this);
     this.alive = true;
     requestAnimationFrame(this.loop);
+    // 보스 인트로 배너 (파편 심연)
+    if (this.boss) {
+      const bi = document.createElement('div');
+      bi.id = 'boss-intro';
+      bi.innerHTML = `<div class="boss-intro-box"><div class="boss-intro-label">심연 몬스터 거점</div><div class="boss-intro-name">파편 심연</div><div class="boss-intro-sub">심연의 주인이 모습을 드러낸다</div></div>`;
+      document.getElementById('battle-wrap').appendChild(bi);
+      setTimeout(() => bi.remove(), 3000);
+    }
   },
   renderHeroButtons() {
     const bar = document.getElementById('hero-ability-bar');
