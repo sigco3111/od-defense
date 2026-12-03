@@ -237,3 +237,35 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 #strat-mode span { padding:7px 10px; font-size:13px; color:#b8a888; text-align:center; }
 #strat-mode span.on { background:#8a6d2f; color:#fff2cc; font-weight:bold; }
 @media (max-width:600px) { #castle-view { height:230px; object-fit:cover; object-position:center; } }
+
+/* 세력별 성 개수 (세계맵 상단) */
+#map-factions { position:absolute; top:46px; left:8px; z-index:6; display:flex; gap:4px 8px; flex-wrap:wrap; max-width:calc(100% - 16px);
+  background:rgba(24,16,10,.82); border:1px solid #8a6a2e; border-radius:6px; padding:3px 8px; font-size:12px; color:#d8cfae; pointer-events:none; }
+#map-factions span { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+#map-factions span.me { color:#f1d98a; }
+#map-factions i { width:9px; height:9px; border-radius:2px; display:inline-block; border:1px solid rgba(0,0,0,.5); }
+#map-factions b { color:#fff2c4; }
+
+/* 현황 대시보드 */
+#dash { position:absolute; inset:0; display:flex; flex-direction:column; background:#1a120b; }
+#dash .topbar .pill { margin-left:auto; pointer-events:auto; }
+#dash .d-body { flex:1; overflow:auto; padding:10px 12px 18px; color:#d8cfae; font-size:13px; }
+.d-share { display:flex; height:12px; border:1px solid #8a6a2e; border-radius:4px; overflow:hidden; }
+.d-share i { display:block; min-width:2px; }
+.d-legend { display:flex; flex-wrap:wrap; gap:3px 12px; margin:6px 0 10px; font-size:12px; }
+.d-legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; }
+.d-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; }
+.d-card, .d-box { background:linear-gradient(180deg,#2a1d12,#1f150d); border:1px solid #8a6a2e; border-top:3px solid var(--nc,#8a6a2e); border-radius:6px; padding:8px 10px; }
+.d-box { border-top-color:#8a6a2e; }
+.d-head { display:flex; align-items:center; gap:8px; color:#f1d98a; font-size:14px; margin-bottom:4px; }
+.d-head em { font-style:normal; font-size:10px; color:#1a120b; background:#e8c96a; border-radius:3px; padding:1px 5px; }
+.d-line { display:flex; justify-content:space-between; margin-top:3px; }
+.d-line b { color:#fff2c4; } .d-line small { color:#9a8a68; }
+.d-bar { height:6px; background:#120c07; border-radius:3px; overflow:hidden; margin:2px 0 4px; }
+.d-bar i { display:block; height:100%; }
+.d-grid { display:grid; grid-template-columns:auto 1fr auto 1fr; gap:2px 8px; font-size:12px; margin-top:4px; }
+.d-grid span { color:#a89a76; } .d-grid b { color:#fff2c4; text-align:right; font-weight:normal; }
+.d-cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; margin-top:8px; }
+.d-box h4 { margin:0 0 4px; color:#e8c96a; font-size:13px; }
+.d-box.wide { grid-column:1/-1; }
+.d-log { font-size:12px; line-height:1.5; max-height:130px; overflow:auto; } .d-log b { color:#e8c96a; }

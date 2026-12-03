@@ -104,9 +104,11 @@ const BattleScreen = {
     const rankLanes = [-0.55,-0.18,0.19,0.56];
     expanded.forEach((id,i)=>{
       const row = Math.floor(i/4), col = i%4;
-      const stats = UNIT_BY_ID[id] || {hp:60, atk:10, range:34, spd:1.0, cd:1.2, role:'melee', skill:null, ko:id, cost:50};
+      const eh = (typeof HERO_BY_ID!=='undefined') && HERO_BY_ID[id];   // 적 국가가 고용한 영웅
+      const stats = eh ? {hp:eh.hp, atk:eh.atk, range:eh.range, spd:eh.spd, cd:eh.cd, role:eh.role, skill:null, ko:eh.ko, cost:150}
+        : (UNIT_BY_ID[id] || {hp:60, atk:10, range:34, spd:1.0, cd:1.2, role:'melee', skill:null, ko:id, cost:50});
       this.defEther += stats.cost||50;
-      this.units.push(this.mkUnit('foe', id, 0.68+row*0.05, stats, rankLanes[col]));
+      this.units.push(this.mkUnit('foe', eh ? eh.sprite : id, 0.68+row*0.05, stats, rankLanes[col]));
     });
     this.durMax = State.wallMax(this.castleId);
     this.dur = this.durMax;

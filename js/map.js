@@ -14,6 +14,7 @@ const MapScreen = {
         <span class="res day">${State.s.day}일차</span>
         <span class="res ap">행동력 ${State.s.ap}/${State.s.apMax}</span>
       </div>
+      <div id="map-factions"></div>
       <canvas id="map-canvas"></canvas>
       <div id="map-style-toggle"></div>
       <div id="strat-mode"></div>
@@ -22,11 +23,16 @@ const MapScreen = {
       <div id="map-bottombar">
         <button id="btn-army" class="pill">부대 편성</button>
         <button id="btn-strat" class="pill">위임 OFF</button>
+        <button id="btn-dash" class="pill">현황</button>
         <button id="btn-log" class="pill">기록</button>
         <button id="btn-help" class="pill">도움말</button>
         <button id="btn-endday" class="pill primary">다음 날로</button>
       </div>
       <div id="castle-panel" class="panel hidden"></div>`;
+    { // 세력별 성 개수
+      const cnt = {}; for (const c of CASTLES) { const o = State.s.castles[c.id].owner; cnt[o] = (cnt[o]||0)+1; }
+      document.getElementById('map-factions').innerHTML = ['arendel','valheim','seyr','monster'].map(n=>`<span class="${n===State.s.nation?'me':''}"><i style="background:${NATIONS[n].color}"></i>${NATIONS[n].ko.replace(' 공화국','').replace(' 제국','').replace(' 연합','')} <b>${cnt[n]||0}</b></span>`).join('');
+    }
     this.cv = document.getElementById('map-canvas');
     this.resize();
     this._onResize = ()=>this.resize();
@@ -56,6 +62,7 @@ const MapScreen = {
       if (acts && App.currentName==='map') setTimeout(()=>MapScreen.toast('위임: '+acts.join(' / ')+(fresh.length?' | 적 동향: '+fresh.slice(0,2).join(' / '):'')), 80);
     };
     document.getElementById('btn-army').onclick = ()=>App.show('formation');
+    document.getElementById('btn-dash').onclick = ()=>App.show('dash');
     document.getElementById('btn-log').onclick = ()=>this.showLog();
     document.getElementById('btn-help').onclick = ()=>Tutorial.show(0);
     setTimeout(()=>Tutorial.maybeShow(), 600);

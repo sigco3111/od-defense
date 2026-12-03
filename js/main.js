@@ -1,7 +1,7 @@
 /* 오드 디펜스 — 메인 / 화면 라우터 / 타이틀 */
 const App = {
   current: null, currentName: null, currentOpts: null,
-  screens: { map: MapScreen, castle: CastleScreen, formation: FormationScreen, macro: MacroScreen, battle: BattleScreen },
+  screens: { map: MapScreen, castle: CastleScreen, formation: FormationScreen, macro: MacroScreen, battle: BattleScreen, dash: DashScreen },
   show(name, opts={}) {
     if (this.current && this.current.unmount) this.current.unmount();
     this.currentName = name; this.currentOpts = opts;

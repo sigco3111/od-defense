@@ -270,7 +270,7 @@ const State = {
       const gcap = 3 + Math.floor(s.day * 0.9 * gm);
       for (const c of CASTLES) {
         const cs = s.castles[c.id];
-        if (cs.owner === s.nation || !cs.garrison.length) continue;
+        if (cs.owner !== 'monster' || !cs.garrison.length) continue;   // 국가 성은 js/ai.js의 경제로 성장
         if (Math.random() > Math.min(1, 0.8 * gm)) continue;
         const g = cs.garrison[Math.floor(Math.random()*cs.garrison.length)];
         if (g.count < gcap + (c.capital?2:0)) g.count += 1;
@@ -292,10 +292,21 @@ const State = {
     for (const c of this.playerCastles()) {
       if (Math.random() > raidCh) continue;  // 성당 반격 확률 (난이도 배율)
       const enemyNeighbors = this.neighbors(c.id).filter(n=>s.castles[n].owner!==s.nation);
-      let from, attackers;
+      let from, attackers, sp=null, fromId=null, atkPower;
       if (enemyNeighbors.length) {
-        from = CASTLE_BY_ID[enemyNeighbors[Math.floor(Math.random()*enemyNeighbors.length)]];
-        attackers = from.nation==='monster' ? MONSTER_SETS[from.monsters] : ['lm-mw3','lm-hu2','lm-hk'];
+        // 인접 적 성 중 병력이 가장 센 곳에서 출격 (국가는 실제 병력의 60%, 몬스터는 고정 편성)
+        const ns = enemyNeighbors.map(id=>({id, pw:this._garrisonPower(s.castles[id].garrison)})).sort((a,b)=>b.pw-a.pw);
+        const pick = Math.random()<0.6 ? ns[0] : ns[Math.floor(Math.random()*ns.length)];
+        from = CASTLE_BY_ID[pick.id];
+        if (from.nation==='monster' || s.castles[pick.id].owner==='monster') {
+          attackers = MONSTER_SETS[from.monsters||'m1'] || MONSTER_SETS.m1;
+          atkPower = attackers.length * (20 + s.day*2);
+        } else {
+          fromId = pick.id; sp = this._splitGarrison(s.castles[pick.id].garrison, 0.6, 2);
+          if (sp.sent.length < 3) continue;
+          atkPower = sp.sent.reduce((a,id)=>a+this._uPow(id),0);
+          from = {name: CASTLE_BY_ID[pick.id].name, nation: s.castles[pick.id].owner};
+        }
       } else {
         if (!s.challenge) continue;
         // 챌린지 모드: 통일 후에도 파편 괴물 봉기가 계속 발생
@@ -303,28 +314,46 @@ const State = {
         const mkey = mk[Math.floor(Math.random()*mk.length)];
         from = {name:'파편 괴물', nation:'monster', monsters:mkey};
         attackers = MONSTER_SETS[mkey];
+        atkPower = attackers.length * (20 + s.day*(s.challenge?4:2));
       }
-      const atkPower = attackers.length * (20 + s.day*(s.challenge?4:2));
       const cs = s.castles[c.id];
       const defPower = cs.garrison.reduce((a,g)=>a+g.count*(UNIT_BY_ID[g.unitId]?UNIT_BY_ID[g.unitId].hp*0.3:30), 0) + this.wallMax(c.id)*0.2;
       if (defPower >= atkPower) {
         if (this.s.stats) this.s.stats.repel++;
         this.addLog(`${c.name}: ${from.name}의 침공을 격퇴했습니다.`);
+        if (sp) this._raidCasualty(fromId, sp, 0.25);
       } else {
         // 직접 방어 지원: 하루 1건, 아우데로 증원하면 함락을 막을 수 있음 (결정은 맵 화면에서)
         const cost = Math.max(20, Math.ceil((atkPower-defPower)*0.6));
         if (!s.pendingRaid && s.aude >= cost) {
-          s.pendingRaid = {castleId:c.id, fromName:from.name, nation:from.nation, monsters:from.monsters||null, cost};
+          s.pendingRaid = {castleId:c.id, fromName:from.name, nation:from.nation, monsters:from.monsters||null, cost, fromId, sent:sp?sp.sent:null};
           continue;
         }
-        this._raidFall(c, from);
+        this._raidFall(c, {...from, fromId, sent: sp?sp.sent:null});
       }
     }
+  },
+  /* 침공 실패 시 출격군의 손실 (frac 만큼 사라짐) */
+  _raidCasualty(fromId, sp, frac) {
+    const fcs = this.s.castles[fromId]; if (!fcs) return;
+    const heroes = fcs.garrison.filter(x=>(this._unitStat(x.unitId)||{}).hero);
+    const rest = this._gList(fcs.garrison).filter(id=>!(this._unitStat(id)||{}).hero);
+    const lose = sp.sent.filter((id,i)=>i%4===0 && frac>=0.25 || (frac<0.25 && i%8===0));
+    for (const id of lose) { const k = rest.indexOf(id); if (k>=0) rest.splice(k,1); }
+    fcs.garrison = this._gPack(rest).concat(heroes);
   },
   _raidFall(c, from) {
     const s = this.s, cs = s.castles[c.id];
     cs.owner = from.nation;
-    cs.garrison = this._startingGarrison(from);
+    if (from.sent && from.fromId) {   // 국가 침공군: 출격한 병력이 그대로 성을 차지 (70% 생존)
+      const surv = from.sent.filter((id,i)=>i%10<7);
+      cs.garrison = this._gPack(surv.length?surv:from.sent.slice(0,2));
+      const fcs = this.s.castles[from.fromId], heroes = fcs.garrison.filter(x=>(this._unitStat(x.unitId)||{}).hero);
+      const rest = this._gList(fcs.garrison).filter(id=>!(this._unitStat(id)||{}).hero);
+      for (const id of from.sent) { const k = rest.indexOf(id); if (k>=0) rest.splice(k,1); }
+      fcs.garrison = this._gPack(rest).concat(heroes);
+      cs.facilities = {aude_mine:0, market:0, workshop:0, barracks:0, wall:0, pub:0};
+    } else cs.garrison = this._startingGarrison(from);
     this.addLog(`${c.name}이(가) ${NATIONS[from.nation].ko}에게 함락되었습니다!`);
     if (!this.playerCastles().length) { s.over = true; this.addLog('모든 성을 잃었습니다.'); }
   },
@@ -339,8 +368,9 @@ const State = {
       s.aude -= pr.cost;
       if (s.stats) s.stats.repel++;
       this.addLog(`${c.name}: 아우데 ${pr.cost}로 증원해 ${pr.fromName}의 침공을 막아냈습니다.`);
+      if (pr.sent && pr.fromId) this._raidCasualty(pr.fromId, {sent:pr.sent}, 0.25);
     } else {
-      this._raidFall(c, {name:pr.fromName, nation:pr.nation, monsters:pr.monsters});
+      this._raidFall(c, {name:pr.fromName, nation:pr.nation, monsters:pr.monsters, fromId:pr.fromId, sent:pr.sent});
     }
     this.save();
   },
@@ -362,41 +392,9 @@ const State = {
     this.addLog(ev[Math.floor(Math.random()*ev.length)]());
   },
   _garrisonPower(g) {
-    return g.reduce((a,x)=>a+x.count*(UNIT_BY_ID[x.unitId]?UNIT_BY_ID[x.unitId].hp*0.3:30), 0);
+    return g.reduce((a,x)=>a+x.count*((typeof HERO_BY_ID!=='undefined'&&HERO_BY_ID[x.unitId])?HERO_BY_ID[x.unitId].hp*0.3:(UNIT_BY_ID[x.unitId]?UNIT_BY_ID[x.unitId].hp*0.3:30)), 0);
   },
   /* 라이벌 국가 AI: 하루 1회, 인접 타국/몬스터 성을 자동 공격 (플레이어 성은 레이드가 담당) */
-  _aiNationTurns() {
-    const s = this.s;
-    if (s.over || s.day <= 3) return;   // 개전 유예
-    for (const nid of ['arendel','valheim','seyr']) {
-      if (nid === s.nation) continue;
-      const owned = CASTLES.filter(c=>s.castles[c.id].owner===nid);
-      if (!owned.length) continue;
-      const aiDiff = (typeof DIFF_MOD!=='undefined' && DIFF_MOD[s.nation]) || {ai:1};
-      if (Math.random() > 0.6 * aiDiff.ai) continue;   // 매일 움직이지는 않음 (난이도 배율)
-      // 공격 후보: 자국 성에 인접한 비자국·비플레이어 성
-      const cand = new Set();
-      for (const c of owned) for (const n of this.neighbors(c.id)) {
-        const o = s.castles[n].owner;
-        if (o!==nid && o!==s.nation) cand.add(n);
-      }
-      if (!cand.size) continue;
-      const tid = [...cand][Math.floor(Math.random()*cand.size)];
-      const tc = CASTLE_BY_ID[tid], tcs = s.castles[tid];
-      const from = owned.filter(c=>this.neighbors(c.id).includes(tid))
-        .sort((a,b)=>this._garrisonPower(s.castles[b.id].garrison)-this._garrisonPower(s.castles[a.id].garrison))[0];
-      const atk = this._garrisonPower(s.castles[from.id].garrison) * 2 * (1 + s.day*0.03) * (0.8+Math.random()*0.4);
-      const def = this._garrisonPower(tcs.garrison) + this.wallMax(tid)*0.06;
-      if (atk <= def) continue;
-      const prevOwner = tcs.owner;
-      tcs.owner = nid;
-      tcs.garrison = this._startingGarrison({...tc, nation:nid});
-      tcs.facilities = {aude_mine:0, market:0, workshop:0, barracks:0, wall:0};
-      this.addLog(`${NATIONS[nid].ko}이(가) ${tc.name}을(를) 점령했습니다.`);
-      if (prevOwner!=='monster' && !CASTLES.some(c=>s.castles[c.id].owner===prevOwner))
-        this.addLog(`${NATIONS[prevOwner].ko}이(가) 멸망했습니다!`);
-    }
-  },
   canResearch(tier) {
     if (this.s.research[tier]) return false;
     const ws = this.playerCastles().some(c=>this.s.castles[c.id].facilities.workshop>=tier);
