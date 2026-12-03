@@ -45,6 +45,10 @@ const MapScreen = {
   computePositions() {
     for (const c of CASTLES) this.castlePos[c.id] = { x: c.x / 100 * this.iw(), y: c.y / 100 * this.ih() };
   },
+  fitAll() {
+    this.view = { scale: this.coverScale(), cx: this.iw() / 2, cy: this.ih() / 2 };
+    this.clampView();
+  },
   resetView() {
     const cover = this.coverScale();
     const focus = CASTLE_BY_ID[State.s.armyAt] || CASTLES.find(c => c.nation === State.s.nation && c.capital) || CASTLES[0];
@@ -103,7 +107,7 @@ const MapScreen = {
         const now = performance.now();
         const r = this.cv.getBoundingClientRect();
         const x = e.clientX - r.left, y = e.clientY - r.top;
-        if (now - st.lastTap < 350) { st.lastTap = 0; this.resetView(); this.draw(); return; }
+        if (now - st.lastTap < 350) { st.lastTap = 0; this.fitAll(); this.draw(); return; }
         st.lastTap = now;
         this.onTap(x, y);
       }
