@@ -1,4 +1,4 @@
-/* 오드 디펜스 — 부대 편성 화면 (최대 12기) */
+/* 오드 디펜스 — 부대 편성 화면 (원작 방식: 분대 단위, 분대당 3슬롯) */
 const FormationScreen = {
   mount(el) {
     el.innerHTML = `
@@ -7,7 +7,9 @@ const FormationScreen = {
       <button class="btn small" id="auto">자동 편성</button>
       <button class="btn small" id="macro">배틀 매크로</button></div>
       <div class="screen">
-        <section><h3>출전 부대 (${State.s.formation.length}/12)</h3><div id="slots" class="grid"></div></section>
+        <section><h3>출전 분대 (${State.s.formation.length}/12)</h3>
+        <div class="dim small-note">전투에서 Entry 카드로 분대 단위 출전합니다. 슬롯을 탭하면 제외됩니다.</div>
+        <div id="squads"></div></section>
         <section><h3>보유 유닛 (로스터)</h3><div id="roster" class="grid"></div></section>
       </div>`;
     document.getElementById('back').onclick=()=>App.show('map');
@@ -16,15 +18,24 @@ const FormationScreen = {
     this.render();
   },
   render() {
-    const slots=document.getElementById('slots');
+    const box=document.getElementById('squads');
     const inFormation={};
     for (const id of State.s.formation) inFormation[id]=(inFormation[id]||0)+1;
-    slots.innerHTML = State.s.formation.map((id,i)=>{
-      const u=UNIT_BY_ID[id];
-      return `<div class="card filled" data-slot="${i}"><div class="card-name">${u.ko}</div>
-        <div class="card-stat">HP ${u.hp} / 공 ${u.atk}</div><div class="card-role">탭하여 제외</div></div>`;
-    }).join('') || '<div class="dim">비어 있음 — 로스터에서 추가하세요</div>';
-    slots.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{
+    let html='';
+    for (let s=0;s<4;s++) {
+      html+=`<div class="squad-row"><div class="squad-num">${String(s+1).padStart(2,'0')}</div>`;
+      for (let j=0;j<3;j++) {
+        const i=s*3+j; const id=State.s.formation[i];
+        if (id) {
+          const u=UNIT_BY_ID[id];
+          html+=`<div class="sq-slot filled" data-slot="${i}"><div class="sq-name">${u.ko}</div>
+            <div class="sq-stat">HP ${u.hp} / 공 ${u.atk}</div></div>`;
+        } else html+=`<div class="sq-slot empty"><span class="dim">빈 슬롯</span></div>`;
+      }
+      html+=`</div>`;
+    }
+    box.innerHTML=html;
+    box.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{
       State.s.formation.splice(+b.dataset.slot,1); State.save(); this.render();
     });
     const roster=document.getElementById('roster');

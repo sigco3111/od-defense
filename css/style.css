@@ -35,6 +35,16 @@ h3 { color:#c9a227; border-bottom:1px solid #554533; padding-bottom:4px; margin-
 .ok { color:#4a9e4a; }
 select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px solid #8a6d2f; padding:6px; border-radius:4px; }
 
+/* 분대 편성 */
+.squad-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.squad-num { font-size:18px; font-weight:bold; color:#e8c96a; width:32px; text-align:center; }
+.sq-slot { flex:1; min-height:56px; background:linear-gradient(#2b2016,#1d150e); border:2px solid #554533;
+  border-radius:6px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px; }
+.sq-slot.filled { border-color:#c9a227; cursor:pointer; }
+.sq-slot.filled:active { transform:scale(0.97); }
+.sq-name { font-weight:bold; color:#e8c96a; font-size:14px; }
+.sq-stat { font-size:11px; color:#b0a68a; }
+
 /* 카드 그리드 */
 .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
 .card { background:linear-gradient(#2b2016,#1d150e); border:2px solid #8a6d2f; border-radius:6px;
