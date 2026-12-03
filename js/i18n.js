@@ -263,3 +263,29 @@ window.GAME_TITLE.full = (l)=> l==='en' ? GAME_TITLE.en + (GAME_TITLE.enSub?': '
   }
   if (document.body) start(); else window.addEventListener('DOMContentLoaded', start);
 })();
+
+/* 언어 버튼은 사운드 버튼 옆에 실제 위치를 재서 붙인다 (라벨 길이/화면 모드와 무관하게 겹치지 않음) */
+(function () {
+  function place() {
+    const l = document.getElementById('btn-lang'), s = document.getElementById('btn-sound');
+    if (!l || !s) return;
+    const r = s.getBoundingClientRect();
+    if (!r.width) return;
+    const W = document.documentElement.clientWidth, H = document.documentElement.clientHeight;
+    const lw = l.getBoundingClientRect().width || 60;
+    if (r.left < W / 2) {                 // 왼쪽 위(모바일 맵): 사운드 버튼 오른쪽
+      l.style.setProperty('left', Math.round(r.right + 6) + 'px', 'important');
+      l.style.setProperty('right', 'auto', 'important');
+      l.style.setProperty('top', Math.round(r.top) + 'px', 'important');
+      l.style.setProperty('bottom', 'auto', 'important');
+    } else {                              // 오른쪽 아래: 사운드 버튼 왼쪽
+      l.style.setProperty('right', Math.round(W - r.left + 6) + 'px', 'important');
+      l.style.setProperty('left', 'auto', 'important');
+      l.style.setProperty('bottom', Math.round(H - r.bottom) + 'px', 'important');
+      l.style.setProperty('top', 'auto', 'important');
+    }
+  }
+  setInterval(place, 300);
+  window.addEventListener('resize', place);
+  document.addEventListener('DOMContentLoaded', place);
+})();
