@@ -153,6 +153,27 @@ const BattleScreen = {
     } else if (ab.type==='nuke') {
       for (const f of this.units.filter(x=>x.side==='foe'&&x.hp>0)) this.hit(u, f, ab.power);
       if (this.dur>0) this.hit(u, 'castle', 120);
+    } else if (ab.type==='slow_all') {
+      this.foeSlowUntil = this.t + ab.dur;
+      for (const f of this.units.filter(x=>x.side==='foe'&&x.hp>0)) this.addDmg(f, '둔화', '#8fe0ff');
+    } else if (ab.type==='siege') {
+      if (this.dur>0) this.hit(u, 'castle', ab.wall);
+      for (const f of this.units.filter(x=>x.side==='foe'&&x.hp>0)) this.hit(u, f, ab.power);
+    } else if (ab.type==='volley') {
+      for (let i=0;i<ab.hits;i++) {
+        const foes = this.units.filter(x=>x.side==='foe'&&x.hp>0);
+        if (!foes.length) break;
+        this.hit(u, foes[Math.floor(Math.random()*foes.length)], ab.power);
+      }
+    } else if (ab.type==='summon') {
+      for (let i=0;i<ab.count;i++) {
+        const lane = -0.55 + Math.random()*1.1;
+        const su = this.mkUnit('ally', ab.unit, 0.03, UNIT_BY_ID[ab.unit], lane);
+        this.units.push(su);
+        this.addDmg(su, '소환', '#b06cff');
+      }
+    } else if (ab.type==='invuln_all') {
+      for (const a of this.units.filter(x=>x.side==='ally'&&x.hp>0)) { a.invulnT = ab.dur; this.addDmg(a, '무적', '#e8c96a'); }
     }
   },
   renderEntry() {
@@ -232,9 +253,11 @@ const BattleScreen = {
   update(dt) {
     for (const u of this.units) {
       if (u.hp<=0) continue;
+      const slowed = u.side==='foe' && this.t < (this.foeSlowUntil||0);
+      const dtu = slowed ? dt*0.5 : dt;
       u.animT += dt;
-      u.atkCd = Math.max(0, u.atkCd-dt);
-      u.skillCd = Math.max(0, u.skillCd-dt);
+      u.atkCd = Math.max(0, u.atkCd-dtu);
+      u.skillCd = Math.max(0, u.skillCd-dtu);
       u.stunT = Math.max(0, u.stunT-dt);
       u.invulnT = Math.max(0, u.invulnT-dt);
       if (u.hero) u.abilityCd = Math.max(0, u.abilityCd-dt);
@@ -248,7 +271,7 @@ const BattleScreen = {
       else dist = Math.abs(target.p - u.p);
       if (dist > this.rangeP(u)) {
         u.anim = 'run';
-        u.p += dir * (u.stats.spd*60/460) * dt * u.spdMul;
+        u.p += dir * (u.stats.spd*60/460) * dtu * u.spdMul;
         u.p = Math.max(0.02, Math.min(u.side==='ally'?1:0.98, u.p));
       } else {
         const wantSkill = action==='skill' && u.stats.skill && u.skillCd<=0;
