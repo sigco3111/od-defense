@@ -1,6 +1,11 @@
 /* 오드 디펜스: 파편 전쟁 — 다크 판타지 UI */
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html, body { height:100%; background:#14100b; color:#e8dcc0; font-family:'Noto Serif KR', serif; overflow:hidden; }
+html { background:#14100b; }
+body { background:transparent; }
+body::before { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:url('../assets/bg/title.jpg') center/cover;
+  filter:brightness(0.32) blur(2px) saturate(0.8); }
 #app { height:100%; }
 #ui { height:100%; position:relative; display:flex; flex-direction:column; }
 #game-canvas { display:none; }
