@@ -90,6 +90,7 @@ const MapScreen = {
       p.x = e.clientX; p.y = e.clientY;
       if (st.pts.size === 1) {
         st.moved += Math.abs(dx) + Math.abs(dy);
+        if (st.moved > 10) this.hideHint();
         this.view.cx -= dx / this.view.scale;
         this.view.cy -= dy / this.view.scale;
         this.clampView(); this.draw();
@@ -134,8 +135,13 @@ const MapScreen = {
     el.removeEventListener('wheel', st.wheel);
     this._input = null;
   },
+  hideHint() {
+    const h = document.getElementById('map-hint');
+    if (h) h.style.display = 'none';
+  },
   zoomAt(sx, sy, f) {
     if (!this.view) return;
+    this.hideHint();
     const w = this.toWorld(sx, sy);
     this.view.scale *= f;
     this.clampView();
