@@ -240,7 +240,8 @@ const BattleScreen = {
       if (u.stunT>0) { u.anim='hit'; continue; }
       const dir = u.side==='ally' ? 1 : -1;
       const {target, action, isHeal} = this.applyMacro(u);
-      if (action==='wait' || !target) { u.anim='idle'; continue; }
+      if (action==='wait' || !target) { u.anim='idle'; u._tgt=null; continue; }
+      u._tgt = (!isHeal && typeof target==='object') ? target : null;
       let dist;
       if (target==='castle') dist = 1 - u.p;
       else dist = Math.abs(target.p - u.p);

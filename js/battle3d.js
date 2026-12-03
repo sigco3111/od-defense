@@ -608,6 +608,11 @@ const Battle3D = {
     this.placeCam(this.az, this.el, this.zoom);
     this.attachInput(renderer.domElement);
 
+    // 타겟 가이드(포물선 궤적) 레이어 — fate-shards drawGuides 포팅
+    this.guideGroup = new THREE.Group();
+    scene.add(this.guideGroup);
+    this.guideObjs = new Map();
+
     scene.add(new THREE.HemisphereLight(new THREE.Color(TH.hemi[0]), new THREE.Color(TH.hemi[1]), TH.hemi[2]));
     const sun = this.sun = new THREE.DirectionalLight(new THREE.Color(TH.sun), TH.sunI);
     sun.position.set(...TH.pos); sun.castShadow = true;
@@ -1152,6 +1157,105 @@ const Battle3D = {
     obj.tex.offset.set(f * m.cw / obj.tex.image.width, 1 - (a.row + 1) * m.ch / obj.tex.image.height);
   },
 
+  /* ---- 타겟 가이드: 아군 → 현재 타겟 포물선 궤적 (fate-shards render.js drawGuides 포팅) ---- */
+  _cometTex() {
+    if (this._ct) return this._ct;
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.3, 'rgba(200,232,255,0.85)');
+    g.addColorStop(1, 'rgba(110,190,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    const t = this._ct = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  },
+  _markerTex() {
+    if (this._mt) return this._mt;
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const x = c.getContext('2d');
+    x.fillStyle = '#bee6ff';
+    x.beginPath(); x.moveTo(16, 28); x.lineTo(3, 7); x.lineTo(29, 7); x.closePath(); x.fill();
+    const t = this._mt = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  },
+  makeGuide() {
+    const N = 14;
+    const mk = () => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N + 1) * 3), 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array((N + 1) * 3), 3));
+      const l = new THREE.Line(geo, new THREE.LineBasicMaterial({
+        vertexColors: true, blending: THREE.AdditiveBlending, transparent: true,
+        depthWrite: false, toneMapped: false }));
+      l.frustumCulled = false; l.renderOrder = 20; this.guideGroup.add(l); return l;
+    };
+    const comets = [];
+    for (let j = 0; j < 2; j++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: this._cometTex(), blending: THREE.AdditiveBlending, transparent: true,
+        depthWrite: false, toneMapped: false }));
+      s.scale.set(0.3, 0.3, 1); s.renderOrder = 21; this.guideGroup.add(s); comets.push(s);
+    }
+    const marker = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: this._markerTex(), transparent: true, depthWrite: false, toneMapped: false }));
+    marker.scale.set(0.34, 0.34, 1); marker.renderOrder = 22; this.guideGroup.add(marker);
+    const g = { glow: mk(), core: mk(), comets, marker, phase: Math.random() };
+    return g;
+  },
+  hideGuide(g) {
+    g.glow.visible = g.core.visible = g.marker.visible = false;
+    g.comets.forEach((s) => { s.visible = false; });
+  },
+  updateGuides(b, t) {
+    if (!this.guideGroup) return;
+    const N = 14, seen = new Set();
+    const pt = (a, c, h, k, out) => {
+      out.set(a.x + (c.x - a.x) * k, a.y + (c.y - a.y) * k + Math.sin(k * Math.PI) * h, a.z + (c.z - a.z) * k);
+      return out;
+    };
+    const tmp = this._gtmp || (this._gtmp = new THREE.Vector3());
+    for (const u of b.units) {
+      const e = u._tgt;
+      if (!b.alive || u.side !== 'ally' || u.hp <= 0 || !e || e.hp <= 0) continue;
+      const a = this.toWorld(u.p, u.lane), c = this.toWorld(e.p, e.lane);
+      a.y += UNIT_H * 0.95; c.y += UNIT_H * 0.85;
+      const d = a.distanceTo(c); if (d < 1.0) continue;
+      seen.add(u);
+      let g = this.guideObjs.get(u);
+      if (!g) { g = this.makeGuide(); this.guideObjs.set(u, g); }
+      const h = Math.min(2.6, 0.5 + d * 0.22);
+      const gp = g.glow.geometry.attributes, cp = g.core.geometry.attributes;
+      for (let i = 0; i <= N; i++) {
+        const k = i / N;
+        pt(a, c, h, k, tmp);
+        gp.position.setXYZ(i, tmp.x, tmp.y, tmp.z);
+        cp.position.setXYZ(i, tmp.x, tmp.y, tmp.z);
+        const al = 0.05 + 0.5 * k * k;                       // 꼬리는 어둡고 타겟 쪽으로 밝게
+        gp.color.setXYZ(i, 0.43 * al, 0.75 * al, 1.0 * al);  // glow rgb(110,190,255)
+        const al2 = 0.12 + 0.8 * k;
+        cp.color.setXYZ(i, 0.84 * al2, 0.94 * al2, 1.0 * al2); // core rgb(215,240,255)
+      }
+      gp.position.needsUpdate = gp.color.needsUpdate = true;
+      cp.position.needsUpdate = cp.color.needsUpdate = true;
+      g.glow.visible = g.core.visible = true;
+      // 흐르는 빛 입자 2개: 곡선을 따라 이동
+      for (let j = 0; j < 2; j++) {
+        const hd = ((t * 0.8 + j * 0.5 + g.phase) % 1);
+        pt(a, c, h, hd, tmp);
+        const s = g.comets[j];
+        s.position.copy(tmp);
+        const f = 0.7 + 0.5 * hd;
+        s.scale.set(0.26 * f, 0.26 * f, 1);
+        s.visible = true;
+      }
+      // 타겟 마커: 대상 머리 위 역삼각형, 위아래로 살짝 흔들림
+      g.marker.position.set(c.x, c.y + 0.5 + Math.sin(t * 5) * 0.06, c.z);
+      g.marker.visible = true;
+    }
+    for (const [u, g] of this.guideObjs) {
+      if (!seen.has(u)) { this.hideGuide(g); this.guideObjs.delete(u); }
+    }
+  },
+
   drawHpBar(u, obj) {
     if (obj.lastHp === u.hp) return;
     obj.lastHp = u.hp;
@@ -1179,6 +1283,7 @@ const Battle3D = {
       this.drawHpBar(u, obj);
       obj.hpSp.visible = u.hp > 0;
     }
+    this.updateGuides(b, t);
     // 성 상태
     const broken = b.dur <= 0;
     this.castleIntact.visible = !broken;
