@@ -524,7 +524,55 @@ function castleGridCitadel() {
   setVox(g, 13, 27, 25, hx('#e8c96a')); setVox(g, 14, 27, 25, hx('#e8c96a')); setVox(g, 13, 26, 25, hx('#d4b04a'));
   return g;
 }
-const PREVIEW_CASTLES = [castleGridLong, castleGridSpire, castleGridCitadel];
+
+/* 성벽형 시안 A (Curtain Wall): 두꺼운 성곽 벽 + drum 탑 2 + 중앙 게이트하우스 */
+function castleGridWall() {
+  const g = createGrid(8, 22, 26); const rng = rngOf(833);
+  const stone = ['#8b8f96', '#7e828a', '#979ba2', '#84888f'], roofC = ['#a8433a', '#963a32', '#b44c40'];
+  const st = () => pick(stone, rng());
+  for (let z = 0; z < 26; z++) for (let x = 0; x < 8; x++) for (let y = 0; y < 11; y++) setVox(g, x, y, z, st());
+  for (let z = 0; z < 26; z++) for (const x of [0, 7]) setVox(g, x, 5, z, shade(st(), 0.82), true);
+  for (const z of [5, 9, 16, 20]) { setVox(g, 0, 7, z, hx('#2c221c'), true); setVox(g, 0, 8, z, hx('#2c221c'), true); }
+  for (let z = 0; z < 26; z += 2) { setVox(g, 0, 11, z, shade(st(), 1.1), true); setVox(g, 7, 11, z, shade(st(), 1.1), true); }
+  for (const tz of [0, 22]) {
+    for (let y = 0; y < 15; y++) for (let z = tz; z < tz + 4; z++) for (let x = 0; x < 8; x++) setVox(g, x, y, z, shade(st(), 1.02));
+    for (let l = 0; l < 2; l++) for (let z = tz + l; z < tz + 4 - l; z++) for (let x = l; x < 8 - l; x++) setVox(g, x, 15 + l, z, pick(roofC, rng()), true);
+    setVox(g, 3, 17, tz + 1, shade(pick(roofC, rng()), 1.15)); setVox(g, 4, 17, tz + 2, pick(roofC, rng()));
+  }
+  for (let y = 0; y < 17; y++) for (let z = 11; z < 15; z++) for (let x = 0; x < 8; x++) setVox(g, x, y, z, shade(st(), 1.05));
+  for (let y = 0; y <= 5; y++) for (const z of [12, 13]) setVox(g, 0, y, z, hx('#2c221c'), true);
+  for (let l = 0; l < 2; l++) for (let z = 11 + l; z < 15 - l; z++) for (let x = l; x < 8 - l; x++) setVox(g, x, 17 + l, z, pick(roofC, rng()), true);
+  for (let y = 19; y < 21; y++) setVox(g, 3, y, 12, hx('#4a3a28'));
+  setVox(g, 4, 20, 12, hx('#e8c96a')); setVox(g, 5, 20, 12, hx('#e8c96a')); setVox(g, 4, 19, 12, hx('#d4b04a'));
+  return g;
+}
+/* 성벽형 시안 B (Gate Fort): 낮은 성곽 + 대형 관문 + 쌍첨탑 */
+function castleGridGate() {
+  const g = createGrid(9, 26, 26); const rng = rngOf(559);
+  const stone = ['#8d8578', '#7f786c', '#9a9284', '#857d70'], roofC = ['#8a3a3a', '#7c3434', '#984242'];
+  const st = () => pick(stone, rng());
+  for (let z = 0; z < 26; z++) for (let x = 0; x < 9; x++) for (let y = 0; y < 8; y++) setVox(g, x, y, z, st());
+  for (let z = 0; z < 26; z++) for (const x of [0, 8]) setVox(g, x, 4, z, shade(st(), 0.82), true);
+  for (let z = 0; z < 26; z += 2) { setVox(g, 0, 8, z, shade(st(), 1.1), true); setVox(g, 8, 8, z, shade(st(), 1.1), true); }
+  for (const tz of [0, 22]) {
+    for (let y = 0; y < 12; y++) for (let z = tz; z < tz + 4; z++) for (let x = 0; x < 9; x++) setVox(g, x, y, z, shade(st(), 1.02));
+    for (let l = 0; l < 2; l++) for (let z = tz + l; z < tz + 4 - l; z++) for (let x = l; x < 9 - l; x++) setVox(g, x, 12 + l, z, pick(roofC, rng()), true);
+    setVox(g, 4, 14, tz + 1, shade(pick(roofC, rng()), 1.15)); setVox(g, 4, 14, tz + 2, pick(roofC, rng()));
+  }
+  for (let y = 0; y < 17; y++) for (let z = 10; z < 16; z++) for (let x = 0; x < 9; x++) setVox(g, x, y, z, shade(st(), 1.06));
+  for (let y = 0; y <= 6; y++) for (const z of [12, 13]) { setVox(g, 0, y, z, hx('#241b16'), true); setVox(g, 1, y, z, hx('#241b16'), true); }
+  for (const z of [12, 13]) setVox(g, 0, 6, z, shade(st(), 1.2), true);
+  for (let l = 0; l < 3; l++) for (let z = 10 + l; z < 16 - l; z++) for (let x = l; x < 9 - l; x++) setVox(g, x, 17 + l, z, pick(roofC, rng()), true);
+  for (const [tx, tz] of [[1, 10], [6, 14]]) {
+    for (let y = 17; y < 21; y++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.08), true);
+    setVox(g, tx, 21, tz, pick(roofC, rng()), true); setVox(g, tx + 1, 21, tz + 1, pick(roofC, rng()), true);
+    setVox(g, tx, 22, tz, hx('#e8c96a'));
+  }
+  for (let y = 20; y < 24; y++) setVox(g, 4, y, 12, hx('#4a3a28'));
+  setVox(g, 5, 23, 12, hx('#e8c96a')); setVox(g, 6, 23, 12, hx('#e8c96a')); setVox(g, 5, 22, 12, hx('#d4b04a')); setVox(g, 6, 22, 12, hx('#d4b04a'));
+  return g;
+}
+const PREVIEW_CASTLES = [castleGridLong, castleGridSpire, castleGridCitadel, castleGridWall, castleGridGate];
 
 const Battle3D = {
   active: false,
