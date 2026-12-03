@@ -244,7 +244,7 @@ const BattleScreen = {
   },
   loop(now) {
     if (!this.alive || !document.getElementById('hud-time')) return;   // 화면 전환 후 남은 프레임 방지
-    const dt = Math.min(0.05, Math.max(0,(now-this.last)/1000)) * this.speed;
+    const dt = Math.min(0.05, Math.max(0,(now-this.last)/1000)) * this.speed * 0.7;
     this.last = now; this.t += dt;
     if (!this.over) this.update(dt);
     this.draw();
@@ -319,7 +319,7 @@ const BattleScreen = {
     this.dmgNums.push({x:pos.x+(Math.random()-0.5)*30, y:pos.y-70, text, color:color||'#e84a3a', t:0.9});
   },
   /* 전투 템포: 전체 피해를 낮춰 교전 시간을 늘림 (2026-12-03 사용자 피드백) */
-  DMG_SCALE: 0.45,
+  DMG_SCALE: 0.175,
   hit(attacker, target, dmg) {
     dmg = Math.max(1, Math.round(dmg*(0.9+Math.random()*0.2) * this.DMG_SCALE));
     if (target==='castle') {
