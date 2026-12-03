@@ -32,6 +32,9 @@
 <div class="grid" id="trees"></div>
 <h2>장식 후보 (전투 필드 소품)</h2>
 <div class="grid" id="props"></div>
+<h2>중세 복셀 소품 363종 (OpenGameArt · FuzzyManStudios · CC0)</h2>
+<p style="margin:0 22px 6px;font-size:12px;color:#8a8068">MagicaVoxel 원본을 분할한 모델입니다. 마음에 드는 번호(m000~m362)를 알려 주시면 전투 필드·성 내부 장식으로 넣습니다.</p>
+<div class="grid" id="medieval"></div>
 <div class="note" id="status">렌더링 중…</div>
 
 <script type="module">
@@ -39,6 +42,19 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+
+/* 중세 복셀 소품 363종: 정적 썸네일 그리드 */
+{
+  const box=document.getElementById('medieval');
+  const frag=document.createDocumentFragment();
+  for (let i=0;i<363;i++) {
+    const id='m'+String(i).padStart(3,'0');
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML=`<img loading="lazy" src="assets3d/medieval/thumbs/${id}.png" alt="${id}"><div class="t"><div class="name">${id}</div><div class="src">OpenGameArt Medieval Voxels · CC0</div></div>`;
+    frag.appendChild(card);
+  }
+  box.appendChild(frag);
+}
 
 /* ---- 미니 복셀 메셔 (battle3d.js와 동일 로직) ---- */
 function createGrid(X, Y, Z) { return { X, Y, Z, d: new Uint32Array(X * Y * Z) }; }
