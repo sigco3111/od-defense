@@ -96,6 +96,17 @@ const State = {
     }
     s.gold -= upkeep;
     if (s.gold < 0) { s.gold = 0; this.addLog('보급비가 부족합니다! 시장을 늘리세요.'); }
+    // 적 성 수비 증강: 매 3일마다 비플레이어 성의 수비군이 늘어남 (국가 난이도 배율, 상한 있음)
+    if (s.day % 3 === 0) {
+      const gm = (typeof DIFF_MOD!=='undefined' && DIFF_MOD[s.nation] && DIFF_MOD[s.nation].grow) || 1;
+      for (const c of CASTLES) {
+        const cs = s.castles[c.id];
+        if (cs.owner === s.nation || !cs.garrison.length) continue;
+        const cap = Math.round(3 * gm);
+        const g = cs.garrison[Math.floor(Math.random()*cs.garrison.length)];
+        if (g.count < cap + 2 + (c.capital?2:0)) g.count += 1;
+      }
+    }
     // 적 반격 (몬스터 + 적 국가)
     this._enemyRaids();
     // 라이벌 국가 확장전 (AI vs AI/몬스터)
