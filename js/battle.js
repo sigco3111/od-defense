@@ -274,6 +274,7 @@ const BattleScreen = {
       const {target, action, isHeal} = this.applyMacro(u);
       if (action==='wait' || !target) { u.anim='idle'; u._tgt=null; continue; }
       u._tgt = (!isHeal && typeof target==='object') ? target : null;
+      if (target==='castle') u.face = 1; else if (Math.abs(target.p - u.p) > 0.012) u.face = target.p > u.p ? 1 : -1;   // 대상 방향을 바라봄 (+p = 화면 오른쪽)
       let dist;
       if (target==='castle') dist = 1 - u.p;
       else dist = Math.abs(target.p - u.p);
@@ -475,7 +476,7 @@ const BattleScreen = {
     // 유닛 (y 기준 정렬로 앞뒤 표현)
     const sorted = this.units.map(u=>({u, pos:this.toXY(u.p,u.lane)})).sort((a,b)=>a.pos.y-b.pos.y);
     for (const {u,pos} of sorted) {
-      const flip = u.side==='foe';
+      const flip = (u.face!=null) ? u.face<0 : u.side==='foe';
       if (u.hp<=0) { Sprites.draw(ctx, u.id, 'death', u.animT-u.animStart, pos.x, pos.y, flip, 1.7); continue; }
       Sprites.draw(ctx, u.id, u.anim, u.anim==='attack'?u.animT-u.animStart:u.animT, pos.x, pos.y, flip, 1.7);
       // HP 바

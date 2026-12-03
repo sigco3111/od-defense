@@ -1291,6 +1291,7 @@ const Battle3D = {
       if (obj.body && obj.body.geometry && obj.body.geometry.type === 'PlaneGeometry') {
         obj.body.rotation.y = Math.atan2(cam.position.x - w.x, cam.position.z - w.z);
         obj.body.position.y = Math.max(0, Math.sin(t * 2.2 + obj.phase)) * 0.025;
+        obj.body.scale.x = u.face != null ? u.face : (u.side === 'foe' ? -1 : 1);
       }
       this.updateUnitFrame(u, obj);
       this.drawHpBar(u, obj);
