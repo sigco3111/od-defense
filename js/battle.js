@@ -66,7 +66,7 @@ const BattleScreen = {
     // 3D 뷰 초기화 (실패 시 2D 폴백)
     this.use3d = false;
     if (window.Battle3D) {
-      try { this.use3d = Battle3D.init(hostEl, {theme:this.theme, castleId:this.castleId, capital:!!castle.capital, boss:this.boss}); }
+      try { this.use3d = Battle3D.init(hostEl, {theme:this.theme, castleId:this.castleId, capital:!!castle.capital, boss:this.boss, zoom:(window.innerWidth < window.innerHeight ? 1.62 : 1.52)}); }
       catch(e) { console.warn('battle3d fallback', e); this.use3d = false; }
     }
     document.getElementById('battle-wrap').classList.toggle('has3d', this.use3d);
