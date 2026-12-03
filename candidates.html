@@ -24,12 +24,14 @@
 <body>
 <header>
   <h1>성 / 나무 에셋 후보 갤러리</h1>
-  <p>전투 필드에 넣을 성과 나무 후보입니다. 마음에 드는 번호를 알려 주세요. 전부 CC0(또는 크레딧 표기) 에셋입니다.</p>
+  <p>전부 복셀 스타일 후보입니다. 마음에 드는 번호를 알려 주세요. 프로시저 생성(인게임 메셔와 동일) 또는 CC0 복셀 에셋입니다.</p>
 </header>
 <h2>성 후보</h2>
 <div class="grid" id="castles"></div>
 <h2>나무 후보</h2>
 <div class="grid" id="trees"></div>
+<h2>장식 후보 (전투 필드 소품)</h2>
+<div class="grid" id="props"></div>
 <div class="note" id="status">렌더링 중…</div>
 
 <script type="module">
@@ -134,13 +136,113 @@ function voxelTree() {
   return new THREE.Mesh(buildGeometry(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));
 }
 
+
+/* 대형 복셀 성 (Grand): 4코너 타워 + 게이트하우스 + 대형 킵 */
+function voxelCastleGrand() {
+  const g = createGrid(20, 38, 27); const rng = rngOf(772);
+  const stone = ['#8b8f96', '#7e828a', '#979ba2', '#84888f'], roofC = ['#a8433a', '#963a32', '#b44c40'];
+  const st = () => pickA(stone, rng());
+  for (let z = 2; z <= 23; z++) for (let x = 1; x <= 18; x++) {
+    if (!(x === 1 || x === 18 || z === 2 || z === 23)) continue;
+    for (let y = 0; y < 9; y++) setVox(g, x, y, z, st());
+    if ((x + z) % 2 === 0) setVox(g, x, 9, z, shade(st(), 1.1));
+  }
+  for (let z = 2; z <= 3; z++) for (let y = 0; y <= 4; y++) for (const x of [9, 10]) setVox(g, x, y, z, hx('#2c221c'), true);
+  for (const [tx, tz] of [[1, 2], [1, 21], [16, 2], [16, 21]]) {
+    for (let y = 0; y < 14; y++) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.02));
+    for (let l = 0; l < 2; l++) for (let a = l; a < 3 - l; a++) for (let b = l; b < 3 - l; b++) setVox(g, tx + a, 14 + l, tz + b, pickA(roofC, rng()), true);
+    setVox(g, tx + 1, 16, tz + 1, shade(pickA(roofC, rng()), 1.15));
+  }
+  for (let y = 0; y < 18; y++) for (let z = 9; z <= 16; z++) for (let x = 7; x <= 12; x++) {
+    if (x === 7 || x === 12 || z === 9 || z === 16) setVox(g, x, y, z, shade(st(), 0.97));
+  }
+  for (let z = 9; z <= 16; z++) for (let x = 7; x <= 12; x++) if ((x === 7 || x === 12 || z === 9 || z === 16) && (x + z) % 2 === 0) setVox(g, x, 18, z, shade(st(), 1.1));
+  for (let y = 18; y < 27; y++) setVox(g, 9, y, 12, hx('#4a3a28'));
+  setVox(g, 10, 26, 12, hx('#e8c96a')); setVox(g, 11, 26, 12, hx('#e8c96a')); setVox(g, 10, 25, 12, hx('#d4b04a'));
+  return new THREE.Mesh(buildGeometry(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+}
+/* 궁전형 복셀 성 (Palace): 백색 석재 + 청색 지붕 + 고층 킵 */
+function voxelCastlePalace() {
+  const g = createGrid(18, 42, 23); const rng = rngOf(515);
+  const stone = ['#c9cdd4', '#bfc4cc', '#d2d6dd'], roofC = ['#3a5f9e', '#33548c', '#4169ab'];
+  const st = () => pickA(stone, rng());
+  for (let z = 2; z <= 19; z++) for (let x = 1; x <= 16; x++) {
+    if (!(x === 1 || x === 16 || z === 2 || z === 19)) continue;
+    for (let y = 0; y < 7; y++) setVox(g, x, y, z, st());
+    if ((x + z) % 2 === 0) setVox(g, x, 7, z, shade(st(), 1.06));
+  }
+  for (const [tx, tz] of [[1, 2], [1, 18], [15, 2], [15, 18]]) {
+    for (let y = 0; y < 13; y++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.0));
+    for (let l = 0; l < 3; l++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { if (l < 2 || (a + b) % 2 === 0) setVox(g, tx + a, 13 + l, tz + b, pickA(roofC, rng()), true); }
+    setVox(g, tx, 16, tz, hx('#e8c96a')); setVox(g, tx + 1, 16, tz + 1, hx('#e8c96a'));
+  }
+  for (let y = 0; y < 24; y++) for (let z = 8; z <= 13; z++) for (let x = 6; x <= 11; x++) {
+    if (x === 6 || x === 11 || z === 8 || z === 13) setVox(g, x, y, z, shade(st(), 0.98));
+  }
+  for (let l = 0; l < 4; l++) for (let z = 8 + l; z <= 13 - l; z++) for (let x = 6 + l; x <= 11 - l; x++) setVox(g, x, 24 + l, z, pickA(roofC, rng()), true);
+  for (let y = 28; y < 34; y++) setVox(g, 8, y, 10, hx('#4a3a28'));
+  setVox(g, 9, 33, 10, hx('#e8c96a')); setVox(g, 10, 33, 10, hx('#e8c96a')); setVox(g, 9, 32, 10, hx('#d4b04a'));
+  return new THREE.Mesh(buildGeometry(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+}
+/* 요새형 복셀 성 (Fortress): 흑암 석재, 두꺼운 벽, 바스티온 */
+function voxelCastleFortress() {
+  const g = createGrid(22, 32, 26); const rng = rngOf(913);
+  const stone = ['#5f6066', '#565760', '#67686f'], roofC = ['#7a2f2a', '#6e2a26', '#863530'];
+  const st = () => pickA(stone, rng());
+  for (let z = 2; z <= 21; z++) for (let x = 2; x <= 19; x++) {
+    if (!(x <= 3 || x >= 18 || z <= 3 || z >= 20)) continue;
+    for (let y = 0; y < 8; y++) setVox(g, x, y, z, st());
+    if ((x + z) % 2 === 0) setVox(g, x, 8, z, shade(st(), 1.12));
+  }
+  for (let z = 2; z <= 3; z++) for (let y = 0; y <= 3; y++) for (const x of [10, 11]) setVox(g, x, y, z, hx('#241c16'), true);
+  for (const [tx, tz] of [[1, 1], [1, 20], [17, 1], [17, 20]]) {
+    for (let y = 0; y < 11; y++) for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) setVox(g, tx + a, y, tz + b, shade(st(), 1.04));
+    for (let a = -1; a < 5; a++) for (let b = -1; b < 5; b++) if (a === -1 || a === 4 || b === -1 || b === 4) setVox(g, tx + a, 11, tz + b, shade(st(), 1.15));
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) setVox(g, tx + a, 12, tz + b, pickA(roofC, rng()), true);
+    for (let a = 1; a < 3; a++) for (let b = 1; b < 3; b++) setVox(g, tx + a, 13, tz + b, pickA(roofC, rng()), true);
+  }
+  for (let y = 0; y < 12; y++) for (let z = 9; z <= 14; z++) for (let x = 8; x <= 13; x++) {
+    if (x === 8 || x === 13 || z === 9 || z === 14) setVox(g, x, y, z, shade(st(), 0.92));
+  }
+  for (let z = 9; z <= 14; z++) for (let x = 8; x <= 13; x++) if ((x + z) % 2 === 0) setVox(g, x, 12, z, shade(st(), 1.1));
+  for (let y = 12; y < 19; y++) setVox(g, 10, y, 11, hx('#3a2e20'));
+  setVox(g, 11, 18, 11, hx('#b43a32')); setVox(g, 12, 18, 11, hx('#b43a32')); setVox(g, 11, 17, 11, hx('#a03328'));
+  return new THREE.Mesh(buildGeometry(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+}
+/* 대형 복셀 참나무 */
+function voxelTreeBigOak() {
+  const g = createGrid(13, 19, 13); const rng = rngOf(97);
+  const canopy = ['#2f8f3a', '#3aa04a', '#278232', '#47b055'], trunk = hx('#6b4423');
+  for (let i = 0; i < 7; i++) for (const [a, b] of [[6, 6], [7, 6], [6, 7], [7, 7]]) setVox(g, a, i, b, shade(trunk, 0.85 + rng() * 0.25));
+  sphere(g, 6, 10, 6, 3.7, (x, y) => shade(pickA(canopy, rng()), 0.88 + (y + 4) * 0.045), rng, 0.06);
+  sphere(g, 4, 8, 5, 2.3, (x, y) => shade(pickA(canopy, rng()), 0.85 + (y + 3) * 0.05), rng, 0.06);
+  sphere(g, 9, 9, 8, 2.3, (x, y) => shade(pickA(canopy, rng()), 0.85 + (y + 3) * 0.05), rng, 0.06);
+  return new THREE.Mesh(buildGeometry(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));
+}
+/* 대형 복셀 소나무 */
+function voxelTreePineBig() {
+  const g = createGrid(11, 22, 11); const rng = rngOf(133);
+  const pineC = ['#1f6b3a', '#2a7a44', '#185c30'], trunk = hx('#5a3a20');
+  for (let i = 0; i < 4; i++) setVox(g, 5, i, 5, shade(trunk, 0.85 + rng() * 0.25));
+  let y = 4;
+  for (let l = 0; l < 8; l++) {
+    const r = 4.2 - l * 0.55;
+    for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++) {
+      if (Math.sqrt(x * x + z * z) <= r && rng() > 0.07) setVox(g, 5 + x, y, 5 + z, shade(pickA(pineC, rng()), 0.85 + (l * 0.04) + rng() * 0.1));
+    }
+    y += 2;
+  }
+  setVox(g, 5, y, 5, shade(pickA(pineC, rng()), 1.15));
+  return new THREE.Mesh(buildGeometry(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));
+}
+
 /* ---- 로더 ---- */
 const gltfL = new GLTFLoader(), objL = new OBJLoader(), mtlL = new MTLLoader();
 const loadGLB = (url) => new Promise((res, rej) => gltfL.load(url, (g) => res(g.scene), undefined, rej));
 function loadOBJ(base, obj) {
   return new Promise((res) => {
     mtlL.load(base + obj.replace(/\.obj$/, '.mtl'), (mtl) => {
-      mtl.preload(); objL.setMaterials(mtl);
+      mtl.preload(); for (const k in mtl.materials) { const mm = mtl.materials[k]; if (mm.map) { mm.map.magFilter = THREE.NearestFilter; mm.map.minFilter = THREE.NearestFilter; } } objL.setMaterials(mtl);
       objL.load(base + obj, res, undefined, () => res(null));
     }, undefined, () => { objL.setMaterials(null); objL.load(base + obj, res, undefined, () => res(null)); });
   });
@@ -148,34 +250,26 @@ function loadOBJ(base, obj) {
 
 /* ---- 카드 정의 ---- */
 const BASE = 'assets3d/candidates/';
+const CW = BASE + 'cubeworld/';
 const castles = [
   { name: '① 현재 복셀 성', src: '인게임 코드 생성 (현재 사용 중)', cur: true, make: async () => voxelCastle() },
-  { name: '② Medieval Castle A', src: 'eracoon — Medieval Castles & Tiles, CC0', make: async () => loadOBJ(BASE + 'castle-medieval/', 'Castle_1.obj') },
-  { name: '③ Medieval Castle B', src: 'eracoon — Medieval Castles & Tiles, CC0', make: async () => loadOBJ(BASE + 'castle-medieval/', 'Castle_2.obj') },
-  { name: '④ Kenney 모듈 타워', src: 'Kenney — Castle Kit, CC0 (모듈 2단 조립)', make: async () => {
-      const grp = new THREE.Group();
-      const b1 = await loadOBJ(BASE + 'castle-kenney/', 'towerSquareBase.obj');
-      const t1 = await loadOBJ(BASE + 'castle-kenney/', 'towerSquare.obj');
-      if (b1) grp.add(b1);
-      if (b1 && t1) {
-        const bb = new THREE.Box3().setFromObject(b1);
-        t1.position.y = bb.max.y; grp.add(t1);
-      }
-      return grp;
-    } },
+  { name: '② 대형 복셀 성', src: '프로시저 생성 — 4코너 타워 + 게이트하우스 + 대형 킵', make: async () => voxelCastleGrand() },
+  { name: '③ 궁전형 복셀 성', src: '프로시저 생성 — 백색 석재 + 청색 지붕 + 고층 킵', make: async () => voxelCastlePalace() },
+  { name: '④ 요새형 복셀 성', src: '프로시저 생성 — 흑암 석재 + 두꺼운 벽 + 바스티온', make: async () => voxelCastleFortress() },
 ];
 const trees = [
   { name: '① 현재 복셀 나무', src: '인게임 코드 생성 (현재 사용 중)', cur: true, make: async () => voxelTree() },
-  { name: '② Kenney 기본', src: 'Kenney — Nature Kit, CC0', make: async () => loadGLB(BASE + 'trees-kenney/tree_default.glb') },
-  { name: '③ Kenney 디테일', src: 'Kenney — Nature Kit, CC0', make: async () => loadGLB(BASE + 'trees-kenney/tree_detailed.glb') },
-  { name: '④ Kenney 참나무', src: 'Kenney — Nature Kit, CC0', make: async () => loadGLB(BASE + 'trees-kenney/tree_oak.glb') },
-  { name: '⑤ Kenney 침엽', src: 'Kenney — Nature Kit, CC0', make: async () => loadGLB(BASE + 'trees-kenney/tree_cone.glb') },
-  { name: '⑥ Kenney 블록', src: 'Kenney — Nature Kit, CC0', make: async () => loadGLB(BASE + 'trees-kenney/tree_blocks.glb') },
-  { name: '⑦ Kenney 야자', src: 'Kenney — Nature Kit, CC0 (사막용)', make: async () => loadGLB(BASE + 'trees-kenney/tree_palm.glb') },
-  { name: '⑧ Kenney 선인장', src: 'Kenney — Nature Kit, CC0 (사막용)', make: async () => loadGLB(BASE + 'trees-kenney/cactus_tall.glb') },
-  { name: '⑨ KayKit 나무 A', src: 'Kay Lousberg — Forest Nature Pack, CC0', make: async () => loadGLB(BASE + 'trees-kaykit/Tree_1_A_Color1.gltf') },
-  { name: '⑩ KayKit 나무 B', src: 'Kay Lousberg — Forest Nature Pack, CC0', make: async () => loadGLB(BASE + 'trees-kaykit/Tree_2_E_Color1.gltf') },
-  { name: '⑪ KayKit 나무 C', src: 'Kay Lousberg — Forest Nature Pack, CC0', make: async () => loadGLB(BASE + 'trees-kaykit/Tree_4_A_Color1.gltf') },
+  { name: '② 대형 복셀 참나무', src: '프로시저 생성 — 굵은 줄기 + 3단 수관', make: async () => voxelTreeBigOak() },
+  { name: '③ 대형 복셀 소나무', src: '프로시저 생성 — 8단 침엽 층', make: async () => voxelTreePineBig() },
+  { name: '④ Cube World 나무 A', src: 'Quaternius — Cube World Kit, CC0', make: async () => loadOBJ(CW, 'Tree_1.obj') },
+  { name: '⑤ Cube World 나무 B', src: 'Quaternius — Cube World Kit, CC0', make: async () => loadOBJ(CW, 'Tree_2.obj') },
+  { name: '⑥ Cube World 나무 C', src: 'Quaternius — Cube World Kit, CC0', make: async () => loadOBJ(CW, 'Tree_3.obj') },
+  { name: '⑦ Cube World 고목', src: 'Quaternius — Cube World Kit, CC0 (다크 판타지용)', make: async () => loadOBJ(CW, 'DeadTree_1.obj') },
+];
+const props = [
+  { name: '① 큰 결정', src: 'Quaternius — Cube World Kit, CC0', make: async () => loadOBJ(CW, 'Crystal_Big.obj') },
+  { name: '② 바위', src: 'Quaternius — Cube World Kit, CC0', make: async () => loadOBJ(CW, 'Rock1.obj') },
+  { name: '③ 버섯', src: 'Quaternius — Cube World Kit, CC0', make: async () => loadOBJ(CW, 'Mushroom.obj') },
 ];
 
 /* ---- 단일 렌더러로 썸네일 일괄 렌더 ---- */
@@ -235,6 +329,7 @@ async function run(list, elId) {
 }
 await run(castles, 'castles');
 await run(trees, 'trees');
+await run(props, 'props');
 statusEl.textContent = '완료 — 카드를 보고 번호를 골라 주세요.';
 </script>
 </body>
