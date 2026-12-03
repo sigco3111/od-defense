@@ -16,6 +16,7 @@ const BattleScreen = {
           <div class="hud-ether">◆ <span id="atk-ether">${State.s.aude}</span></div></div>
         <div class="hud-mid"><div id="hud-time">00:00</div>
           <button class="hud-btn" id="btn-speed">×1</button>
+          <button class="hud-btn" id="btn-auto">위임 OFF</button>
           <button class="hud-btn" id="retreat">후퇴</button></div>
         <div id="hero-ability-bar"></div>
         <div class="hud-side right"><div class="hud-label">수비</div><div class="hud-name">${castle.name}</div>
@@ -30,6 +31,11 @@ const BattleScreen = {
       this.speed = this.speed===1?2:1;
       e.target.textContent = '×'+this.speed;
     };
+    this.auto = localStorage.getItem('od-autobattle')==='1'; this.autoT = 0;
+    const ab = document.getElementById('btn-auto');
+    const syncAuto = ()=>{ ab.textContent = this.auto?'위임 ON':'위임 OFF'; ab.classList.toggle('on', this.auto); };
+    ab.onclick = ()=>{ this.auto=!this.auto; localStorage.setItem('od-autobattle', this.auto?'1':'0'); syncAuto(); };
+    syncAuto();
     this.cv = document.getElementById('battle-canvas');
     this.cv.width = this.W; this.cv.height = this.H;
     // 보드 기하: 원작처럼 우상단으로 올라가는 경사 평면. O=좌하단, V=진행축, L=레인축
@@ -307,6 +313,18 @@ const BattleScreen = {
     this.bubbles = this.bubbles.filter(b=>(b.t-=dt)>0 && b.unit.hp>0);
     this.dmgNums = this.dmgNums.filter(d=>(d.t-=dt)>0);
     if (this.heroCard && (this.heroCard.t-=dt)<=0) this.heroCard = null;
+    // 전투 위임: 중간 수준 정책 (아군이 열세일 때 한 부대씩 투입, 영웅 기술은 적이 모였을 때)
+    if (this.auto && !this.over && (this.autoT-=dt)<=0) {
+      this.autoT = 1.5;
+      const fl = this.units.filter(u=>u.side==='foe'&&u.hp>0).length;
+      const al = this.units.filter(u=>u.side==='ally'&&u.hp>0&&!u.hero).length;
+      const idx = this.squads.findIndex(sq=>!sq.deployed);
+      if (idx>=0 && (al===0 || al < fl*0.8)) {
+        const btn = document.querySelector('[data-squad="'+idx+'"]');
+        if (btn) this.deploy(idx, btn);
+      }
+      if (fl>=3 && this.t>6) for (const hu of this.heroUnits) if (hu.hp>0 && !(hu.abilityCd>0)) { this.castAbility(hu); break; }
+    }
     // 종료 판정
     const foesAlive = this.units.some(u=>u.side==='foe'&&u.hp>0);
     const alliesAlive = this.units.some(u=>u.side==='ally'&&u.hp>0);
