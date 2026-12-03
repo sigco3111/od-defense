@@ -31,7 +31,6 @@ window.GAME_TITLE.full = (l)=> l==='en' ? GAME_TITLE.en + (GAME_TITLE.enSub?': '
   };
   /* regex rules applied in order on the whole string (sentences with numbers/names) */
   const RX = [
-    [/\(을\)를|\(가\)|\(이\)가|이\(가\)|을\(를\)|은\(는\)|와\(과\)|로\(으로\)/g, ''],
     [/(\d+)% 이하/g, '≤$1%'],
     [/공격력 (\d+)% 피해/g, 'ATK $1% damage'],
     [/광범위 (\d+)% 피해/g, 'Wide AoE $1% damage'],
@@ -192,6 +191,8 @@ window.GAME_TITLE.full = (l)=> l==='en' ? GAME_TITLE.en + (GAME_TITLE.enSub?': '
     [/^(\d+)\. (.+?) → (.+)$/, (m, n, a, b) => n + '. ' + tr(a) + ' → ' + tr(b)],
     [/^파편 대륙$/, 'Fragment Continent']
   );
+  RX.push([/이\(가\)|을\(를\)|은\(는\)|와\(과\)|로\(으로\)/g, ''], [/예상 전력: /g, 'Estimated strength: ']);
+  Object.assign(EX, {'개발':'Develop'});
   const nmKeys = Object.keys(NM).sort((a, b) => b.length - a.length);
   const cache = new Map();
   function tr(s) {
