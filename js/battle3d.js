@@ -1179,14 +1179,18 @@ const Battle3D = {
   },
   makeGuide() {
     const N = 14;
+    // 카메라를 향하는 리본(삼각형 스트립) — WebGL 1px 선 대신 실제 굵기를 가진 궤적
     const mk = () => {
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N + 1) * 3), 3));
-      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array((N + 1) * 3), 3));
-      const l = new THREE.Line(geo, new THREE.LineBasicMaterial({
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N + 1) * 2 * 3), 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array((N + 1) * 2 * 3), 3));
+      const idx = [];
+      for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      geo.setIndex(idx);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
         vertexColors: true, blending: THREE.AdditiveBlending, transparent: true,
-        depthWrite: false, toneMapped: false }));
-      l.frustumCulled = false; l.renderOrder = 20; this.guideGroup.add(l); return l;
+        depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+      m.frustumCulled = false; m.renderOrder = 20; this.guideGroup.add(m); return m;
     };
     const comets = [];
     for (let j = 0; j < 2; j++) {
@@ -1213,6 +1217,26 @@ const Battle3D = {
       return out;
     };
     const tmp = this._gtmp || (this._gtmp = new THREE.Vector3());
+    const tmp2 = this._gtmp2 || (this._gtmp2 = new THREE.Vector3());
+    const view = this._gview || (this._gview = new THREE.Vector3());
+    const side = this._gside || (this._gside = new THREE.Vector3());
+    this.cam.getWorldDirection(view);
+    // 리본 한 장 채우기: 각 점을 카메라 수직 방향으로 ±w/2 확장
+    const fill = (mesh, a, c, h, w, r0, g0, b0, alFn) => {
+      const pos = mesh.geometry.attributes.position, col = mesh.geometry.attributes.color;
+      for (let i = 0; i <= N; i++) {
+        const k = i / N;
+        pt(a, c, h, k, tmp);
+        pt(a, c, h, Math.min(1, k + 1 / N), tmp2).sub(tmp);   // 곡선 접선
+        side.crossVectors(tmp2, view).normalize().multiplyScalar(w / 2);
+        pos.setXYZ(i * 2, tmp.x - side.x, tmp.y - side.y, tmp.z - side.z);
+        pos.setXYZ(i * 2 + 1, tmp.x + side.x, tmp.y + side.y, tmp.z + side.z);
+        const al = alFn(k);
+        col.setXYZ(i * 2, r0 * al, g0 * al, b0 * al);
+        col.setXYZ(i * 2 + 1, r0 * al, g0 * al, b0 * al);
+      }
+      pos.needsUpdate = col.needsUpdate = true;
+    };
     for (const u of b.units) {
       const e = u._tgt;
       if (!b.alive || u.side !== 'ally' || u.hp <= 0 || !e || e.hp <= 0) continue;
@@ -1223,19 +1247,8 @@ const Battle3D = {
       let g = this.guideObjs.get(u);
       if (!g) { g = this.makeGuide(); this.guideObjs.set(u, g); }
       const h = Math.min(2.6, 0.5 + d * 0.22);
-      const gp = g.glow.geometry.attributes, cp = g.core.geometry.attributes;
-      for (let i = 0; i <= N; i++) {
-        const k = i / N;
-        pt(a, c, h, k, tmp);
-        gp.position.setXYZ(i, tmp.x, tmp.y, tmp.z);
-        cp.position.setXYZ(i, tmp.x, tmp.y, tmp.z);
-        const al = 0.05 + 0.5 * k * k;                       // 꼬리는 어둡고 타겟 쪽으로 밝게
-        gp.color.setXYZ(i, 0.43 * al, 0.75 * al, 1.0 * al);  // glow rgb(110,190,255)
-        const al2 = 0.12 + 0.8 * k;
-        cp.color.setXYZ(i, 0.84 * al2, 0.94 * al2, 1.0 * al2); // core rgb(215,240,255)
-      }
-      gp.position.needsUpdate = gp.color.needsUpdate = true;
-      cp.position.needsUpdate = cp.color.needsUpdate = true;
+      fill(g.glow, a, c, h, 0.17, 0.43, 0.75, 1.0, (k) => 0.05 + 0.5 * k * k);   // 글로우(넓고 약함)
+      fill(g.core, a, c, h, 0.05, 0.84, 0.94, 1.0, (k) => 0.12 + 0.8 * k);        // 코어(가늘고 밝음)
       g.glow.visible = g.core.visible = true;
       // 흐르는 빛 입자 2개: 곡선을 따라 이동
       for (let j = 0; j < 2; j++) {
