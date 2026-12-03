@@ -108,6 +108,7 @@ const State = {
         if (g.count < gcap + (c.capital?2:0)) g.count += 1;
       }
     }
+    this._dailyEvent();
     // 적 반격 (몬스터 + 적 국가)
     this._enemyRaids();
     // 라이벌 국가 확장전 (AI vs AI/몬스터)
@@ -148,6 +149,20 @@ const State = {
         if (!this.playerCastles().length) { s.over = true; this.addLog('모든 성을 잃었습니다.'); }
       }
     }
+  },
+  /* 일일 무작위 사건 (15%): 자원 변동 이벤트 */
+  _dailyEvent() {
+    const s = this.s;
+    if (s.day <= 2 || Math.random() > 0.15) return;
+    const n = this.playerCastles().length;
+    const ev = [
+      ()=>{ const g = 60 + n*10; s.gold += g; return `떠돌이 상인이 들렀습니다. 골드 +${g}`; },
+      ()=>{ s.shards += 1; return '들판에서 파편 조각을 발견했습니다. 파편 +1'; },
+      ()=>{ const a = 40 + n*5; s.aude += a; return `오드 광맥이 활발해졌습니다. 아우데 +${a}`; },
+      ()=>{ const g = Math.min(s.gold, 40 + n*8); s.gold -= g; return `도적떼가 보급창고를 털었습니다. 골드 -${g}`; },
+      ()=>{ const a = Math.min(s.aude, 30 + n*4); s.aude -= a; return `오드 누출 사고가 있었습니다. 아우데 -${a}`; },
+    ];
+    this.addLog(ev[Math.floor(Math.random()*ev.length)]());
   },
   _garrisonPower(g) {
     return g.reduce((a,x)=>a+x.count*(UNIT_BY_ID[x.unitId]?UNIT_BY_ID[x.unitId].hp*0.3:30), 0);
