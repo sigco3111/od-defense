@@ -289,14 +289,14 @@ const MapScreen = {
       for (let i=0;i<d.length;i+=4) {
         let l = (0.3*d[i] + 0.59*d[i+1] + 0.11*d[i+2]) / 255;
         l = Math.min(1, Math.max(0, (l-0.12)*1.25));        // 대비
-        const k = 0.50 + 0.50*l;                              // 0.5(짙은 잉크)~1(종이)
+        const k = 0.60 + 0.40*l;                              // 0.5(짙은 잉크)~1(종이)
         d[i]   = 255*(0.93*k + 0.07*(1-l)*0.6);
         d[i+1] = 255*(0.80*k);
         d[i+2] = 255*(0.58*k);
         d[i+3] = 255;
       }
       tx.putImageData(im,0,0);
-      c.globalCompositeOperation='multiply'; c.globalAlpha=0.78; c.drawImage(tc,0,0); c.globalAlpha=1; c.globalCompositeOperation='source-over';
+      c.globalCompositeOperation='multiply'; c.globalAlpha=0.62; c.drawImage(tc,0,0); c.globalAlpha=1; c.globalCompositeOperation='source-over';
     } catch (e) {}
     // 접힘선(가로·세로 한 줄씩)
     for (const [x0,y0,x1,y1] of [[pw*0.5,0,pw*0.5,ph],[0,ph*0.5,pw,ph*0.5]]) {
