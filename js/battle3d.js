@@ -31,13 +31,13 @@ const Battle3D = {
     renderer.setSize(960, 540, false);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
     renderer.domElement.style.cssText = 'width:100%;height:auto;display:block';
     host.appendChild(renderer.domElement);
 
     const scene = this.scene = new THREE.Scene();
     const SKY_TOP = new THREE.Color(TH.sky[0]), SKY_BOT = new THREE.Color(TH.sky[1]);
-    scene.fog = new THREE.Fog(SKY_BOT.getHex(), 26, 62);
+    scene.fog = new THREE.Fog(SKY_BOT.getHex(), 30, 70);
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: { top: { value: SKY_TOP }, bot: { value: SKY_BOT } },
@@ -48,9 +48,9 @@ const Battle3D = {
 
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -50, 200);
     this.placeCam(opts.az ?? -58, opts.el ?? 34, opts.zoom ?? 1);
-    scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x6a5a44, 0.4));
+    scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x6a5a44, 0.55));
     const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
-    sun.position.set(-7, 12, 5); sun.castShadow = true;
+    sun.position.set(9, 13, -7); sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 40 });
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
@@ -327,7 +327,7 @@ const Battle3D = {
       sp = new THREE.Sprite(mat);
       const h = UNIT_H * Math.min(1.6, m.ch / 48);  // 시트 크기 보정
       sp.scale.set(h * m.cw / m.ch, h, 1);
-      sp.center.set(m.ax / m.cw, m.ay / m.ch);
+      sp.center.set(m.ax / m.cw, 1 - m.ay / m.ch);
       root.add(sp);
     } else {
       const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.3, 4, 10),
