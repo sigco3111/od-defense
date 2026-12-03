@@ -79,7 +79,7 @@ const THEMES = {
     top: ['#3d3a44', '#36333d', '#45424e', '#302d36'], forest: ['#2a2731', '#252229'], dirt: ['#332f3a', '#2e2a34', '#3a3641'], stone: ['#26232c', '#211f27', '#2d2a33'],
     canopy: ['#4a5a7a', '#3e4c68'], trunk: '#28242e', tree: 'spike', deco: 'drystone',
     water: { kind: 'water', color: '#2a4a6a', bed: '#161c26', opacity: 0.9 },
-    sky: ['#080a12', '#181e2e'], fog: '#0e1018', fogD: 0.015, sun: '#8aa8d0', sunI: 1.6, hemi: ['#6a8ab8', '#0e1016', 0.7], pos: [-8, 12, 8], particle: 'wail', frame: '#0e1018', exposure: 1.0, lights: 0x6a8ac8, glow: 0x6a8ac8,
+    sky: ['#080a12', '#181e2e'], fog: '#0e1018', fogD: 0.013, sun: '#8aa8d0', sunI: 2.0, hemi: ['#6a8ab8', '#0e1016', 0.75], pos: [-8, 12, 8], particle: 'wail', frame: '#0e1018', exposure: 1.08, lights: 0x6a8ac8, glow: 0x6a8ac8,
   },
   swamp: {
     top: ['#5a6e3a', '#526536', '#647744', '#4a5c32'], forest: ['#3e5230', '#36482a'], dirt: ['#565436', '#4e4c31', '#605e3c'], stone: ['#4e5240', '#464a3a', '#565c48'],
@@ -489,7 +489,7 @@ const Battle3D = {
     if (opts.theme === 'goblin') this.pools = [[5, 6], [5, 7]];
     if (opts.theme === 'wraith') this.pools = [[3, 2], [7, 5]];
     if (opts.theme === 'altar') this.pools = [[5, 6], [8, 2]];
-    if (opts.theme === 'cave') this.pools = [[2, 7], [8, 2]];
+    if (opts.theme === 'cave') this.pools = [[2, 7], [8, 2], [5, 4]];
     if (opts.theme === 'swamp') this.pools = [[2, 6], [3, 7], [5, 6], [8, 3]];
     if (opts.theme === 'colony') this.pools = [[5, 6], [8, 2], [2, 3]];
     if (opts.theme === 'abyss') this.pools = [[5, 6], [5, 7], [8, 2]];   // 파편 못
