@@ -12,10 +12,11 @@ const CastleScreen = {
         <section><h3>시설</h3><div id="fac-list"></div></section>
         <section><h3>연구</h3><div id="research"></div></section>
         <section><h3>유닛 고용 (오드 소모)</h3><div id="hire" class="grid"></div></section>
+        <section><h3>영웅 (술집)</h3><div id="heroes"></div></section>
         <section><h3>주둔 편성</h3><div id="garrison"></div></section>
       </div>`;
     document.getElementById('back').onclick = ()=>App.show('map');
-    this.renderFac(opts.castleId); this.renderResearch(); this.renderHire(); this.renderGarrison(opts.castleId);
+    this.renderFac(opts.castleId); this.renderResearch(); this.renderHire(); this.renderHeroes(opts.castleId); this.renderGarrison(opts.castleId);
     this.drawView(opts.castleId);
   },
   /* 아이소메트릭 성 개발 뷰 (원작 Development 화면 방식) */
@@ -67,6 +68,11 @@ const CastleScreen = {
         ctx.fillStyle='#7a6850';
         for (let k=0;k<4;k++) ctx.fillRect(-30+k*16,-28,10,8);
         ctx.strokeStyle='#3a2f22'; ctx.strokeRect(-30,-20,60,20);
+      } else if (fid==='pub') {  // 술집: 간판 달린 집
+        ctx.fillStyle='#6a4a2e'; ctx.fillRect(-26,-22,52,22);
+        ctx.fillStyle='#a8483a'; ctx.beginPath(); ctx.moveTo(-30,-22); ctx.lineTo(0,-40); ctx.lineTo(30,-22); ctx.closePath(); ctx.fill();
+        ctx.fillStyle='#c9a227'; ctx.fillRect(16,-36,10,12);
+        ctx.strokeStyle='#3a2f22'; ctx.strokeRect(-26,-22,52,22);
       }
       // 라벨
       ctx.fillStyle='rgba(20,16,11,0.8)'; ctx.fillRect(-34,4,68,16);
@@ -139,6 +145,29 @@ const CastleScreen = {
     }).join('');
     box.querySelectorAll('[data-hire]').forEach(b=>b.onclick=()=>{
       if (State.hireUnit(b.dataset.hire)) App.refresh();
+    });
+  },
+  renderHeroes(castleId) {
+    const cs = State.s.castles[castleId];
+    const box = document.getElementById('heroes');
+    if (!box) return;
+    if (!(cs.facilities.pub||0)) {
+      box.innerHTML = '<div class="dim small-note">술집을 건설하면 영웅을 고용할 수 있습니다. 고용한 영웅은 전투에 자동 출전하고 어빌리티 카드를 쓸 수 있습니다.</div>';
+      return;
+    }
+    const hired = State.s.heroes||[];
+    box.innerHTML = HEROES.map(h=>{
+      const got = hired.includes(h.id);
+      const can = State.s.gold>=h.cost.gold && State.s.shards>=h.cost.shards;
+      return `<div class="row"><span>♞ ${h.ko} <span class="dim">${h.title} — ${h.ability.ko}: ${h.ability.desc}</span></span>
+        ${got?'<span class="ok">고용됨</span>':`<button class="btn small" data-hero="${h.id}" ${can?'':'disabled'}>고용 ◈${h.cost.gold} ✦${h.cost.shards}</button>`}</div>`;
+    }).join('');
+    box.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{
+      const h = HERO_BY_ID[b.dataset.hero]; if (!h) return;
+      if (State.s.gold<h.cost.gold || State.s.shards<h.cost.shards) return;
+      State.s.gold -= h.cost.gold; State.s.shards -= h.cost.shards;
+      (State.s.heroes = State.s.heroes||[]).push(h.id);
+      State.addLog(`영웅 ${h.ko} 고용!`); State.save(); App.refresh();
     });
   },
   renderGarrison(castleId) {

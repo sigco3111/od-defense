@@ -17,6 +17,7 @@ const BattleScreen = {
         <div class="hud-mid"><div id="hud-time">00:00</div>
           <button class="hud-btn" id="btn-speed">×1</button>
           <button class="hud-btn" id="retreat">후퇴</button></div>
+        <div id="hero-ability-bar"></div>
         <div class="hud-side right"><div class="hud-label">수비</div><div class="hud-name">${castle.name}</div>
           <div class="hud-ether">◆ <span id="def-ether">0</span></div>
           <div class="hud-dur"><div id="dur-fill"></div><span id="dur-text"></span></div></div>
@@ -65,12 +66,51 @@ const BattleScreen = {
     });
     this.durMax = State.wallMax(this.castleId);
     this.dur = this.durMax;
+    // 고용된 영웅: 자동 출전 (비용 없음) + 어빌리티 버튼
+    this.heroUnits = [];
+    (State.s.heroes||[]).forEach((hid,i)=>{
+      const h = HERO_BY_ID[hid]; if (!h) return;
+      const stats = {hp:h.hp, atk:h.atk, range:h.range, spd:h.spd, cd:h.cd, role:h.role, skill:null, ko:h.ko, cost:0};
+      const u = this.mkUnit('ally', h.sprite, 0.05, stats, -0.5 + i*0.35);
+      u.hero = h; u.abilityCd = 0;
+      this.units.push(u); this.heroUnits.push(u);
+    });
+    this.renderHeroButtons();
+    this.heroCard = null;
+    this.buffAtkUntil = 0; this.buffAtkMul = 1;
     this.dmgNums = [];   // {x,y,text,t,color}
     this.bubbles = [];   // {unit, text, t}
     this.t = 0; this.last = performance.now(); this.over = false;
     this.loop = this.loop.bind(this);
     this.alive = true;
     requestAnimationFrame(this.loop);
+  },
+  renderHeroButtons() {
+    const bar = document.getElementById('hero-ability-bar');
+    if (!bar) return;
+    bar.innerHTML = this.heroUnits.map((u,i)=>
+      `<button class="hud-btn hero-btn" data-hero-i="${i}" title="${u.hero.ability.desc}">♞ ${u.hero.ability.ko}</button>`).join('');
+    bar.querySelectorAll('[data-hero-i]').forEach(b=>b.onclick=()=>this.castAbility(this.heroUnits[+b.dataset.heroI]));
+  },
+  castAbility(u) {
+    if (this.over || !u || u.hp<=0 || u.abilityCd>0) return;
+    const h = u.hero, ab = h.ability;
+    u.abilityCd = ab.cd;
+    this.heroCard = {hero:h, unit:u, t:1.6};
+    this.bubbles.push({unit:u, text:ab.ko, t:2});
+    if (ab.type==='atk_buff') {
+      this.buffAtkUntil = this.t + ab.dur; this.buffAtkMul = ab.power;
+      for (const a of this.units.filter(x=>x.side==='ally'&&x.hp>0)) this.addDmg(a, 'ATK UP', '#e8c96a');
+    } else if (ab.type==='heal_all') {
+      for (const a of this.units.filter(x=>x.side==='ally'&&x.hp>0)) {
+        const heal = Math.round(a.maxHp*ab.power);
+        a.hp = Math.min(a.maxHp, a.hp+heal);
+        this.addDmg(a, '+'+heal, '#4a9e4a');
+      }
+    } else if (ab.type==='nuke') {
+      for (const f of this.units.filter(x=>x.side==='foe'&&x.hp>0)) this.hit(u, f, ab.power);
+      if (this.dur>0) this.hit(u, 'castle', 120);
+    }
   },
   renderEntry() {
     const box = document.getElementById('entry-cards');
@@ -152,6 +192,7 @@ const BattleScreen = {
       u.skillCd = Math.max(0, u.skillCd-dt);
       u.stunT = Math.max(0, u.stunT-dt);
       u.invulnT = Math.max(0, u.invulnT-dt);
+      if (u.hero) u.abilityCd = Math.max(0, u.abilityCd-dt);
       if (u.stunT>0) { u.anim='hit'; continue; }
       const dir = u.side==='ally' ? 1 : -1;
       const {target, action, isHeal} = this.applyMacro(u);
@@ -177,7 +218,8 @@ const BattleScreen = {
             u.skillCd = u.stats.skill.cd; u.atkCd = u.stats.cd;
             u.anim='attack'; u.animStart=u.animT;
           } else if (action!=='skill') {
-            this.hit(u, target, u.stats.atk);
+            const mul = (u.side==='ally' && this.t<this.buffAtkUntil) ? this.buffAtkMul : 1;
+            this.hit(u, target, u.stats.atk*mul);
             u.atkCd = u.stats.cd;
             u.anim='attack'; u.animStart=u.animT;
           } else u.anim='idle';
@@ -192,6 +234,7 @@ const BattleScreen = {
     }
     this.bubbles = this.bubbles.filter(b=>(b.t-=dt)>0 && b.unit.hp>0);
     this.dmgNums = this.dmgNums.filter(d=>(d.t-=dt)>0);
+    if (this.heroCard && (this.heroCard.t-=dt)<=0) this.heroCard = null;
     // 종료 판정
     const foesAlive = this.units.some(u=>u.side==='foe'&&u.hp>0);
     const alliesAlive = this.units.some(u=>u.side==='ally'&&u.hp>0);
@@ -354,6 +397,28 @@ const BattleScreen = {
       ctx.beginPath(); ctx.moveTo(pos.x-5, pos.y-84); ctx.lineTo(pos.x+5, pos.y-84); ctx.lineTo(pos.x, pos.y-74); ctx.fill();
       ctx.fillStyle='#3a2f22'; ctx.textAlign='center'; ctx.fillText(b.text, pos.x, pos.y-89);
     }
+    // 영웅 어빌리티 카드 오버레이 (원작 Irawn 카드 방식)
+    if (this.heroCard) {
+      const h = this.heroCard.hero;
+      const cw=240, ch=330, cx=this.W/2, cy=this.H/2-10;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, this.heroCard.t*2);
+      ctx.fillStyle='rgba(10,8,14,0.55)'; ctx.fillRect(0,0,this.W,this.H);
+      // 카드 프레임
+      ctx.fillStyle='#1d1826'; ctx.fillRect(cx-cw/2, cy-ch/2, cw, ch);
+      ctx.strokeStyle='#c9a227'; ctx.lineWidth=3; ctx.strokeRect(cx-cw/2, cy-ch/2, cw, ch);
+      ctx.strokeStyle='#8a6d2f'; ctx.lineWidth=1; ctx.strokeRect(cx-cw/2+6, cy-ch/2+6, cw-12, ch-12);
+      // 초상 (스프라이트 확대)
+      Sprites.draw(ctx, h.sprite, 'idle', this.t, cx, cy+30, false, 4.2);
+      // 이름 배너
+      ctx.fillStyle='#7a1e1e'; ctx.fillRect(cx-cw/2+16, cy+ch/2-78, cw-32, 30);
+      ctx.strokeStyle='#c9a227'; ctx.lineWidth=2; ctx.strokeRect(cx-cw/2+16, cy+ch/2-78, cw-32, 30);
+      ctx.fillStyle='#f0e6c8'; ctx.font='bold 18px "Noto Serif KR",serif'; ctx.textAlign='center';
+      ctx.fillText(h.ko, cx, cy+ch/2-56);
+      ctx.fillStyle='#e8c96a'; ctx.font='13px "Noto Serif KR",serif';
+      ctx.fillText(h.title+' — '+h.ability.ko, cx, cy+ch/2-30);
+      ctx.restore();
+    }
     // HUD 갱신
     document.getElementById('atk-ether').textContent = State.s.aude;
     const mm = String(Math.floor(this.t/60)).padStart(2,'0'), ss = String(Math.floor(this.t%60)).padStart(2,'0');
@@ -361,6 +426,14 @@ const BattleScreen = {
     const pct = Math.max(0, this.dur/this.durMax);
     document.getElementById('dur-fill').style.width = (pct*100)+'%';
     document.getElementById('dur-text').textContent = Math.max(0,Math.round(this.dur))+'/'+this.durMax;
+    // 영웅 버튼 상태
+    const bar = document.getElementById('hero-ability-bar');
+    if (bar) bar.querySelectorAll('[data-hero-i]').forEach(b=>{
+      const u = this.heroUnits[+b.dataset.heroI];
+      if (!u) return;
+      b.disabled = u.hp<=0 || u.abilityCd>0;
+      b.textContent = u.hp<=0 ? `♞ ${u.hero.ability.ko} (전사)` : u.abilityCd>0 ? `♞ ${u.hero.ability.ko} (${Math.ceil(u.abilityCd)})` : `♞ ${u.hero.ability.ko}`;
+    });
   },
   flashEther() {
     const el = document.getElementById('atk-ether');

@@ -9,7 +9,7 @@ const State = {
     for (const c of CASTLES) {
       castles[c.id] = {
         owner: c.nation,
-        facilities: {aude_mine: c.capital?1:0, market: c.capital?1:0, workshop:0, barracks:0, wall: c.capital?1:0},
+        facilities: {aude_mine: c.capital?1:0, market: c.capital?1:0, workshop:0, barracks:0, wall: c.capital?1:0, pub:0},
         garrison: this._startingGarrison(c),
         supply: 100,
       };
@@ -19,6 +19,7 @@ const State = {
       gold: bonus.gold, aude: bonus.aude, shards: bonus.shards,
       castles,
       roster: {'lm-mw3':3, 'lm-hu2':2, 'lm-wz':1, 'lm-fw':1, 'lm-hk':1},  // 시작 유닛
+      heroes: [],  // 고용한 영웅 id (술집)
       formation: ['lm-mw3','lm-hu2','lm-wz','lm-fw','lm-hk','lm-mw3','lm-hu2','lm-mw3'],  // 최대 12
       research: {1:false,2:false,3:false},
       macro: [

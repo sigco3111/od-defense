@@ -170,6 +170,22 @@ const MapScreen = {
     const manage=document.getElementById('p-manage'); if(manage) manage.onclick=()=>App.show('castle',{castleId:c.id});
     const mv=document.getElementById('p-move'); if(mv) mv.onclick=()=>{ State.s.armyAt=c.id; State.save(); panel.classList.add('hidden'); this.draw(); };
     const atk=document.getElementById('p-attack'); if(atk) atk.onclick=()=>{
+      // 출전 비용 경고: 가장 싼 분대도 못 내면 즉시 패배가 되므로 입장 전 차단
+      const SQUAD=3;
+      let minCost=Infinity;
+      for (let i=0;i<State.s.formation.length;i+=SQUAD) {
+        const cost = State.s.formation.slice(i,i+SQUAD).reduce((a,id)=>a+(UNIT_BY_ID[id]?UNIT_BY_ID[id].cost:50),0);
+        if (cost<minCost) minCost=cost;
+      }
+      if (State.s.aude < minCost) {
+        const warn = document.createElement('div');
+        warn.className='warn';
+        warn.textContent = `오드가 부족합니다. 출전에 최소 ◆${minCost} 필요 (보유 ◆${State.s.aude}). 오드 생산소를 짓거나 하루를 넘겨 오드를 모으세요.`;
+        const body = panel.querySelector('.panel-body');
+        panel.querySelectorAll('.warn').forEach(w=>w.remove());
+        body.insertBefore(warn, body.lastChild);
+        return;
+      }
       State.s.ap--; State.save();
       App.show('battle',{castleId:c.id});
     };

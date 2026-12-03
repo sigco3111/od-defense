@@ -143,3 +143,12 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
   padding:30px 40px; text-align:center; }
 .overlay-title { font-size:32px; font-weight:bold; color:#e8c96a; }
 .overlay-sub { margin:10px 0 20px; color:#b0a68a; }
+
+/* 전투 전 오드 경고 */
+.warn { margin:8px 0; padding:8px 10px; background:rgba(200,60,40,0.15); border:1px solid #a84a3a;
+  border-radius:4px; color:#e8a898; font-size:13px; }
+
+/* 영웅 어빌리티 버튼 */
+#hero-ability-bar { position:absolute; right:10px; top:64px; display:flex; flex-direction:column; gap:6px; z-index:5; }
+.hero-btn { border-color:#6a4a9e; color:#c8aef0; }
+.hero-btn:disabled { opacity:0.5; }
