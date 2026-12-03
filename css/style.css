@@ -280,3 +280,13 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 .deleg .chip.on { background:#8a6d2f; color:#fff2cc; font-weight:bold; }
 .dg-note { font-size:11px; color:#9a8a68; margin:8px 0; line-height:1.4; }
 .dg-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
+
+/* 월드맵 하단 버튼줄: 좁은 화면에서는 3열 2행 격자로 정렬 (잘림 방지) */
+@media (max-width:620px) {
+  #map-bottombar { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; left:8px; right:8px; bottom:8px; }
+  #map-bottombar .pill { width:100%; padding:9px 4px; font-size:13px; text-align:center; }
+  #map-factions { bottom:104px; }
+  #map-legend { bottom:140px !important; }
+  #snd-panel { bottom:112px; }
+  #map-toast { bottom:112px; }
+}
