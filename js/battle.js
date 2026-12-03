@@ -304,7 +304,7 @@ const BattleScreen = {
     if (target.invulnT>0) return;
     target.hp -= dmg;
     this.addDmg(target, '-'+dmg);
-    if (typeof Sfx!=='undefined') Sfx.play(u && u.stats && u.stats.role==='ranged' ? 'arrow' : 'sword');
+    if (typeof Sfx!=='undefined') Sfx.play(attacker && attacker.stats && attacker.stats.role==='ranged' ? 'arrow' : 'sword');
     if (target.hp<=0) {
       if (typeof Sfx!=='undefined') Sfx.play('die');
       target.anim='death'; target.animStart=target.animT;
