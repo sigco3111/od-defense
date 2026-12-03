@@ -99,7 +99,8 @@ const MapScreen = {
     ctx.font='italic 14px "Noto Serif KR",serif'; ctx.textAlign='center';
     ctx.lineWidth=3; ctx.strokeStyle='rgba(20,14,8,0.8)';
     for (const [txt,fx,fy] of [['서풍 평원',0.14,0.72],['파편 산맥',0.50,0.47],['북부 설원',0.47,0.10],['동부 황야',0.84,0.52]]) {
-      const lx=W*fx, ly=H*fy;
+      const r2 = this.bgRect || {dx:0,dy:0,dw:W,dh:H};
+      const lx=r2.dx+fx*r2.dw, ly=r2.dy+fy*r2.dh;
       ctx.strokeText(txt, lx, ly);
       ctx.fillStyle='rgba(240,225,190,0.9)';
       ctx.fillText(txt, lx, ly);
