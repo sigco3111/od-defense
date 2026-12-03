@@ -151,31 +151,34 @@ const MapScreen = {
     this.clampView(); this.draw();
   },
   /* 원작 스타일 미니 성 아이콘 */
-  drawCastle(ctx, x, y, color, capital, mine, s) {
+  drawCastle(ctx, x, y, color, capital, ring, s) {
     ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
     ctx.fillStyle='rgba(0,0,0,0.4)';
     ctx.beginPath(); ctx.ellipse(0,12,22,8,0,0,7); ctx.fill();
-    if (mine) {
-      ctx.strokeStyle='rgba(126,200,232,0.85)'; ctx.lineWidth=2.5;
+    // 상태 링: 내 성=하늘, 몬스터=보라, 적국=적갈
+    if (ring) {
+      ctx.strokeStyle=ring; ctx.lineWidth=2.5;
       ctx.beginPath(); ctx.ellipse(0,4,26,18,0,0,7); ctx.stroke();
     }
+    ctx.shadowColor='rgba(8,6,4,0.85)'; ctx.shadowBlur=3; ctx.shadowOffsetY=1;
     // 본체
-    ctx.fillStyle='#5f6066'; ctx.fillRect(-16,-6,32,18);
-    ctx.fillStyle='#78797f'; ctx.fillRect(-16,-6,32,5);
+    ctx.fillStyle='#9a9ba2'; ctx.fillRect(-16,-6,32,18);
+    ctx.fillStyle='#b8b9c0'; ctx.fillRect(-16,-6,32,5);
     // 탑 2개
     for (const tx of [-20,12]) {
-      ctx.fillStyle='#54555b'; ctx.fillRect(tx,-16,8,28);
-      ctx.fillStyle='#6e6f75'; ctx.fillRect(tx,-16,8,6);
-      ctx.fillStyle='#45464b';
+      ctx.fillStyle='#82838b'; ctx.fillRect(tx,-16,8,28);
+      ctx.fillStyle='#a4a5ad'; ctx.fillRect(tx,-16,8,6);
+      ctx.fillStyle='#63646c';
       ctx.fillRect(tx,-20,2,4); ctx.fillRect(tx+3,-20,2,4); ctx.fillRect(tx+6,-20,2,4);
     }
     // 중앙 성루
-    ctx.fillStyle='#67686e'; ctx.fillRect(-8,-22,16,16);
-    ctx.fillStyle='#7d7e84'; ctx.fillRect(-8,-22,16,4);
+    ctx.fillStyle='#a2a3ab'; ctx.fillRect(-8,-22,16,16);
+    ctx.fillStyle='#bdbec5'; ctx.fillRect(-8,-22,16,4);
+    ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
     // 문
-    ctx.fillStyle='#232326'; ctx.beginPath(); ctx.arc(0,12,5,Math.PI,0); ctx.fill(); ctx.fillRect(-5,12,10,4);
+    ctx.fillStyle='#1e1e22'; ctx.beginPath(); ctx.arc(0,12,5,Math.PI,0); ctx.fill(); ctx.fillRect(-5,12,10,4);
     // 창
-    ctx.fillStyle='#2c2c30'; ctx.fillRect(-3,-16,2,3); ctx.fillRect(2,-16,2,3);
+    ctx.fillStyle='#3a3a41'; ctx.fillRect(-3,-16,2,3); ctx.fillRect(2,-16,2,3);
     // 깃발
     ctx.strokeStyle='#2e2518'; ctx.lineWidth=1.6;
     ctx.beginPath(); ctx.moveTo(0,-22); ctx.lineTo(0,-34); ctx.stroke();
@@ -229,8 +232,9 @@ const MapScreen = {
       if (p.x<-60||p.x>W+60||p.y<-70||p.y>H+60) continue;
       const st=State.s.castles[c.id];
       const mine = st.owner===State.s.nation;
+      const ring = mine ? 'rgba(126,200,232,0.9)' : (st.owner==='monster' ? 'rgba(176,122,232,0.85)' : 'rgba(224,120,90,0.85)');
       const s = (c.capital?1.25:1.0) * (0.62 + 0.20*Math.min(z,2.6));
-      this.drawCastle(ctx, p.x, p.y, NATIONS[st.owner].color, !!c.capital, mine, s);
+      this.drawCastle(ctx, p.x, p.y, NATIONS[st.owner].color, !!c.capital, ring, s);
       if (showName) {
         ctx.font='11px "Noto Serif KR",serif'; ctx.textAlign='center';
         const label = c.name;
