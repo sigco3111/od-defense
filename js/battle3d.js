@@ -1,7 +1,7 @@
 // 시트 원본이 왼쪽을 보는 유닛 (좌우 반전 기준 보정)
 // 공격 모션이 이동/대기와 반대 방향을 보는 시트
 const ATTACK_FLIP = new Set(['lm-mw3','lm-fw']);
-const NATIVE_LEFT = new Set(['vx-dk','e-dark_knight','e-eye','uf-gunner','lm-mh','lm-hu2']);
+const NATIVE_LEFT = new Set(['vx-dk','e-dark_knight','e-eye','uf-gunner','lm-mh']);
 /* 오드 디펜스 — 전투 3D 뷰 (od-lore-diorama 방식: 정육면 복셀 디오라마 + SD 빌보드)
  * BattleScreen의 로직(p/lane/매크로)은 그대로 두고, 화면만 Three.js로 그린다.
  * 실패 시(WebGL 없음 등) BattleScreen이 2D 폴백을 쓴다.
@@ -1129,7 +1129,7 @@ const Battle3D = {
       body = new THREE.Mesh(geo, mat);
       body.castShadow = true;
       body.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
-      body.scale.x = (u.side === 'foe' ? -1 : 1) * (NATIVE_LEFT.has(u.id) ? -1 : 1);  // 적은 좌향
+      body.scale.x = (u.side === 'foe' ? 1 : -1) * (NATIVE_LEFT.has(u.id) ? -1 : 1);  // 적은 좌향
       root.add(body);
     } else {
       body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.3, 4, 10),
@@ -1295,7 +1295,7 @@ const Battle3D = {
       if (obj.body && obj.body.geometry && obj.body.geometry.type === 'PlaneGeometry') {
         obj.body.rotation.y = Math.atan2(cam.position.x - w.x, cam.position.z - w.z);
         obj.body.position.y = Math.max(0, Math.sin(t * 2.2 + obj.phase)) * 0.025;
-        obj.body.scale.x = (u.face != null ? u.face : (u.side === 'foe' ? -1 : 1)) * (NATIVE_LEFT.has(u.id) ? -1 : 1) * (u.anim === 'attack' && ATTACK_FLIP.has(u.id) ? -1 : 1);
+        obj.body.scale.x = -(u.face != null ? u.face : (u.side === 'foe' ? -1 : 1)) * (NATIVE_LEFT.has(u.id) ? -1 : 1) * (u.anim === 'attack' && ATTACK_FLIP.has(u.id) ? -1 : 1);
       }
       this.updateUnitFrame(u, obj);
       this.drawHpBar(u, obj);
