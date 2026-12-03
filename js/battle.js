@@ -337,7 +337,7 @@ const BattleScreen = {
   },
   addDmg(target, text, color) {
     const pos = target==='castle' ? (this.use3d ? Battle3D.project(0.99, 0, 2.6) : {x:this.castleXY.x, y:this.castleXY.y+40}) : this.toXY(target.p, target.lane);
-    this.dmgNums.push({x:pos.x+(Math.random()-0.5)*30, y:pos.y-70, text, color:color||'#e84a3a', t:0.9});
+    this.dmgNums.push({x:pos.x+(Math.random()-0.5)*30*(target==='castle'?1:0.5), y:pos.y, up:(this.use3d?(target==='castle'?20:46):70), text, color:color||'#e84a3a', t:0.9});
   },
   /* 전투 템포: 전체 피해를 낮춰 교전 시간을 늘림 (2026-12-03 사용자 피드백) */
   DMG_SCALE: 0.45,
@@ -493,7 +493,7 @@ const BattleScreen = {
     for (const d of this.dmgNums) {
       unst(d.x, d.y);
       ctx.fillStyle=d.color; ctx.font='bold 15px serif'; ctx.textAlign='center';
-      ctx.fillText(d.text, d.x, d.y - (0.9-d.t)*40);
+      ctx.fillText(d.text, d.x, d.y - (d.up) - (0.9-d.t)*40);
       ctx.restore();
     }
     // 말풍선
