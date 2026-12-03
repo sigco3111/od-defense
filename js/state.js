@@ -118,8 +118,11 @@ const State = {
     return acts;
   },
   /* 전략 위임의 공격 판단: 하루 최대 1회, 우세할 때만. 부대를 인접 거점으로 옮기고 목표 성 id 반환 (없으면 null) */
+  STRAT_MODES: {cautious:{ko:'신중', margin:2.0, per:1}, normal:{ko:'보통', margin:1.5, per:1}, bold:{ko:'공격', margin:1.15, per:2}},
+  stratMode() { let m='normal'; try { m = localStorage.getItem('od-strat-mode')||'normal'; } catch (e) {} return this.STRAT_MODES[m]?m:'normal'; },
   delegateAttack() {
-    const s = this.s;
+    const s = this.s, mode = this.STRAT_MODES[this.stratMode()];
+    if ((s.delAtk||0) >= mode.per) return null;
     if (s.ap<=0 || !s.formation.length || s.over) return null;
     const SQ=3; let minCost=Infinity, tot=0;
     for (let i=0;i<s.formation.length;i+=SQ) { const c=s.formation.slice(i,i+SQ).reduce((a,id)=>a+(UNIT_BY_ID[id]?UNIT_BY_ID[id].cost:50),0); minCost=Math.min(minCost,c); tot+=c; }
@@ -131,10 +134,10 @@ const State = {
     if (!cand.length) return null;
     cand.sort((a,b)=>a.d-b.d);
     const best = cand[0];
-    if (pow < best.d*1.5) { this.addLog('[위임] 아직 전력이 부족해 공격을 미룸'); return null; }
+    if (pow < best.d*mode.margin) { this.addLog('[위임] 아직 전력이 부족해 공격을 미룸'); return null; }
     if (s.armyAt !== best.from && !this.neighbors(s.armyAt).includes(best.tgt)) { s.armyAt = best.from; }
-    s.ap--;
-    this.addLog('[위임] '+CASTLE_BY_ID[best.tgt].name+' 공격 개시');
+    s.ap--; s.delAtk = (s.delAtk||0)+1;
+    this.addLog('[위임] '+CASTLE_BY_ID[best.tgt].name+' 공격 개시 ('+mode.ko+')');
     this.save();
     return best.tgt;
   },
@@ -144,7 +147,7 @@ const State = {
     if (s.pendingRaid) this.resolveRaid(false);   // 방치한 침공은 함락 처리
     const inc = this.dailyIncome();
     s.gold += inc.gold; s.aude += inc.aude;
-    s.day++; s.ap = s.apMax;
+    s.day++; s.ap = s.apMax; s.delAtk = 0;
     // 보급: 주둔 유닛 유지비 (유닛 1기당 골드 2)
     let upkeep = 0;
     for (const c of this.playerCastles()) {

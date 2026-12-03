@@ -16,6 +16,7 @@ const MapScreen = {
       </div>
       <canvas id="map-canvas"></canvas>
       <div id="map-style-toggle"></div>
+      <div id="strat-mode"></div>
       <div id="map-hint">드래그 이동 · 핀치/휠 확대 · 더블탭 전체 보기</div>
       <div id="map-legend">⚑ 부대 위치 · ⚔ 공격 가능 · → 이동 가능 · 파란 숫자 = 주둔 병력</div>
       <div id="map-bottombar">
@@ -37,6 +38,9 @@ const MapScreen = {
     const syncStrat = ()=>{ sb.textContent = stratOn()?'위임 ON':'위임 OFF'; sb.classList.toggle('primary', stratOn()); };
     sb.onclick = ()=>{ try { localStorage.setItem('od-strategy', stratOn()?'0':'1'); } catch (e) {} syncStrat(); this.toast(stratOn()?'전략 위임 ON: 다음 날로 넘길 때마다 AI가 증원·건설·고용을 대신합니다. 공격과 점령은 직접 하세요.':'전략 위임 OFF'); };
     syncStrat();
+    const sm = document.getElementById('strat-mode');
+    const syncMode = ()=>{ const cur = State.stratMode(); sm.innerHTML = '<em>위임 신중도</em>' + Object.entries(State.STRAT_MODES).map(([k,v])=>`<span data-m="${k}" class="${k===cur?'on':''}">${v.ko}</span>`).join(''); sm.querySelectorAll('span').forEach(el=>el.onclick=()=>{ try { localStorage.setItem('od-strat-mode', el.dataset.m); } catch (e) {} syncMode(); const m=State.STRAT_MODES[el.dataset.m]; this.toast(`위임 신중도 ${m.ko}: 전력이 수비의 ${m.margin}배 이상일 때 하루 ${m.per}회까지 공격`); }); };
+    syncMode();
     document.getElementById('btn-endday').onclick = ()=>{
       if (typeof Sfx!=='undefined') Sfx.play('day');
       let acts = null; if (stratOn()) acts = State.delegate();
@@ -59,7 +63,7 @@ const MapScreen = {
     this.computePositions();
     if (!this.view) this.resetView();
     this.draw();
-    if (State.s.pendingEndDay) { State.s.pendingEndDay = false; if (!State.s.over) { State.endDay(); } setTimeout(()=>{ App.refresh(); },0); }
+    if (State.s.pendingEndDay) { State.s.pendingEndDay = false; if (!State.s.over) { const more = State.delegateAttack(); if (more) { State.s.pendingEndDay = true; State.save(); BattleScreen.forceAuto = true; setTimeout(()=>App.show('battle',{castleId:more}),0); return; } State.endDay(); } setTimeout(()=>{ App.refresh(); },0); }
     if (State.s.over) this.showEnding();
     else if (State.s.pendingRaid) { if (localStorage.getItem('od-strategy')==='1') { const a = State.delegate(); App.refresh(); setTimeout(()=>this.toast('위임: '+a.join(' / ')), 80); } else this.showRaid(); }
   },
