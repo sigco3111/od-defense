@@ -207,7 +207,7 @@ window.GAME_TITLE.full = (l)=> l==='en' ? GAME_TITLE.en + (GAME_TITLE.enSub?': '
       for (const [re, rep] of RX) r = r.replace(re, rep);
       for (const k of nmKeys) if (r.includes(k)) r = r.split(k).join(NM[k]);
       // leftover particles right after translated names (의, 에게, 를/을, 은/는, 이/가)
-      r = r.replace(/([A-Za-z\.\)]) ?(?:의|에게|에서|으로|에)(?= |$|[,.:])/g, '$1').replace(/([A-Za-z])(?:을|를|은|는)(?= |$|[,.:])/g, '$1');
+      r = r.replace(/([A-Za-z\.\)]) ?(?:의|에게|에서|으로|에)(?= |$|[,.:|])/g, '$1').replace(/([A-Za-z\)])(?:을|를|은|는|이|가|도|와|과)(?= |$|[,.:|])/g, '$1');
       if (HAN.test(r) && EX[r] !== undefined) r = EX[r];
     }
     r = lead + r + trail;
