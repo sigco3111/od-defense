@@ -46,12 +46,28 @@ const CastleScreen = {
     for (const fid of order) {
       const lv = cs.facilities[fid]||0, [sx,sy] = SLOT[fid];
       if (!ready(fid)) continue;
-      const im = A[fid]; const h = BH*(fid==='wall'?0.95:1), w = h*im.naturalWidth/im.naturalHeight;
+      const mx = FACILITIES[fid].max||3; const lk = lv? (lv-1)/Math.max(1,mx-1):0;
+      const im = A[fid]; const h = BH*(fid==='wall'?0.95:1)*(lv? 0.88+0.20*lk:1), w = h*im.naturalWidth/im.naturalHeight;
       // 바닥 그림자
       ctx.save(); ctx.fillStyle = lv? 'rgba(0,0,0,0.30)':'rgba(0,0,0,0.12)';
       ctx.beginPath(); ctx.ellipse(sx, sy-2, w*0.42, 9, 0, 0, 7); ctx.fill(); ctx.restore();
       ctx.save(); if (!lv) { ctx.globalAlpha = 0.28; ctx.filter = 'grayscale(0.9) brightness(0.9)'; }
       ctx.drawImage(im, sx-w/2, sy-h, w, h); ctx.restore();
+      if (lv) {
+        // 레벨별 외형: 높을수록 크고, 금빛 윤곽 + 깃발 + 횃불 불빛
+        if (lk>0) { ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.10+0.12*lk; ctx.filter='sepia(1) saturate(2.5) brightness(1.1)'; ctx.drawImage(im, sx-w/2, sy-h, w, h); ctx.restore(); }
+        const t = performance.now()/1000;
+        for (let k=0;k<Math.min(lv,mx);k++) {
+          const fx = sx - w*0.34 + k*13, fy = sy - h*0.92 + (k%2)*5;
+          ctx.strokeStyle='#5a4326'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx,fy-20); ctx.stroke();
+          const wv = Math.sin(t*3+k)*2;
+          ctx.fillStyle = lv>=mx ? '#e0b83a' : '#a83a2a';
+          ctx.beginPath(); ctx.moveTo(fx,fy-20); ctx.lineTo(fx+11,fy-17+wv); ctx.lineTo(fx,fy-12); ctx.fill();
+        }
+        if (lv>=2) { for (const dx of [-w*0.40, w*0.40]) { const gx=sx+dx, gy=sy-8; const fl=0.6+0.4*Math.sin(t*9+dx);
+          const gr=ctx.createRadialGradient(gx,gy-6,1,gx,gy-6,16*(0.7+0.3*lk)); gr.addColorStop(0,'rgba(255,200,90,'+(0.55*fl)+')'); gr.addColorStop(1,'rgba(255,160,40,0)');
+          ctx.fillStyle=gr; ctx.fillRect(gx-18,gy-24,36,36); ctx.fillStyle='#ffd27a'; ctx.fillRect(gx-1,gy-8,2,5); } }
+      }
       // 라벨
       const label = lv ? `${FACILITIES[fid].ko} Lv.${lv}` : `+ ${FACILITIES[fid].ko}`;
       ctx.font = 'bold 12px "Noto Serif KR",serif'; ctx.textAlign='center';
