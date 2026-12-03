@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><title>thumbgen</title>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body style="background:#181210">
+<div id="status">loading…</div>
+<canvas id="sheet"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const TILE = 96, COLS = 12;
+const names = await (await fetch('assets3d/dungeon/glb/list.json')).json();
+const rows = Math.ceil(names.length / COLS);
+const sheet = document.getElementById('sheet');
+sheet.width = COLS * TILE; sheet.height = rows * TILE;
+const ctx = sheet.getContext('2d');
+ctx.fillStyle = '#241c14'; ctx.fillRect(0, 0, sheet.width, sheet.height);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(TILE, TILE);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xfff2dd, 0x4a3a2a, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(3, 6, 4); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+
+const loader = new GLTFLoader();
+let done = 0;
+window.__done = false;
+for (let i = 0; i < names.length; i++) {
+  try {
+    const gltf = await loader.loadAsync('assets3d/dungeon/glb/' + names[i]);
+    const obj = gltf.scene;
+    scene.add(obj);
+    const bb = new THREE.Box3().setFromObject(obj);
+    const size = bb.getSize(new THREE.Vector3()), ctr = bb.getCenter(new THREE.Vector3());
+    const r = Math.max(size.x, size.y, size.z) || 1;
+    cam.position.set(ctr.x + r * 1.15, ctr.y + r * 0.95, ctr.z + r * 1.15);
+    cam.lookAt(ctr);
+    renderer.render(scene, cam);
+    ctx.drawImage(renderer.domElement, (i % COLS) * TILE, Math.floor(i / COLS) * TILE);
+    scene.remove(obj);
+  } catch (e) { console.warn(names[i], e); }
+  done++;
+  document.getElementById('status').textContent = done + '/' + names.length;
+}
+window.__done = true;
+document.getElementById('status').textContent = 'DONE';
+</script>
+</body>
+</html>
