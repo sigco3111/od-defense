@@ -410,7 +410,7 @@ function voxelCastleWall() {
   for (let l = 0; l < 2; l++) for (let z = 11 + l; z < 15 - l; z++) for (let x = l; x < 8 - l; x++) setVox(g, x, 17 + l, z, pickA(roofC, rng()), true);
   for (let y = 19; y < 21; y++) setVox(g, 3, y, 12, hx('#4a3a28'));
   setVox(g, 4, 20, 12, hx('#e8c96a')); setVox(g, 5, 20, 12, hx('#e8c96a')); setVox(g, 4, 19, 12, hx('#d4b04a'));
-  return g;
+  return new THREE.Mesh(buildGeometry(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
 }
 /* 성벽형 시안 B (Gate Fort): 낮은 성곽 + 대형 관문 + 쌍첨탑 */
 function voxelCastleGate() {
@@ -436,7 +436,7 @@ function voxelCastleGate() {
   }
   for (let y = 20; y < 24; y++) setVox(g, 4, y, 12, hx('#4a3a28'));
   setVox(g, 5, 23, 12, hx('#e8c96a')); setVox(g, 6, 23, 12, hx('#e8c96a')); setVox(g, 5, 22, 12, hx('#d4b04a')); setVox(g, 6, 22, 12, hx('#d4b04a'));
-  return g;
+  return new THREE.Mesh(buildGeometry(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
 }
 
 /* ---- 카드 정의 ---- */
