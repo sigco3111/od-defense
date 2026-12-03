@@ -74,26 +74,31 @@ const CastleScreen = {
       ctx.fillText(`${FACILITIES[fid].ko} Lv.${lv}`, 0, 16);
       ctx.restore();
     };
+    // 배치 규칙: 시설은 뒤쪽 행부터 (0,0) 순서, +Build는 중간 행, 주둔 스프라이트는 앞쪽 행 전체에 펼침
+    const frontRow = GH-1;
     let ti=0;
     for (const fid of active) {
       const i=ti%GW, j=Math.floor(ti/GW);
       drawBuilding(fid, cs.facilities[fid], tile(i,j));
       ti++;
     }
-    // +Build 빈 타일 (최대 6개 표시)
-    for (let e=0; e<Math.min(emptyCount,6); e++) {
-      const idx=ti+e; const i=idx%GW, j=Math.floor(idx/GW);
+    // +Build 빈 타일 (앞 행 제외, 최대 5개)
+    let shown=0;
+    for (let idx=ti; idx<GW*GH && shown<5; idx++) {
+      const i=idx%GW, j=Math.floor(idx/GW);
+      if (j===frontRow) continue;
       const p=tile(i,j);
-      ctx.fillStyle='rgba(232,220,192,0.55)'; ctx.font='12px serif'; ctx.textAlign='center';
+      ctx.fillStyle='rgba(232,220,192,0.5)'; ctx.font='11px serif'; ctx.textAlign='center';
       ctx.fillText('+Build', p.x, p.y+TH/2+4);
+      shown++;
     }
-    // 주둔 유닛 스프라이트
-    let gi=0;
-    for (const gr of cs.garrison.slice(0,8)) {
-      const p=tile(3+ (gi%2), Math.floor(gi/2)%GH);
-      Sprites.draw(ctx, gr.unitId, 'idle', performance.now()/1000+gi, p.x-30+ (gi%2)*20, p.y+TH/2+10, false, 1.5);
-      gi++;
-    }
+    // 주둔 유닛 스프라이트: 앞 행에 간격을 두고 배치
+    const gar = cs.garrison.slice(0,8);
+    gar.forEach((gr, gi)=>{
+      const col = gi % 5, row = frontRow - Math.floor(gi/5);
+      const p = tile(col, Math.max(0,row));
+      Sprites.draw(ctx, gr.unitId, 'idle', performance.now()/1000+gi, p.x, p.y+TH/2+8, false, 1.5);
+    });
   },
   renderFac(castleId) {
     const cs = State.s.castles[castleId];

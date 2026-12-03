@@ -88,6 +88,7 @@ const MapScreen = {
     const ctx = this.cv.getContext('2d');
     const W=this.cv.width, H=this.cv.height;
     // 배경: 대륙 이미지 cover
+    ctx.fillStyle='#14100b'; ctx.fillRect(0,0,W,H);
     if (this.bg && this.bg.complete && this.bg.naturalWidth) {
       const r = this.bgRect || {dx:0,dy:0,dw:W,dh:H};
       ctx.drawImage(this.bg, r.dx, r.dy, r.dw, r.dh);
