@@ -486,7 +486,7 @@ const BattleScreen = {
     // 데미지 숫자
     // 3D 모드의 오버레이 캔버스는 호스트 크기로 늘어나므로, 글자·말풍선은 y축을 역보정해 비율 유지
     const stK = (this.cv.clientWidth/this.W) / ((this.cv.clientHeight||this.H*this.cv.clientWidth/this.W)/this.H) || 1;
-    const unst = (x,y)=>{ ctx.save(); ctx.translate(x,y); ctx.scale(1, 1/stK); ctx.translate(-x,-y); };
+    const unst = (x,y)=>{ ctx.save(); ctx.translate(x,y); ctx.scale(1, stK); ctx.translate(-x,-y); };
     for (const d of this.dmgNums) {
       unst(d.x, d.y);
       ctx.fillStyle=d.color; ctx.font='bold 15px serif'; ctx.textAlign='center';
