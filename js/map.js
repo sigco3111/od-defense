@@ -48,8 +48,12 @@ const MapScreen = {
         const tgt = State.delegateAttack();
         if (tgt) { State.s.pendingEndDay = true; State.save(); BattleScreen.forceAuto = true; App.show('battle',{castleId:tgt}); return; }
       }
-      State.endDay(); App.refresh();
-      if (acts && App.currentName==='map') setTimeout(()=>MapScreen.toast('위임: '+acts.join(' / ')), 80);
+      const mark = State.s.log[0];
+      State.endDay();
+      const fresh = []; for (const l of State.s.log) { if (l===mark) break; if (/침공|함락|증원/.test(l.msg)) fresh.push(l.msg); }
+      App.refresh();
+      if (fresh.length && !acts) setTimeout(()=>MapScreen.toast('적 동향: '+fresh.slice(0,3).join(' / ')), 80);
+      if (acts && App.currentName==='map') setTimeout(()=>MapScreen.toast('위임: '+acts.join(' / ')+(fresh.length?' | 적 동향: '+fresh.slice(0,2).join(' / '):'')), 80);
     };
     document.getElementById('btn-army').onclick = ()=>App.show('formation');
     document.getElementById('btn-log').onclick = ()=>this.showLog();
