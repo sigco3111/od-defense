@@ -35,6 +35,12 @@
 <h2>중세 복셀 소품 363종 (OpenGameArt · FuzzyManStudios · CC0)</h2>
 <p style="margin:0 22px 6px;font-size:12px;color:#8a8068">MagicaVoxel 원본을 분할한 모델입니다. 마음에 드는 번호(m000~m362)를 알려 주시면 전투 필드·성 내부 장식으로 넣습니다.</p>
 <div class="grid" id="medieval"></div>
+<h2>던전 복셀 킷 139종 (ZaddyFi · itch.io · CC0)</h2>
+<p style="margin:0 22px 6px;font-size:12px;color:#8a8068">GLB 복셀 모델입니다. 이름을 알려 주시면 필드·성 장식으로 넣습니다.</p>
+<div class="grid" id="dungeon"></div>
+<h2>Kenney Voxel Pack (CC0 · 2D 스프라이트)</h2>
+<p style="margin:0 22px 6px;font-size:12px;color:#8a8068">복셀을 2D로 렌더한 스프라이트시트입니다. 유닛·아이콘 후보.</p>
+<div class="grid" id="kenney"></div>
 <div class="note" id="status">렌더링 중…</div>
 
 <script type="module">
@@ -54,6 +60,26 @@ import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
     frag.appendChild(card);
   }
   box.appendChild(frag);
+}
+
+/* 던전 킷 139종 + Kenney 시트 */
+{
+  const names = await (await fetch('assets3d/dungeon/glb/list.json')).json();
+  const box2=document.getElementById('dungeon');
+  const frag2=document.createDocumentFragment();
+  for (const n of names) {
+    const id=n.replace(/\.glb$/,'');
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML=`<img loading="lazy" src="assets3d/dungeon/thumbs/${id}.png" alt="${id}"><div class="t"><div class="name">${id}</div><div class="src">ZaddyFi Voxel Dungeon Kit · CC0</div></div>`;
+    frag2.appendChild(card);
+  }
+  box2.appendChild(frag2);
+  const box3=document.getElementById('kenney');
+  for (const n of ['spritesheet_characters','spritesheet_items','spritesheet_tiles','spritesheet_particles']) {
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML=`<img loading="lazy" src="assets3d/kenney-voxel/${n}.png" style="image-rendering:pixelated" alt="${n}"><div class="t"><div class="name">${n}</div><div class="src">Kenney Voxel Pack · CC0</div></div>`;
+    box3.appendChild(card);
+  }
 }
 
 /* ---- 미니 복셀 메셔 (battle3d.js와 동일 로직) ---- */
