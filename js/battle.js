@@ -52,13 +52,26 @@ const BattleScreen = {
     this.mBanner = M_BANNERS[this.castleId] || null;
     this.boss = !!this.mBanner;   // 몬스터 거점: 전용 테마 + 보스급 성 스케일
     if (M_THEMES[this.castleId]) this.theme = M_THEMES[this.castleId];
+    // 뷰포트 맞춤: 세로 모바일에서는 필드를 더 크게(높은 호스트), 가로/데스크톱은 16:9
+    const wrapEl = document.getElementById('battle-wrap');
+    const hostEl = document.getElementById('battle3d-host');
+    this._fitView = () => {
+      const w = wrapEl.clientWidth;
+      const portrait = window.innerWidth < window.innerHeight;
+      const h = portrait ? Math.min(Math.round(window.innerHeight * 0.60), Math.round(w * 1.25)) : Math.round(w * 9 / 16);
+      hostEl.style.height = h + 'px';
+      if (this.use3d && window.Battle3D) Battle3D.resize(w, h);
+    };
+    this._fitView();
     // 3D 뷰 초기화 (실패 시 2D 폴백)
     this.use3d = false;
     if (window.Battle3D) {
-      try { this.use3d = Battle3D.init(document.getElementById('battle3d-host'), {theme:this.theme, castleId:this.castleId, capital:!!castle.capital, boss:this.boss}); }
+      try { this.use3d = Battle3D.init(hostEl, {theme:this.theme, castleId:this.castleId, capital:!!castle.capital, boss:this.boss}); }
       catch(e) { console.warn('battle3d fallback', e); this.use3d = false; }
     }
     document.getElementById('battle-wrap').classList.toggle('has3d', this.use3d);
+    if (this.use3d) { this._fitView(); window.addEventListener('resize', this._fitView); }
+    else hostEl.style.height = '0px';   // 2D 폴백: 빈 호스트가 캔버스를 밀어내지 않게
     // 데코용 결정적 난수 (성 id 시드)
     let seed = 0; for (const ch of this.castleId) seed = (seed*31 + ch.charCodeAt(0))>>>0;
     this.rand = ()=>{ seed = (seed*1103515245 + 12345)>>>0; return seed/4294967296; };
@@ -498,7 +511,7 @@ const BattleScreen = {
     document.getElementById('ui').appendChild(overlay);
     document.getElementById('ov-ok').onclick=()=>App.show('map');
   },
-  unmount() { this.alive = false; if (this.use3d && window.Battle3D) Battle3D.dispose(); },
+  unmount() { this.alive = false; if (this._fitView) { window.removeEventListener('resize', this._fitView); this._fitView = null; } if (this.use3d && window.Battle3D) Battle3D.dispose(); },
 };
 
 /* 전장 지형 테마 (원작 보드 분위기: 사막/설원/용암/초원) */

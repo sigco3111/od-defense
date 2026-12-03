@@ -590,11 +590,11 @@ const Battle3D = {
     } catch (e) { return false; }
     this.renderer = renderer;
     renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-    renderer.setSize(960, 540, false);
+    renderer.setSize(host.clientWidth || 960, host.clientHeight || 540, false);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = TH.exposure;
-    renderer.domElement.style.cssText = 'width:100%;height:auto;display:block';
+    renderer.domElement.style.cssText = 'width:100%;height:100%;display:block';
     host.appendChild(renderer.domElement);
 
     const scene = this.scene = new THREE.Scene();
@@ -602,7 +602,9 @@ const Battle3D = {
     scene.fog = new THREE.FogExp2(new THREE.Color(TH.fog), TH.fogD);
 
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -50, 200);
-    this.az = opts.az ?? -58; this.el = opts.el ?? 34; this.zoom = opts.zoom ?? 1.52;
+    const hostAsp = (host.clientWidth || 960) / (host.clientHeight || 540);
+    this.az = opts.az ?? -58; this.el = opts.el ?? 34;
+    this.zoom = opts.zoom ?? (hostAsp < 1.1 ? 1.62 : 1.52);
     this.placeCam(this.az, this.el, this.zoom);
     this.attachInput(renderer.domElement);
 
@@ -1036,8 +1038,17 @@ const Battle3D = {
     this.placeCam(this.az, this.el, this.zoom);
   },
 
+  resize(w, h) {
+    if (!this.renderer) return;
+    this.renderer.setSize(w, h, false);
+    this.placeCam(this.az, this.el, this.zoom);
+  },
+
   placeCam(az, el, zoom) {
-    const asp = 960 / 540, s = 6.2 * (W + 1) / 9 / Math.min(1, asp * 1.15) / zoom;
+    const cv = this.renderer.domElement;
+    const asp = (cv.width || 960) / (cv.height || 540);
+    // 가로 시계는 항상 필드 전폭(±9.7) 확보: 세로가 길수록 위아래 여유가 늘어남
+    const s = 6.2 * (W + 1) / 9 * 1.78 / Math.min(asp, 1.78) / zoom;
     Object.assign(this.cam, { left: -s * asp, right: s * asp, top: s, bottom: -s });
     this.cam.updateProjectionMatrix();
     const a = az * Math.PI / 180, e = el * Math.PI / 180, r = 26;

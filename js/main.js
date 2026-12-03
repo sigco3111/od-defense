@@ -22,7 +22,7 @@ const App = {
     let html = '';
     if (State.hasSave()) html += `<button class="btn big" id="t-continue">이어하기</button>`;
     html += `<button class="btn big" id="t-new">새 게임</button>`;
-    html += `<div class="credits">Defense of Fortune 2 오마주 · 스프라이트: 운명의 파편 에셋(CC0 계열) · pixelfx(MIT)</div>`;
+    html += `<div class="credits">클래식 전략 디펜스 오마주 · 스프라이트: 운명의 파편 에셋(CC0 계열) · pixelfx(MIT)</div>`;
     menu.innerHTML = html;
     const cont = document.getElementById('t-continue');
     if (cont) cont.onclick = ()=>{ State.load(); this.show('map'); };
