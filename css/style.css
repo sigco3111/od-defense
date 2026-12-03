@@ -68,7 +68,7 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 
 /* 세계맵 */
 #map-canvas { display:block; width:100%; }
-#map-hint { position:absolute; left:50%; transform:translateX(-50%); top:52px; z-index:4;
+#map-hint { position:absolute; left:50%; transform:translateX(-50%); top:94px; z-index:4;
   background:rgba(20,16,11,0.75); border:1px solid #554533; border-radius:14px; padding:4px 14px;
   font-size:11px; color:#b0a68a; pointer-events:none; white-space:nowrap; }
 .map-title { font-weight:bold; color:#e8c96a; font-style:italic; white-space:nowrap; }
@@ -221,3 +221,8 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 #snd-panel .btn { width:100%; padding:6px; }
 #map-legend { bottom:112px !important; }
 @media (max-width: 600px) { #snd-panel { bottom: 108px; } }
+
+#map-style-toggle { position:absolute; right:8px; top:46px; z-index:6; display:flex; border:1px solid #c9a227; border-radius:12px; overflow:hidden;
+  background:rgba(26,19,12,0.9); cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; }
+#map-style-toggle span { padding:9px 12px; font-size:13px; color:#b8a888; min-width:56px; text-align:center; }
+#map-style-toggle span.on { background:#c9a227; color:#2a1c0c; font-weight:bold; }

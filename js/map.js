@@ -15,6 +15,7 @@ const MapScreen = {
         <span class="res ap">행동력 ${State.s.ap}/${State.s.apMax}</span>
       </div>
       <canvas id="map-canvas"></canvas>
+      <div id="map-style-toggle"></div>
       <div id="map-hint">드래그 이동 · 핀치/휠 확대 · 더블탭 전체 보기</div>
       <div id="map-legend">⚑ 부대 위치 · ⚔ 공격 가능 · → 이동 가능 · 파란 숫자 = 주둔 병력</div>
       <div id="map-bottombar">
@@ -35,6 +36,9 @@ const MapScreen = {
     document.getElementById('btn-log').onclick = ()=>this.showLog();
     document.getElementById('btn-help').onclick = ()=>Tutorial.show(0);
     setTimeout(()=>Tutorial.maybeShow(), 600);
+    try { this.style = this.style || localStorage.getItem('od-map-style') || 'pixel'; } catch (e) { this.style = this.style || 'pixel'; }
+    const tg = document.getElementById('map-style-toggle'); this.updateToggle(tg);
+    tg.onclick = ()=>this.setStyle(this.style==='parchment' ? 'pixel' : 'parchment');
     this.attachInput();
     if (!this.bg) { this.bg = new Image(); this.bg.src = 'assets/bg/world.jpg'; this.bg.onload = ()=>{ this.computePositions(); if (!this.view) this.resetView(); this.draw(); }; }
     this.computePositions();
@@ -246,6 +250,129 @@ const MapScreen = {
     }
     ctx.restore();
   },
+  /* 양피지 지도 배경: 종이 질감 + 세피아 수묵 지형 + 얼룩/접힘선/탄 가장자리 + 이중 테두리·나침반 (1회 생성 후 캐시) */
+  getParchment() {
+    if (this._par && this._parW === this.iw()) return this._par;
+    if (!(this.bg && this.bg.complete && this.bg.naturalWidth)) return null;
+    const iw = this.iw(), ih = this.ih();
+    const sc = Math.min(1, 1800 / iw), pw = Math.round(iw*sc), ph = Math.round(ih*sc);
+    const cv = document.createElement('canvas'); cv.width = pw; cv.height = ph;
+    const c = cv.getContext('2d');
+    let seed = 20261204; const rnd = ()=>{ seed = (seed*1664525 + 1013904223) >>> 0; return seed/4294967296; };
+    // 바탕색
+    const g = c.createLinearGradient(0,0,pw,ph); g.addColorStop(0,'#e6cf9a'); g.addColorStop(0.5,'#dcc287'); g.addColorStop(1,'#d2b676');
+    c.fillStyle = g; c.fillRect(0,0,pw,ph);
+    // 얼룩(오래된 물자국)
+    for (let i=0;i<26;i++) {
+      const x=rnd()*pw, y=rnd()*ph, r=40+rnd()*160;
+      const rg=c.createRadialGradient(x,y,r*0.2,x,y,r);
+      const dark = rnd()<0.6;
+      rg.addColorStop(0, dark?'rgba(120,80,30,0.10)':'rgba(255,240,200,0.12)'); rg.addColorStop(0.8, dark?'rgba(120,80,30,0.04)':'rgba(255,240,200,0.04)'); rg.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=rg; c.fillRect(x-r,y-r,r*2,r*2);
+    }
+    // 섬유질/결
+    for (let i=0;i<9000;i++) {
+      const x=rnd()*pw, y=rnd()*ph, l=4+rnd()*16, a=rnd()*Math.PI;
+      c.strokeStyle = rnd()<0.5 ? 'rgba(110,75,35,0.07)' : 'rgba(255,245,215,0.09)'; c.lineWidth=0.6+rnd()*0.8;
+      c.beginPath(); c.moveTo(x,y); c.lineTo(x+Math.cos(a)*l, y+Math.sin(a)*l); c.stroke();
+    }
+    // 점 얼룩(곰팡이 반점)
+    for (let i=0;i<1400;i++) {
+      c.fillStyle = rnd()<0.7 ? 'rgba(90,55,20,'+(0.05+rnd()*0.12)+')' : 'rgba(255,248,225,'+(0.05+rnd()*0.1)+')';
+      c.beginPath(); c.arc(rnd()*pw, rnd()*ph, 0.5+rnd()*1.6, 0, 7); c.fill();
+    }
+    // 세피아 수묵 지형 (월드 이미지를 명도 기반 갈색 잉크로 변환해 곱하기 합성)
+    const tc = document.createElement('canvas'); tc.width = pw; tc.height = ph;
+    const tx = tc.getContext('2d'); tx.drawImage(this.bg, 0, 0, pw, ph);
+    try {
+      const im = tx.getImageData(0,0,pw,ph), d = im.data;
+      for (let i=0;i<d.length;i+=4) {
+        let l = (0.3*d[i] + 0.59*d[i+1] + 0.11*d[i+2]) / 255;
+        l = Math.min(1, Math.max(0, (l-0.12)*1.25));        // 대비
+        const k = 0.50 + 0.50*l;                              // 0.5(짙은 잉크)~1(종이)
+        d[i]   = 255*(0.93*k + 0.07*(1-l)*0.6);
+        d[i+1] = 255*(0.80*k);
+        d[i+2] = 255*(0.58*k);
+        d[i+3] = 255;
+      }
+      tx.putImageData(im,0,0);
+      c.globalCompositeOperation='multiply'; c.globalAlpha=0.78; c.drawImage(tc,0,0); c.globalAlpha=1; c.globalCompositeOperation='source-over';
+    } catch (e) {}
+    // 접힘선(가로·세로 한 줄씩)
+    for (const [x0,y0,x1,y1] of [[pw*0.5,0,pw*0.5,ph],[0,ph*0.5,pw,ph*0.5]]) {
+      c.strokeStyle='rgba(70,45,18,0.13)'; c.lineWidth=2; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y1); c.stroke();
+      c.strokeStyle='rgba(255,246,220,0.16)'; c.lineWidth=2; c.beginPath(); c.moveTo(x0+1.5,y0+1.5); c.lineTo(x1+1.5,y1+1.5); c.stroke();
+    }
+    // 탄 가장자리(비네트)
+    const vg=c.createRadialGradient(pw/2,ph/2,Math.min(pw,ph)*0.35,pw/2,ph/2,Math.hypot(pw,ph)*0.55);
+    vg.addColorStop(0,'rgba(60,30,8,0)'); vg.addColorStop(0.7,'rgba(70,36,10,0.22)'); vg.addColorStop(1,'rgba(40,18,4,0.62)');
+    c.fillStyle=vg; c.fillRect(0,0,pw,ph);
+    for (const [a0,b0,a1,b1] of [[0,0,pw,0],[0,ph,pw,ph],[0,0,0,ph],[pw,0,pw,ph]]) {
+      const eg=c.createLinearGradient(a0,b0,a0===a1?(a0===0?36:pw-36):a0,b0===b1?(b0===0?36:ph-36):b0);
+      eg.addColorStop(0,'rgba(45,20,4,0.55)'); eg.addColorStop(1,'rgba(45,20,4,0)');
+      c.fillStyle=eg;
+      if (b0===b1) c.fillRect(0, b0===0?0:ph-36, pw, 36); else c.fillRect(a0===0?0:pw-36, 0, 36, ph);
+    }
+    // 이중 잉크 테두리 + 모서리 장식
+    const m = Math.round(pw*0.012)+8;
+    c.strokeStyle='rgba(60,36,14,0.85)'; c.lineWidth=3; c.strokeRect(m,m,pw-2*m,ph-2*m);
+    c.lineWidth=1.2; c.strokeRect(m+8,m+8,pw-2*m-16,ph-2*m-16);
+    for (const [cx,cy] of [[m,m],[pw-m,m],[m,ph-m],[pw-m,ph-m]]) {
+      c.save(); c.translate(cx,cy); c.fillStyle='rgba(70,40,14,0.9)'; c.rotate(Math.PI/4); c.fillRect(-7,-7,14,14);
+      c.fillStyle='rgba(222,196,138,1)'; c.fillRect(-3.5,-3.5,7,7); c.restore();
+    }
+    // 나침반 장미 (우하단)
+    const rx=pw-m-70, ry=ph-m-70, R=46;
+    c.save(); c.translate(rx,ry);
+    c.strokeStyle='rgba(60,36,14,0.85)'; c.lineWidth=1.5; c.beginPath(); c.arc(0,0,R,0,7); c.stroke(); c.beginPath(); c.arc(0,0,R*0.72,0,7); c.stroke();
+    for (let i=0;i<8;i++) {
+      const a=i*Math.PI/4 - Math.PI/2, long=i%2===0, L=long?R*1.25:R*0.8;
+      c.fillStyle = long ? 'rgba(70,32,12,0.92)' : 'rgba(110,70,32,0.85)';
+      c.beginPath(); c.moveTo(Math.cos(a)*L, Math.sin(a)*L); c.lineTo(Math.cos(a+0.28)*R*0.22, Math.sin(a+0.28)*R*0.22); c.lineTo(Math.cos(a-0.28)*R*0.22, Math.sin(a-0.28)*R*0.22); c.closePath(); c.fill();
+    }
+    c.fillStyle='rgba(60,30,10,0.95)'; c.font='bold 15px "Noto Serif KR",serif'; c.textAlign='center'; c.textBaseline='middle';
+    c.fillText('N',0,-R*1.25-11); c.restore();
+    this._par = cv; this._parW = iw;
+    return cv;
+  },
+  /* 고지도풍 성: 잉크 윤곽 + 연갈색 채색 + 국가색 밀랍 인장 */
+  drawInkCastle(ctx, x, y, color, capital, mine, s) {
+    ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+    // 바닥 그림자 (번진 잉크)
+    ctx.fillStyle='rgba(60,34,12,0.28)'; ctx.beginPath(); ctx.ellipse(0,13,24,7,0,0,7); ctx.fill();
+    const ink='#34210f', fill='#d4bb86', fill2='#bda36c';
+    ctx.lineJoin='round'; ctx.lineWidth=1.8; ctx.strokeStyle=ink;
+    const box=(bx,by,bw,bh,f)=>{ ctx.fillStyle=f; ctx.fillRect(bx,by,bw,bh); ctx.strokeRect(bx,by,bw,bh); };
+    box(-16,-6,32,18,fill);
+    for (const tx of [-21,13]) {
+      box(tx,-16,8,28,fill2);
+      for (const k of [0,3,6]) { ctx.fillStyle=ink; ctx.fillRect(tx+k,-20,2,4); }
+    }
+    box(-8,-23,16,17,fill);
+    for (const k of [-8,-3,2,6]) { ctx.fillStyle=ink; ctx.fillRect(k,-26,3,3); }
+    // 문·창
+    ctx.fillStyle=ink; ctx.beginPath(); ctx.arc(0,12,5,Math.PI,0); ctx.fill(); ctx.fillRect(-5,12,10,4);
+    ctx.fillRect(-3,-17,2,4); ctx.fillRect(2,-17,2,4);
+    // 음영 해칭
+    ctx.strokeStyle='rgba(52,33,15,0.55)'; ctx.lineWidth=0.9;
+    for (let i=0;i<5;i++){ ctx.beginPath(); ctx.moveTo(-14+i*3,-4); ctx.lineTo(-16+i*3,4); ctx.stroke(); }
+    // 밀랍 인장(국가색)
+    const sx=17, sy=-22;
+    ctx.fillStyle=color; ctx.strokeStyle='rgba(30,16,6,0.9)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); for(let i=0;i<10;i++){ const a=i*Math.PI/5, r=i%2?7.5:9; ctx.lineTo(sx+Math.cos(a)*r, sy+Math.sin(a)*r);} ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.arc(sx-2,sy-2,2.6,0,7); ctx.fill();
+    if (capital) { ctx.fillStyle='#8a1a0e'; ctx.font='bold 11px serif'; ctx.textAlign='center'; ctx.fillText('✦', 0, -29); }
+    if (mine) { ctx.strokeStyle='rgba(20,70,120,0.85)'; ctx.lineWidth=2; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.ellipse(0,4,27,19,0,0,7); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  },
+  setStyle(st) {
+    this.style = st; try { localStorage.setItem('od-map-style', st); } catch (e) {}
+    const b = document.getElementById('map-style-toggle'); if (b) this.updateToggle(b);
+    this.draw();
+  },
+  updateToggle(b) {
+    b.innerHTML = `<span class="${this.style==='pixel'?'on':''}">현재 맵</span><span class="${this.style==='parchment'?'on':''}">양피지</span>`;
+  },
   draw() {
     if (!this.cv) return;
     const ctx = this.cv.getContext('2d');
@@ -253,7 +380,12 @@ const MapScreen = {
     const v = this.view;
     ctx.fillStyle='#14100b'; ctx.fillRect(0,0,W,H);
     const iw=this.iw(), ih=this.ih();
-    if (this.bg && this.bg.complete && this.bg.naturalWidth && v) {
+    const par = this.style==='parchment';
+    if (par && this.bg && this.bg.complete && this.bg.naturalWidth && v) {
+      ctx.fillStyle='#2a1c10'; ctx.fillRect(0,0,W,H);
+      const o = this.toScreen(0,0), pc = this.getParchment();
+      if (pc) ctx.drawImage(pc, o.x, o.y, iw*v.scale, ih*v.scale);
+    } else if (this.bg && this.bg.complete && this.bg.naturalWidth && v) {
       const o = this.toScreen(0,0);
       ctx.drawImage(this.bg, o.x, o.y, iw*v.scale, ih*v.scale);
       ctx.fillStyle='rgba(20,14,8,0.12)'; ctx.fillRect(o.x, o.y, iw*v.scale, ih*v.scale);
@@ -266,8 +398,9 @@ const MapScreen = {
     ctx.lineWidth=3; ctx.strokeStyle='rgba(20,14,8,0.8)';
     for (const [txt,fx,fy] of [['서풍 평원',0.14,0.72],['파편 산맥',0.50,0.47],['북부 설원',0.47,0.10],['동부 황야',0.84,0.52]]) {
       const p = this.toScreen(fx*iw, fy*ih);
+      if (par) { ctx.strokeStyle='rgba(235,216,170,0.85)'; }
       ctx.strokeText(txt, p.x, p.y);
-      ctx.fillStyle='rgba(240,225,190,0.9)';
+      ctx.fillStyle = par ? 'rgba(74,44,18,0.88)' : 'rgba(240,225,190,0.9)';
       ctx.fillText(txt, p.x, p.y);
     }
     // 길: 어두운 외곽선 + 밝은 주황 점선. 부대가 있는 성에서 나가는 길은 금색 굵은 선 + 흐르는 점선
@@ -282,11 +415,11 @@ const MapScreen = {
         if ((sa.x<-60&&sb.x<-60)||(sa.x>W+60&&sb.x>W+60)||(sa.y<-60&&sb.y<-60)||(sa.y>H+60&&sb.y>H+60)) continue;
         const w = hot ? lw*1.5 : lw;
         // 외곽선(어두움)
-        ctx.setLineDash([]); ctx.strokeStyle='rgba(16,10,6,0.85)'; ctx.lineWidth=w+3;
+        ctx.setLineDash([]); ctx.strokeStyle = par ? 'rgba(238,222,178,0.8)' : 'rgba(16,10,6,0.85)'; ctx.lineWidth=w+3;
         ctx.beginPath(); ctx.moveTo(sa.x,sa.y); ctx.lineTo(sb.x,sb.y); ctx.stroke();
         // 점선(밝음)
         ctx.setLineDash(hot ? [10,7] : [8,6]); ctx.lineDashOffset = hot ? -off : 0;
-        ctx.strokeStyle = hot ? '#ffd24a' : '#ff6a4a'; ctx.lineWidth=w;
+        ctx.strokeStyle = par ? (hot ? '#9c1c10' : '#5a3a1c') : (hot ? '#ffd24a' : '#ff6a4a'); ctx.lineWidth=w;
         ctx.beginPath(); ctx.moveTo(sa.x,sa.y); ctx.lineTo(sb.x,sb.y); ctx.stroke();
       }
     };
@@ -302,17 +435,19 @@ const MapScreen = {
       const mine = st.owner===State.s.nation;
       const ring = mine ? 'rgba(126,200,232,0.9)' : (st.owner==='monster' ? 'rgba(176,122,232,0.85)' : 'rgba(224,120,90,0.85)');
       const s = (c.capital?1.25:1.0) * (0.62 + 0.20*Math.min(z,2.6));
-      this.drawCastle(ctx, p.x, p.y, NATIONS[st.owner].color, !!c.capital, ring, s);
+      if (par) this.drawInkCastle(ctx, p.x, p.y, NATIONS[st.owner].color, !!c.capital, mine, s);
+      else this.drawCastle(ctx, p.x, p.y, NATIONS[st.owner].color, !!c.capital, ring, s);
       if (showName) {
         ctx.font='11px "Noto Serif KR",serif'; ctx.textAlign='center';
         const label = c.name;
         const lw = ctx.measureText(label).width+10;
-        ctx.fillStyle='rgba(20,16,11,0.75)';
+        ctx.fillStyle = par ? 'rgba(240,226,184,0.82)' : 'rgba(20,16,11,0.75)';
         ctx.beginPath(); ctx.roundRect(p.x-lw/2, p.y+20*s, lw, 15, 4); ctx.fill();
-        ctx.fillStyle = mine?'#9adcff':'#e8dcc0';
+        if (par) { ctx.strokeStyle='rgba(90,58,28,0.6)'; ctx.lineWidth=1; ctx.stroke(); }
+        ctx.fillStyle = par ? (mine?'#0f3a5c':'#3a2410') : (mine?'#9adcff':'#e8dcc0');
         ctx.fillText(label, p.x, p.y+20*s+11);
         if (showDur) {
-          ctx.fillStyle='rgba(232,220,192,0.85)'; ctx.font='10px serif';
+          ctx.fillStyle = par ? '#4a3017' : 'rgba(232,220,192,0.85)'; ctx.font='10px serif';
           ctx.fillText('내구 '+State.wallMax(c.id), p.x, p.y+20*s+24);
         }
       }

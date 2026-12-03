@@ -7,28 +7,14 @@ const Sfx = {
   _gain() { return this.muted() ? 0 : this.volume() * 0.8; },
   setVolume(v) { try { localStorage.setItem('od-vol', String(v)); } catch (e) {} if (this.master) this.master.gain.value = this._gain(); },
   setMuted(m) { try { localStorage.setItem('od-mute', m ? '1' : '0'); } catch (e) {} if (this.master) this.master.gain.value = this._gain(); if (m) Bgm.stop(); else Bgm.resume(); },
-  /* 모바일 잠금 해제: 터치/클릭 제스처 안에서 컨텍스트 생성·resume + 무음 버퍼 재생(iOS) + 무음 <audio>(iOS 무음 스위치 우회) */
   unlock() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try {
-      if (!this.ctx) {
-        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        this.master = this.ctx.createGain();
-        this.master.gain.value = this._gain();
-        this.master.connect(this.ctx.destination);
-        this.ctx.onstatechange = () => { if (this.ctx.state === 'running') Bgm.resume(); else if (this.ctx.state === 'interrupted' || this.ctx.state === 'suspended') Bgm.stop(); };
-      }
-      if (this.ctx.state !== 'running') this.ctx.resume();
-      // 무음 버퍼 한 번 재생 (iOS 활성화 트릭)
-      const b = this.ctx.createBuffer(1, 1, 22050), s = this.ctx.createBufferSource();
-      s.buffer = b; s.connect(this.ctx.destination); s.start(0);
-      if (!this._silent) {
-        const a = document.createElement('audio');
-        a.setAttribute('playsinline', ''); a.loop = true; a.volume = 0.01;
-        a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
-        this._silent = a;
-      }
-      this._silent.play().catch(() => {});
-      if (this.ctx.state === 'running') { Bgm._start(); }
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this._gain();
+      this.master.connect(this.ctx.destination);
+      Bgm._start();
     } catch (e) {}
   },
   /* 기본 음색 헬퍼 */
@@ -115,9 +101,7 @@ const Bgm = {
 };
 
 /* 첫 터치/클릭에 오디오 활성화 + 버튼 클릭음 + 음소거 토글 */
-['touchstart', 'touchend', 'pointerdown', 'mousedown', 'click', 'keydown'].forEach(ev =>
-  document.addEventListener(ev, () => { if (!Sfx.ctx || Sfx.ctx.state !== 'running') Sfx.unlock(); }, { capture: true, passive: true }));
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Sfx.ctx && Sfx.ctx.state !== 'running') Sfx.ctx.resume(); });
+document.addEventListener('pointerdown', () => Sfx.unlock(), { capture: true });
 document.addEventListener('click', (e) => {
   if (e.target.closest && e.target.closest('button')) Sfx.play('click');
 }, { capture: true });
