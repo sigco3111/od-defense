@@ -202,3 +202,4 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
   color: #b8a888; background: rgba(20,14,8,0.75); border: 1px solid rgba(232,201,106,0.4);
   border-radius: 10px; padding: 5px 9px; cursor: pointer; }
 #btn-sound:active { transform: scale(0.96); }
+@media (max-width: 600px) { #btn-sound { bottom: 74px; } }   /* 모바일: 하단 바와 겹침 방지 */
