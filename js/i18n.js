@@ -31,6 +31,7 @@ window.GAME_TITLE.full = (l)=> l==='en' ? GAME_TITLE.en + (GAME_TITLE.enSub?': '
   };
   /* regex rules applied in order on the whole string (sentences with numbers/names) */
   const RX = [
+    [/연구 (?=◈)/g, 'Research '],
     [/(\d+)% 이하/g, '≤$1%'],
     [/공격력 (\d+)% 피해/g, 'ATK $1% damage'],
     [/광범위 (\d+)% 피해/g, 'Wide AoE $1% damage'],
