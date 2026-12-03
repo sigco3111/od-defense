@@ -9,7 +9,14 @@ const App = {
     if (typeof Bgm!=='undefined') Bgm.play(name==='battle' ? 'battle' : 'map');
     this.current.mount(document.getElementById('ui'), opts);
   },
-  refresh() { this.show(this.currentName, this.currentOpts); },
+  /* 같은 화면 다시 그리기: 스크롤 위치(본문·내부 스크롤 영역)를 유지 */
+  refresh() {
+    const el = document.getElementById('ui');
+    const sc = el ? [...el.querySelectorAll('.screen, .panel-body, #hire, #fac-list')].map(n=>[n.className||n.id, n.scrollTop, n.scrollLeft]) : [];
+    this.show(this.currentName, this.currentOpts);
+    const restore = ()=>{ const nodes = [...el.querySelectorAll('.screen, .panel-body, #hire, #fac-list')]; nodes.forEach((n,i)=>{ const o = sc[i]; if (o && o[0]===(n.className||n.id)) { n.scrollTop = o[1]; n.scrollLeft = o[2]; } }); };
+    restore(); requestAnimationFrame(restore);
+  },
   title() {
     const el = document.getElementById('ui');
     el.innerHTML = `
