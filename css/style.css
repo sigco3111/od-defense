@@ -1,0 +1,94 @@
+/* 오드 디펜스: 파편 전쟁 — 다크 판타지 UI */
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; background:#14100b; color:#e8dcc0; font-family:'Noto Serif KR', serif; overflow:hidden; }
+#app { height:100%; }
+#ui { height:100%; position:relative; }
+#game-canvas { display:none; }
+
+/* 상단바 */
+.topbar { display:flex; align-items:center; gap:14px; height:44px; padding:0 12px;
+  background:linear-gradient(#2b2016,#1d150e); border-bottom:2px solid #8a6d2f; flex-wrap:nowrap; overflow-x:auto; }
+.topbar .title { font-weight:bold; color:#e8c96a; white-space:nowrap; }
+.res { white-space:nowrap; font-size:14px; }
+.res.gold { color:#e8c96a; } .res.aude { color:#7ec8e8; } .res.shard { color:#c98ae8; }
+.res.day, .res.ap { color:#b0a68a; }
+
+/* 버튼 */
+.btn { font-family:inherit; background:linear-gradient(#4a3524,#2b2016); color:#e8dcc0;
+  border:2px solid #8a6d2f; border-radius:4px; padding:10px 22px; font-size:16px; cursor:pointer; }
+.btn:active { transform:translateY(1px); }
+.btn.small { padding:4px 12px; font-size:13px; }
+.btn.big { padding:14px 40px; font-size:20px; display:block; margin:10px auto; min-width:220px; }
+.btn.danger { border-color:#b04030; color:#e88; }
+.btn.ghost { background:transparent; border-color:#554533; color:#b0a68a; margin-top:8px; }
+.btn:disabled { opacity:0.4; cursor:default; }
+.btnrow { display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap; }
+
+/* 화면 공통 */
+.screen { height:calc(100% - 44px); overflow-y:auto; padding:12px; }
+section { margin-bottom:20px; }
+h3 { color:#c9a227; border-bottom:1px solid #554533; padding-bottom:4px; margin-bottom:8px; font-size:16px; }
+.row { display:flex; justify-content:space-between; align-items:center; padding:8px 6px;
+  border-bottom:1px solid #332a1e; gap:8px; }
+.dim { color:#8a8068; font-size:12px; }
+.small-note { margin-top:6px; }
+.ok { color:#4a9e4a; }
+select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px solid #8a6d2f; padding:6px; border-radius:4px; }
+
+/* 카드 그리드 */
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
+.card { background:linear-gradient(#2b2016,#1d150e); border:2px solid #8a6d2f; border-radius:6px;
+  padding:8px; text-align:center; cursor:pointer; font-size:13px; }
+.card:active { transform:scale(0.97); }
+.card.filled { border-color:#c9a227; }
+.card-name { font-weight:bold; color:#e8c96a; font-size:15px; }
+.card-role { color:#8a8068; font-size:11px; }
+.card-stat { font-size:12px; margin-top:2px; }
+.card-cost { color:#7ec8e8; margin-top:2px; }
+.card-own { color:#b0a68a; font-size:11px; }
+
+/* 세계맵 */
+#map-canvas { display:block; width:100%; height:calc(100% - 44px); }
+.panel { position:absolute; right:12px; top:56px; width:min(320px, 90vw); background:rgba(20,16,11,0.95);
+  border:2px solid #8a6d2f; border-radius:8px; padding:12px; z-index:10; }
+.panel.hidden { display:none; }
+.panel-title { font-size:18px; font-weight:bold; border-left:4px solid; padding-left:8px; margin-bottom:8px; }
+.panel-title .sub { font-size:12px; color:#8a8068; font-weight:normal; }
+.panel-body { font-size:14px; line-height:1.6; }
+.panel-body.log { max-height:50vh; overflow-y:auto; }
+.panel-body.log div { border-bottom:1px solid #332a1e; padding:4px 0; }
+
+/* 타이틀 */
+#title-screen { height:100%; background:url('../assets/bg/title.jpg') center/cover, #14100b;
+  display:flex; align-items:center; justify-content:center; }
+#title-inner { text-align:center; background:rgba(20,16,11,0.72); padding:40px 30px; border-radius:12px;
+  border:2px solid #8a6d2f; }
+#game-logo { font-size:42px; font-weight:bold; color:#e8c96a; text-shadow:0 2px 8px #000; letter-spacing:2px; }
+#game-logo span { display:block; font-size:22px; color:#c9a227; margin-top:4px; letter-spacing:8px; }
+#title-menu { margin-top:24px; }
+.credits { margin-top:20px; font-size:11px; color:#8a8068; }
+.sel-title { font-size:22px; color:#e8c96a; margin-bottom:16px; }
+#nations { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+.nation-card { background:linear-gradient(#2b2016,#1d150e); border:2px solid; border-radius:8px;
+  padding:16px 20px; cursor:pointer; min-width:150px; }
+.nation-card:active { transform:scale(0.97); }
+.n-name { font-size:18px; font-weight:bold; }
+.n-diff { font-size:13px; color:#b0a68a; margin-top:4px; }
+.n-bonus { font-size:12px; color:#8a8068; margin-top:6px; }
+
+/* 전투 */
+#battle-wrap { display:flex; justify-content:center; background:#000; }
+#battle-canvas { width:100%; max-width:960px; height:auto; display:block; touch-action:manipulation; }
+#summon-bar { display:flex; gap:6px; overflow-x:auto; padding:8px; background:#1d150e; border-top:2px solid #8a6d2f; }
+.summon { font-family:inherit; flex:0 0 auto; background:linear-gradient(#4a3524,#2b2016); color:#e8dcc0;
+  border:2px solid #8a6d2f; border-radius:6px; padding:6px 12px; font-size:13px; cursor:pointer; }
+.summon:active { transform:translateY(1px); }
+.summon .cost { color:#7ec8e8; font-size:11px; }
+.summon .cnt { color:#b0a68a; font-size:11px; }
+
+/* 오버레이 */
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; z-index:100; }
+.overlay-box { background:linear-gradient(#2b2016,#1d150e); border:2px solid #c9a227; border-radius:10px;
+  padding:30px 40px; text-align:center; }
+.overlay-title { font-size:32px; font-weight:bold; color:#e8c96a; }
+.overlay-sub { margin:10px 0 20px; color:#b0a68a; }

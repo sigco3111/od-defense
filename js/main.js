@@ -1,0 +1,58 @@
+/* 오드 디펜스 — 메인 / 화면 라우터 / 타이틀 */
+const App = {
+  current: null, currentName: null, currentOpts: null,
+  screens: { map: MapScreen, castle: CastleScreen, formation: FormationScreen, macro: MacroScreen, battle: BattleScreen },
+  show(name, opts={}) {
+    if (this.current && this.current.unmount) this.current.unmount();
+    this.currentName = name; this.currentOpts = opts;
+    this.current = this.screens[name];
+    this.current.mount(document.getElementById('ui'), opts);
+  },
+  refresh() { this.show(this.currentName, this.currentOpts); },
+  title() {
+    const el = document.getElementById('ui');
+    el.innerHTML = `
+      <div id="title-screen">
+        <div id="title-inner">
+          <div id="game-logo">오드 디펜스<span>파편 전쟁</span></div>
+          <div id="title-menu"></div>
+        </div>
+      </div>`;
+    const menu = document.getElementById('title-menu');
+    let html = '';
+    if (State.hasSave()) html += `<button class="btn big" id="t-continue">이어하기</button>`;
+    html += `<button class="btn big" id="t-new">새 게임</button>`;
+    html += `<div class="credits">Defense of Fortune 2 오마주 · 스프라이트: 운명의 파편 에셋(CC0 계열) · pixelfx(MIT)</div>`;
+    menu.innerHTML = html;
+    const cont = document.getElementById('t-continue');
+    if (cont) cont.onclick = ()=>{ State.load(); this.show('map'); };
+    document.getElementById('t-new').onclick = ()=>this.nationSelect();
+  },
+  nationSelect() {
+    const el = document.getElementById('ui');
+    el.innerHTML = `
+      <div id="title-screen"><div id="title-inner">
+        <div class="sel-title">국가를 선택하세요</div>
+        <div id="nations">
+          ${['arendel','valheim','seyr'].map(id=>`
+            <div class="nation-card" data-n="${id}" style="border-color:${NATIONS[id].color}">
+              <div class="n-name" style="color:${NATIONS[id].color}">${NATIONS[id].ko}</div>
+              <div class="n-diff">난이도: ${NATIONS[id].diff}</div>
+              <div class="n-bonus">◈${START_BONUS[id].gold} ◆${START_BONUS[id].aude} ✦${START_BONUS[id].shards}</div>
+            </div>`).join('')}
+        </div>
+        <button class="btn ghost" id="n-back">돌아가기</button>
+      </div></div>`;
+    document.getElementById('n-back').onclick=()=>this.title();
+    document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
+      if (State.hasSave()) State.wipe();
+      State.newGame(b.dataset.n);
+      this.show('map');
+    });
+  },
+  async boot() {
+    await Sprites.load();
+    this.title();
+  },
+};
+window.addEventListener('DOMContentLoaded', ()=>App.boot());
