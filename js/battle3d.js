@@ -395,7 +395,7 @@ const Battle3D = {
     scene.fog = new THREE.FogExp2(new THREE.Color(TH.fog), TH.fogD);
 
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -50, 200);
-    this.placeCam(opts.az ?? -58, opts.el ?? 34, opts.zoom ?? 1.32);
+    this.placeCam(opts.az ?? -58, opts.el ?? 34, opts.zoom ?? 1.52);
 
     scene.add(new THREE.HemisphereLight(new THREE.Color(TH.hemi[0]), new THREE.Color(TH.hemi[1]), TH.hemi[2]));
     const sun = this.sun = new THREE.DirectionalLight(new THREE.Color(TH.sun), TH.sunI);
