@@ -8,6 +8,7 @@ const CastleScreen = {
       <span class="title">${c.name}</span>
       <span class="res gold">◈ ${State.s.gold}</span><span class="res aude">◆ ${State.s.aude}</span><span class="res shard">✦ ${State.s.shards}</span></div>
       <div class="screen">
+        <canvas id="castle-view" width="960" height="360"></canvas>
         <section><h3>시설</h3><div id="fac-list"></div></section>
         <section><h3>연구</h3><div id="research"></div></section>
         <section><h3>유닛 고용 (오드 소모)</h3><div id="hire" class="grid"></div></section>
@@ -15,6 +16,84 @@ const CastleScreen = {
       </div>`;
     document.getElementById('back').onclick = ()=>App.show('map');
     this.renderFac(opts.castleId); this.renderResearch(); this.renderHire(); this.renderGarrison(opts.castleId);
+    this.drawView(opts.castleId);
+  },
+  /* 아이소메트릭 성 개발 뷰 (원작 Development 화면 방식) */
+  drawView(castleId) {
+    const cv = document.getElementById('castle-view');
+    const ctx = cv.getContext('2d');
+    const cs = State.s.castles[castleId];
+    const TW=110, TH=56, OX=480, OY=60;
+    const tile=(i,j)=>({x:OX+(i-j)*TW/2, y:OY+(i+j)*TH/2});
+    // 배경
+    const g=ctx.createLinearGradient(0,0,0,360);
+    g.addColorStop(0,'#241b12'); g.addColorStop(1,'#4a3a26');
+    ctx.fillStyle=g; ctx.fillRect(0,0,960,360);
+    const GW=5, GH=3;
+    // 타일
+    for (let i=0;i<GW;i++) for (let j=0;j<GH;j++) {
+      const p=tile(i,j);
+      ctx.beginPath();
+      ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+TW/2,p.y+TH/2); ctx.lineTo(p.x,p.y+TH); ctx.lineTo(p.x-TW/2,p.y+TH/2);
+      ctx.closePath();
+      ctx.fillStyle='rgba(201,176,131,0.16)'; ctx.fill();
+      ctx.strokeStyle='rgba(138,109,47,0.5)'; ctx.lineWidth=1.5; ctx.stroke();
+    }
+    // 시설 배치: 활성 시설을 타일에 순서대로
+    const active = FACILITY_IDS.filter(f=>(cs.facilities[f]||0)>0);
+    const emptyCount = GW*GH - active.length;
+    const drawBuilding = (fid, lv, p)=>{
+      ctx.save(); ctx.translate(p.x, p.y+TH/2);
+      if (fid==='aude_mine') {  // 오드 생산소: 자줏빛 수정 탑
+        ctx.fillStyle='#5a4a38'; ctx.fillRect(-22,-16,44,16);
+        ctx.fillStyle='#8a6ae8'; ctx.beginPath(); ctx.arc(0,-30,13,0,7); ctx.fill();
+        ctx.fillStyle='rgba(200,170,255,0.6)'; ctx.beginPath(); ctx.arc(-4,-34,5,0,7); ctx.fill();
+        ctx.strokeStyle='#3a2f22'; ctx.strokeRect(-22,-16,44,16);
+      } else if (fid==='market') {  // 시장: 천막 집
+        ctx.fillStyle='#7a5a3a'; ctx.fillRect(-24,-22,48,22);
+        ctx.fillStyle='#c9a227'; ctx.beginPath(); ctx.moveTo(-28,-22); ctx.lineTo(0,-40); ctx.lineTo(28,-22); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle='#3a2f22'; ctx.strokeRect(-24,-22,48,22);
+      } else if (fid==='workshop') {  // 공방 연구소
+        ctx.fillStyle='#5a5a62'; ctx.fillRect(-22,-30,44,30);
+        ctx.fillStyle='#3a3a42'; ctx.fillRect(-16,-44,12,14);
+        ctx.fillStyle='#c96a2a'; ctx.beginPath(); ctx.arc(8,-36,7,0,7); ctx.fill();
+        ctx.strokeStyle='#2a2a30'; ctx.strokeRect(-22,-30,44,30);
+      } else if (fid==='barracks') {  // 훈련소: 탑
+        ctx.fillStyle='#6b4a34'; ctx.fillRect(-18,-38,36,38);
+        ctx.fillStyle='#8a6d2f'; ctx.fillRect(-22,-46,44,10);
+        ctx.strokeStyle='#3a2f22'; ctx.strokeRect(-18,-38,36,38);
+      } else if (fid==='wall') {  // 성벽 강화: 성벽 조각
+        ctx.fillStyle='#6b5a44'; ctx.fillRect(-30,-20,60,20);
+        ctx.fillStyle='#7a6850';
+        for (let k=0;k<4;k++) ctx.fillRect(-30+k*16,-28,10,8);
+        ctx.strokeStyle='#3a2f22'; ctx.strokeRect(-30,-20,60,20);
+      }
+      // 라벨
+      ctx.fillStyle='rgba(20,16,11,0.8)'; ctx.fillRect(-34,4,68,16);
+      ctx.fillStyle='#e8c96a'; ctx.font='10px "Noto Serif KR",serif'; ctx.textAlign='center';
+      ctx.fillText(`${FACILITIES[fid].ko} Lv.${lv}`, 0, 16);
+      ctx.restore();
+    };
+    let ti=0;
+    for (const fid of active) {
+      const i=ti%GW, j=Math.floor(ti/GW);
+      drawBuilding(fid, cs.facilities[fid], tile(i,j));
+      ti++;
+    }
+    // +Build 빈 타일 (최대 6개 표시)
+    for (let e=0; e<Math.min(emptyCount,6); e++) {
+      const idx=ti+e; const i=idx%GW, j=Math.floor(idx/GW);
+      const p=tile(i,j);
+      ctx.fillStyle='rgba(232,220,192,0.55)'; ctx.font='12px serif'; ctx.textAlign='center';
+      ctx.fillText('+Build', p.x, p.y+TH/2+4);
+    }
+    // 주둔 유닛 스프라이트
+    let gi=0;
+    for (const gr of cs.garrison.slice(0,8)) {
+      const p=tile(3+ (gi%2), Math.floor(gi/2)%GH);
+      Sprites.draw(ctx, gr.unitId, 'idle', performance.now()/1000+gi, p.x-30+ (gi%2)*20, p.y+TH/2+10, false, 1.5);
+      gi++;
+    }
   },
   renderFac(castleId) {
     const cs = State.s.castles[castleId];
