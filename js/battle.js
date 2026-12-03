@@ -322,6 +322,8 @@ const BattleScreen = {
   hit(attacker, target, dmg) {
     dmg = Math.max(1, Math.round(dmg*(0.9+Math.random()*0.2) * this.DMG_SCALE));
     if (target==='castle') {
+      // 수비군 전멸 후 남은 성벽: 무방비 상태로 피해 2.5배 (마무리 구간 단축)
+      if (!this.units.some(x=>x.side==='foe'&&x.hp>0)) dmg = Math.max(1, Math.round(dmg*2.5));
       this.dur = Math.max(0, this.dur - dmg);
       this.addDmg('castle', '-'+dmg, '#e8a03a');
       return;
