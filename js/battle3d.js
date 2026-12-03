@@ -47,7 +47,7 @@ const Battle3D = {
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(90, 24, 12), skyMat));
 
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -50, 200);
-    this.placeCam(opts.az ?? -58, opts.el ?? 34, opts.zoom ?? 1);
+    this.placeCam(opts.az ?? -58, opts.el ?? 34, opts.zoom ?? 1.32);
     scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x6a5a44, 0.55));
     const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
     sun.position.set(9, 13, -7); sun.castShadow = true;
