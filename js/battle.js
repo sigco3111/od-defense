@@ -513,6 +513,7 @@ const BattleScreen = {
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.heroCard.t*2);
       ctx.fillStyle='rgba(10,8,14,0.55)'; ctx.fillRect(0,0,this.W,this.H);
+      ctx.translate(cx, cy); ctx.scale(1/sxK, 1/syK); ctx.translate(-cx, -cy);   // 늘어난 오버레이 캔버스 보정 (화면 픽셀 비율)
       // 카드 프레임
       ctx.fillStyle='#1d1826'; ctx.fillRect(cx-cw/2, cy-ch/2, cw, ch);
       ctx.strokeStyle='#c9a227'; ctx.lineWidth=3; ctx.strokeRect(cx-cw/2, cy-ch/2, cw, ch);

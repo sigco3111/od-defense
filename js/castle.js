@@ -32,7 +32,7 @@ const CastleScreen = {
     const A = this._assets || (this._assets = {});
     const need = ['bg', ...FACILITY_IDS];
     for (const k of need) if (!A[k]) {
-      const im = new Image(); im.src = 'assets/village/' + k + (k==='bg'?'.jpg':'.png') + '?v=83';
+      const im = new Image(); im.src = 'assets/village/' + k + (k==='bg'?'.jpg':'.png') + '?v=84';
       im.onload = ()=>{ if (document.getElementById('castle-view')===cv) this.drawView(castleId); };
       A[k] = im;
     }
@@ -40,7 +40,7 @@ const CastleScreen = {
     if (ready('bg')) ctx.drawImage(A.bg, 0, 0, 960, 360);
     else { ctx.fillStyle='#2a2016'; ctx.fillRect(0,0,960,360); }
     // 시설별 고정 슬롯 (바닥 중심 좌표)
-    const SLOT = {wall:[235,200], aude_mine:[395,178], workshop:[575,178], barracks:[725,200], market:[350,252], pub:[610,252]};
+    const SLOT = {wall:[275,200], aude_mine:[405,176], workshop:[560,176], barracks:[690,200], market:[360,252], pub:[605,252]};
     const BH = 104;
     const order = FACILITY_IDS.slice().sort((x,y)=>SLOT[x][1]-SLOT[y][1]);
     for (const fid of order) {
