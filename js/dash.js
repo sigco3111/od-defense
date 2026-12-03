@@ -1,4 +1,4 @@
-/* 오드 디펜스 — 현황 대시보드: 세력 비교 · 내 경제 · 전투 기록 · 최근 동향 */
+/* 컨퀘스트 오브 오드 — 현황 대시보드: 세력 비교 · 내 경제 · 전투 기록 · 최근 동향 */
 const DashScreen = {
   nationStats(nid) {
     const s = State.s, owned = CASTLES.filter(c=>s.castles[c.id].owner===nid);

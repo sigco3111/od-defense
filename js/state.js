@@ -1,4 +1,4 @@
-/* 오드 디펜스 — 게임 상태 / 저장 / 턴 처리 */
+/* 컨퀘스트 오브 오드 — 게임 상태 / 저장 / 턴 처리 */
 const SAVE_KEY = 'od-defense-save-v1';
 
 const State = {

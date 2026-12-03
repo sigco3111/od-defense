@@ -2,7 +2,7 @@
 // 공격 모션이 이동/대기와 반대 방향을 보는 시트
 const ATTACK_FLIP = new Set(['lm-mw3','lm-fw']);
 const NATIVE_LEFT = new Set(['vx-dk','e-dark_knight','e-eye','uf-gunner','lm-mh']);
-/* 오드 디펜스 — 전투 3D 뷰 (od-lore-diorama 방식: 정육면 복셀 디오라마 + SD 빌보드)
+/* 컨퀘스트 오브 오드 — 전투 3D 뷰 (od-lore-diorama 방식: 정육면 복셀 디오라마 + SD 빌보드)
  * BattleScreen의 로직(p/lane/매크로)은 그대로 두고, 화면만 Three.js로 그린다.
  * 실패 시(WebGL 없음 등) BattleScreen이 2D 폴백을 쓴다.
  * 지형: 복셀 그리드 + 면 컬링 + 정점 AO (od-lore-diorama src/mesher.js, diorama.js 포팅) */

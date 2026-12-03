@@ -1,4 +1,4 @@
-/* 오드 디펜스: 파편 전쟁 — 유닛 데이터 (25 클래스)
+/* 컨퀘스트 오브 오드 — 유닛 데이터 (25 클래스)
  * cost: 소환 오드, hp/atk: 기본 능력, range: 사거리(px), spd: 이동속도, cd: 공격 쿨다운(s)
  * role: melee/ranged/healer/mage, tier: 연구 단계 (0=기본)
  * skill: {name, desc, cd, power} */

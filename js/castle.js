@@ -1,4 +1,4 @@
-/* 오드 디펜스 — 성 관리 화면 (시설 건설, 연구, 유닛 고용, 주둔 배치) */
+/* 컨퀘스트 오브 오드 — 성 관리 화면 (시설 건설, 연구, 유닛 고용, 주둔 배치) */
 const CastleScreen = {
   mount(el, opts) {
     const c = CASTLE_BY_ID[opts.castleId];

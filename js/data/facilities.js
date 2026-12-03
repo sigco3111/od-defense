@@ -1,4 +1,4 @@
-/* 오드 디펜스: 파편 전쟁 — 시설 데이터 */
+/* 컨퀘스트 오브 오드 — 시설 데이터 */
 const FACILITIES = {
   aude_mine: {ko:'오드 생산소', desc:'하루 오드 +40', max:5, cost:l=>({gold:150*l, aude:0}),   icon:'◆'},
   market:    {ko:'시장',        desc:'하루 골드 +60', max:5, cost:l=>({gold:120*l, aude:0}),   icon:'◈'},

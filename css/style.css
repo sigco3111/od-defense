@@ -1,4 +1,4 @@
-/* 오드 디펜스: 파편 전쟁 — 다크 판타지 UI */
+/* 컨퀘스트 오브 오드 — 다크 판타지 UI */
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html, body { height:100%; background:#14100b; color:#e8dcc0; font-family:'Noto Serif KR', serif; overflow:hidden; }
 html { background:#14100b; }
@@ -312,3 +312,8 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 @keyframes endZoom { from { transform:scale(1); } to { transform:scale(1.12); } }
 @media (max-width:620px) { .ending-ov .overlay-title { font-size:30px; } }
 @media (max-width:620px) { .ending-ov.win .ending-art { background-position:18% center; } .ending-ov.lose .ending-art { background-position:30% center; } }
+
+/* 언어 토글 */
+#btn-lang { position:fixed; right:84px; bottom:8px; z-index:60; font:11px/1 serif; letter-spacing:1px; padding:7px 10px; border-radius:14px; background:rgba(29,21,14,0.88); color:#e8c96a; border:1px solid #8a6d2f; cursor:pointer; }
+@media (max-width:600px) { #btn-lang { bottom:74px; } }
+@media (max-width:620px) { body:has(#map-bottombar) #btn-lang { bottom:auto; right:auto; left:92px; top:50px; } }

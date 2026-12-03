@@ -1,4 +1,4 @@
-/* 오드 디펜스 — 메인 / 화면 라우터 / 타이틀 */
+/* 컨퀘스트 오브 오드 — 메인 / 화면 라우터 / 타이틀 */
 const App = {
   current: null, currentName: null, currentOpts: null,
   screens: { map: MapScreen, castle: CastleScreen, formation: FormationScreen, macro: MacroScreen, battle: BattleScreen, dash: DashScreen },
@@ -22,7 +22,7 @@ const App = {
     el.innerHTML = `
       <div id="title-screen">
         <div id="title-inner">
-          <div id="game-logo">오드 디펜스<span>파편 전쟁</span></div>
+          <div id="game-logo">${GAME_TITLE.ko}${GAME_TITLE.koSub?`<span>${GAME_TITLE.koSub}</span>`:''}</div>
           <div id="title-menu"></div>
         </div>
       </div>`;

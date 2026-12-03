@@ -1,4 +1,4 @@
-/* 오드 디펜스 — 스프라이트 로더/렌더러
+/* 컨퀘스트 오브 오드 — 스프라이트 로더/렌더러
  * units.json/enemies.json 매니페스트 기반 스프라이트시트 애니메이션 */
 const Sprites = {
   manifests: {},   // id -> manifest
