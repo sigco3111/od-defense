@@ -1,0 +1,1115 @@
+[
+{
+"id": "lm-mw3",
+"cw": 108,
+"ch": 51,
+"ax": 51.0,
+"ay": 50,
+"bodyH": 38,
+"bodyW": 26,
+"dx": 3.5,
+"anims": {
+"idle": {
+"row": 0,
+"n": 10,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 6,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 4,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 3,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 9,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "솔져",
+"en": "Soldier",
+"pack": "Medieval Warrior 3"
+},
+{
+"id": "lm-hu2",
+"cw": 68,
+"ch": 47,
+"ax": 19.0,
+"ay": 46,
+"bodyH": 36,
+"bodyW": 32,
+"dx": 1.2,
+"anims": {
+"idle": {
+"row": 0,
+"n": 10,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 6,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 3,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 10,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "아처",
+"en": "Archer",
+"pack": "Huntress 2"
+},
+{
+"id": "lm-hu",
+"cw": 89,
+"ch": 67,
+"ax": 39.0,
+"ay": 66,
+"bodyH": 42,
+"bodyW": 32,
+"dx": 0.6,
+"anims": {
+"idle": {
+"row": 0,
+"n": 8,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 5,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 3,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 8,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "스카우트",
+"en": "Scout",
+"pack": "Huntress"
+},
+{
+"id": "ng-boy",
+"cw": 64,
+"ch": 59,
+"ax": 32.0,
+"ay": 59,
+"bodyH": 53,
+"bodyW": 28,
+"dx": -6.0,
+"anims": {
+"idle": {
+"row": 0,
+"n": 10,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 10,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 10,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 3,
+"n": 10,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "시프",
+"en": "Thief",
+"pack": "Ninja Boy"
+},
+{
+"id": "lm-wz",
+"cw": 169,
+"ch": 138,
+"ax": 67.5,
+"ay": 137,
+"bodyH": 86,
+"bodyW": 57,
+"dx": 12.2,
+"anims": {
+"idle": {
+"row": 0,
+"n": 6,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 4,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 7,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "힐러",
+"en": "Healer",
+"pack": "Wizard Pack"
+},
+{
+"id": "lm-fw",
+"cw": 116,
+"ch": 61,
+"ax": 68.0,
+"ay": 60,
+"bodyH": 45,
+"bodyW": 40,
+"dx": -9.2,
+"anims": {
+"idle": {
+"row": 0,
+"n": 10,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 7,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 3,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 7,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "워리어",
+"en": "Warrior",
+"pack": "Fantasy Warrior"
+},
+{
+"id": "uf-archer",
+"cw": 33,
+"ch": 25,
+"ax": 11.5,
+"ay": 24,
+"bodyH": 22,
+"bodyW": 19,
+"dx": 0.5,
+"anims": {
+"idle": {
+"row": 0,
+"n": 8,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 8,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "스나이퍼",
+"en": "Sniper",
+"pack": "UnitForge Archer"
+},
+{
+"id": "lm-ew",
+"cw": 96,
+"ch": 71,
+"ax": 26.5,
+"ay": 70,
+"bodyH": 58,
+"bodyW": 35,
+"dx": 21.2,
+"anims": {
+"idle": {
+"row": 0,
+"n": 8,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 4,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 5,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "소서러",
+"en": "Sorcerer",
+"pack": "Evil Wizard"
+},
+{
+"id": "lm-hk",
+"cw": 97,
+"ch": 73,
+"ax": 39.5,
+"ay": 71,
+"bodyH": 51,
+"bodyW": 47,
+"dx": -4.6,
+"anims": {
+"idle": {
+"row": 0,
+"n": 11,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 7,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 4,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 11,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "나이트",
+"en": "Knight",
+"pack": "Hero Knight"
+},
+{
+"id": "ng-girl",
+"cw": 65,
+"ch": 69,
+"ax": 32.5,
+"ay": 69,
+"bodyH": 60,
+"bodyW": 35,
+"dx": -6.8,
+"anims": {
+"idle": {
+"row": 0,
+"n": 10,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 10,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 10,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 3,
+"n": 10,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "닌자",
+"en": "Ninja",
+"pack": "Ninja Girl"
+},
+{
+"id": "vx-mf",
+"cw": 107,
+"ch": 63,
+"ax": 62.0,
+"ay": 60,
+"bodyH": 54,
+"bodyW": 28,
+"dx": 1.2,
+"anims": {
+"idle": {
+"row": 0,
+"n": 6,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 6,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 3,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 4,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "알케미스트",
+"en": "Alchemist",
+"pack": "Voxel Frost Mage"
+},
+{
+"id": "lm-hk2",
+"cw": 88,
+"ch": 63,
+"ax": 38.0,
+"ay": 62,
+"bodyH": 39,
+"bodyW": 32,
+"dx": 1.4,
+"anims": {
+"idle": {
+"row": 0,
+"n": 11,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 6,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 4,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 9,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "템플나이트",
+"en": "Templar",
+"pack": "Hero Knight 2"
+},
+{
+"id": "uf-gunner",
+"cw": 41,
+"ch": 29,
+"ax": 15.0,
+"ay": 24,
+"bodyH": 22,
+"bodyW": 26,
+"dx": 4.4,
+"anims": {
+"idle": {
+"row": 0,
+"n": 8,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 8,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "캐노니어",
+"en": "Cannoneer",
+"pack": "UnitForge Gunner"
+},
+{
+"id": "lm-ew2",
+"cw": 164,
+"ch": 143,
+"ax": 63.5,
+"ay": 142,
+"bodyH": 104,
+"bodyW": 57,
+"dx": 10.7,
+"anims": {
+"idle": {
+"row": 0,
+"n": 8,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 3,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 7,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "네크로맨서",
+"en": "Necromancer",
+"pack": "Evil Wizard 2"
+},
+{
+"id": "vx-dk",
+"cw": 64,
+"ch": 64,
+"ax": 32.0,
+"ay": 60,
+"bodyH": 56,
+"bodyW": 32,
+"dx": -0.2,
+"anims": {
+"idle": {
+"row": 0,
+"n": 8,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 8,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "나이트메어",
+"en": "Nightmare",
+"pack": "Voxel Dark Knight"
+},
+{
+"id": "lm-mh3",
+"cw": 126,
+"ch": 82,
+"ax": 68.0,
+"ay": 81,
+"bodyH": 41,
+"bodyW": 44,
+"dx": -1.9,
+"anims": {
+"idle": {
+"row": 0,
+"n": 10,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 7,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 3,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 11,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "어새신",
+"en": "Assassin",
+"pack": "Martial Hero 3"
+},
+{
+"id": "lm-mh2",
+"cw": 114,
+"ch": 68,
+"ax": 27.5,
+"ay": 66,
+"bodyH": 56,
+"bodyW": 33,
+"dx": 12.3,
+"anims": {
+"idle": {
+"row": 0,
+"n": 4,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 4,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 3,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 7,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "클레릭",
+"en": "Cleric",
+"pack": "Martial Hero 2"
+},
+{
+"id": "lm-mw",
+"cw": 157,
+"ch": 126,
+"ax": 65.5,
+"ay": 125,
+"bodyH": 81,
+"bodyW": 45,
+"dx": 7.7,
+"anims": {
+"idle": {
+"row": 0,
+"n": 6,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 4,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 3,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 9,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "팔라딘",
+"en": "Paladin",
+"pack": "Medieval Warrior"
+},
+{
+"id": "lm-mw2",
+"cw": 98,
+"ch": 57,
+"ax": 42.0,
+"ay": 56,
+"bodyH": 41,
+"bodyW": 26,
+"dx": 4.4,
+"anims": {
+"idle": {
+"row": 0,
+"n": 8,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 4,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 4,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 6,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "마이스터",
+"en": "Meister",
+"pack": "Medieval Warrior 2"
+},
+{
+"id": "lm-ew3",
+"cw": 90,
+"ch": 68,
+"ax": 26.5,
+"ay": 67,
+"bodyH": 53,
+"bodyW": 37,
+"dx": -5.0,
+"anims": {
+"idle": {
+"row": 0,
+"n": 10,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 13,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 3,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 18,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "서머너",
+"en": "Summoner",
+"pack": "Evil Wizard 3"
+},
+{
+"id": "uf-knight",
+"cw": 34,
+"ch": 28,
+"ax": 14.5,
+"ay": 25,
+"bodyH": 23,
+"bodyW": 19,
+"dx": -1.3,
+"anims": {
+"idle": {
+"row": 0,
+"n": 8,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 8,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "홀리나이트",
+"en": "Holy Knight",
+"pack": "UnitForge Knight"
+},
+{
+"id": "uf-spearman",
+"cw": 32,
+"ch": 25,
+"ax": 12.0,
+"ay": 24,
+"bodyH": 22,
+"bodyW": 16,
+"dx": -0.6,
+"anims": {
+"idle": {
+"row": 0,
+"n": 8,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 8,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "섀도나이트",
+"en": "Shadow Knight",
+"pack": "UnitForge Spearman"
+},
+{
+"id": "lm-mh",
+"cw": 125,
+"ch": 71,
+"ax": 29.5,
+"ay": 70,
+"bodyH": 52,
+"bodyW": 37,
+"dx": 11.4,
+"anims": {
+"idle": {
+"row": 0,
+"n": 8,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 6,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 4,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 6,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "프리스트",
+"en": "Priest",
+"pack": "Martial Hero"
+},
+{
+"id": "lm-kg",
+"cw": 146,
+"ch": 84,
+"ax": 64.5,
+"ay": 83,
+"bodyH": 81,
+"bodyW": 37,
+"dx": 2.9,
+"anims": {
+"idle": {
+"row": 0,
+"n": 6,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 8,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 6,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 4,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 11,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "로얄가드",
+"en": "Royal Guard",
+"pack": "Medieval King"
+},
+{
+"id": "vx-mage",
+"cw": 107,
+"ch": 63,
+"ax": 62.0,
+"ay": 60,
+"bodyH": 54,
+"bodyW": 28,
+"dx": 1.2,
+"anims": {
+"idle": {
+"row": 0,
+"n": 6,
+"fps": 8,
+"loop": true
+},
+"run": {
+"row": 1,
+"n": 6,
+"fps": 12,
+"loop": true
+},
+"attack": {
+"row": 2,
+"n": 8,
+"fps": 12,
+"loop": false
+},
+"hit": {
+"row": 3,
+"n": 3,
+"fps": 12,
+"loop": false
+},
+"death": {
+"row": 4,
+"n": 4,
+"fps": 9,
+"loop": false
+}
+},
+"ko": "위자드",
+"en": "Wizard",
+"pack": "Voxel Mage"
+}
+]
