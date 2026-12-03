@@ -87,7 +87,7 @@ const BattleScreen = {
     return {target:null, action:'wait'};
   },
   loop(now) {
-    const dt = Math.min(0.05, (now-this.last)/1000); this.last = now; this.t += dt;
+    const dt = Math.min(0.05, Math.max(0, (now-this.last)/1000)); this.last = now; this.t += dt;
     if (!this.over) this.update(dt);
     this.draw();
     if (this.alive) requestAnimationFrame(this.loop);
