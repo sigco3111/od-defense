@@ -98,6 +98,8 @@ const State = {
     if (s.gold < 0) { s.gold = 0; this.addLog('보급비가 부족합니다! 시장을 늘리세요.'); }
     // 적 반격 (몬스터 + 적 국가)
     this._enemyRaids();
+    // 라이벌 국가 확장전 (AI vs AI/몬스터)
+    this._aiNationTurns();
     // 승리 조건: 모든 성 점령
     if (CASTLES.every(c=>s.castles[c.id].owner===s.nation)) { s.won = true; s.over = true; this.addLog('대륙을 통일했습니다!'); }
     this.save();
@@ -122,6 +124,41 @@ const State = {
         this.addLog(`${c.name}이(가) ${NATIONS[from.nation].ko}에게 함락되었습니다!`);
         if (!this.playerCastles().length) { s.over = true; this.addLog('모든 성을 잃었습니다.'); }
       }
+    }
+  },
+  _garrisonPower(g) {
+    return g.reduce((a,x)=>a+x.count*(UNIT_BY_ID[x.unitId]?UNIT_BY_ID[x.unitId].hp*0.3:30), 0);
+  },
+  /* 라이벌 국가 AI: 하루 1회, 인접 타국/몬스터 성을 자동 공격 (플레이어 성은 레이드가 담당) */
+  _aiNationTurns() {
+    const s = this.s;
+    if (s.over || s.day <= 3) return;   // 개전 유예
+    for (const nid of ['arendel','valheim','seyr']) {
+      if (nid === s.nation) continue;
+      const owned = CASTLES.filter(c=>s.castles[c.id].owner===nid);
+      if (!owned.length) continue;
+      if (Math.random() > 0.6) continue;   // 매일 움직이지는 않음
+      // 공격 후보: 자국 성에 인접한 비자국·비플레이어 성
+      const cand = new Set();
+      for (const c of owned) for (const n of this.neighbors(c.id)) {
+        const o = s.castles[n].owner;
+        if (o!==nid && o!==s.nation) cand.add(n);
+      }
+      if (!cand.size) continue;
+      const tid = [...cand][Math.floor(Math.random()*cand.size)];
+      const tc = CASTLE_BY_ID[tid], tcs = s.castles[tid];
+      const from = owned.filter(c=>this.neighbors(c.id).includes(tid))
+        .sort((a,b)=>this._garrisonPower(s.castles[b.id].garrison)-this._garrisonPower(s.castles[a.id].garrison))[0];
+      const atk = this._garrisonPower(s.castles[from.id].garrison) * 2 * (1 + s.day*0.03) * (0.8+Math.random()*0.4);
+      const def = this._garrisonPower(tcs.garrison) + this.wallMax(tid)*0.06;
+      if (atk <= def) continue;
+      const prevOwner = tcs.owner;
+      tcs.owner = nid;
+      tcs.garrison = this._startingGarrison({...tc, nation:nid});
+      tcs.facilities = {aude_mine:0, market:0, workshop:0, barracks:0, wall:0};
+      this.addLog(`${NATIONS[nid].ko}이(가) ${tc.name}을(를) 점령했습니다.`);
+      if (prevOwner!=='monster' && !CASTLES.some(c=>s.castles[c.id].owner===prevOwner))
+        this.addLog(`${NATIONS[prevOwner].ko}이(가) 멸망했습니다!`);
     }
   },
   canResearch(tier) {
