@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const TILE = 4, VS = 0.25, BASE = 4, STEP = 3, MG = 1;   // 타일=복셀4칸=월드1, 기본높이/단차(복셀)
 const W = 18, D = 9, UNIT_H = 1.35;                       // 보드 타일 수: x=진행축, z=레인축
@@ -271,10 +272,10 @@ function pickTreeKind(theme, rng) {
 }
 function pickPropKind(theme, rng) {
   const r = rng();
-  if (theme === 'grass') return r < 0.6 ? 'Flowers_1' : 'Chest_Closed';
-  if (theme === 'snow') return r < 0.7 ? 'Crystal_Big' : 'Flowers_1';
-  if (theme === 'desert') return r < 0.6 ? 'Chest_Closed' : 'Crystal_Big';
-  return r < 0.75 ? 'Crystal_Big' : 'Chest_Closed';
+  if (theme === 'grass') return r < 0.3 ? 'Flowers_1' : r < 0.45 ? 'Chest_Closed' : pick(['dk:barrel','dk:crate','dk:mushrooms','dk:pot_large','dk:straw_pile','dk:sack_coins'], rng);
+  if (theme === 'snow') return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Flowers_1' : pick(['dk:lantern','dk:pillar_broken','dk:urn','dk:rubble_small','dk:obelisk'], rng);
+  if (theme === 'desert') return r < 0.3 ? 'Chest_Closed' : r < 0.4 ? 'Crystal_Big' : pick(['dk:bones','dk:skull_pile','dk:rubble_large','dk:jars','dk:obelisk','dk:pillar_broken'], rng);
+  return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Chest_Closed' : pick(['dk:brazier','dk:bones','dk:chains','dk:obelisk','dk:rubble_large','dk:ore_rock'], rng);
 }
 
 /* 대형 복셀 성 (Grand): 4코너 타워 + 게이트하우스 + 대형 킵 */
@@ -430,6 +431,13 @@ const Battle3D = {
 
     this.extTrees = []; this.extProps = [];
     this.buildBoard();
+    // 성 고원 입구 고정 장식: 깃발 + 화로/횃불 (테마별)
+    const zMid = Math.floor(D / 2);
+    const acc = this.themeKey === 'lava' ? 'dk:brazier' : this.themeKey === 'snow' ? 'dk:lantern' : 'dk:torch_standing';
+    this.extProps.push({ kind: 'dk:banner_standing', tx: W - 4, tz: zMid - 2, ch: this.topVox(W - 4, zMid - 2) });
+    this.extProps.push({ kind: 'dk:banner_standing', tx: W - 4, tz: zMid + 1, ch: this.topVox(W - 4, zMid + 1) });
+    this.extProps.push({ kind: acc, tx: W - 3, tz: zMid - 2, ch: this.topVox(W - 3, zMid - 2) });
+    this.extProps.push({ kind: acc, tx: W - 3, tz: zMid + 1, ch: this.topVox(W - 3, zMid + 1) });
     this.buildCastle();
     this.loadExtModels();
     this.unitObjs = new Map();
@@ -603,22 +611,27 @@ const Battle3D = {
     const items = [...(this.extTrees || []), ...(this.extProps || [])];
     if (!items.length) return;
     const BASEP = 'assets3d/cubeworld/';
-    const mtlL = new MTLLoader(), objL = new OBJLoader();
+    const mtlL = new MTLLoader(), objL = new OBJLoader(), glbL = new GLTFLoader();
     const cache = {};
-    const loadOne = (kind) => cache[kind] || (cache[kind] = new Promise((res) => {
+    const loadOne = (kind) => kind.startsWith('dk:')
+      ? (cache[kind] || (cache[kind] = new Promise((res) => {
+          glbL.load('assets3d/dungeon/glb/' + kind.slice(3) + '.glb', (g) => res(g.scene), undefined, () => res(null));
+        })))
+      : (cache[kind] || (cache[kind] = new Promise((res) => {
       mtlL.load(BASEP + kind + '.mtl', (mtl) => {
         mtl.preload();
         for (const kk in mtl.materials) { const mm = mtl.materials[kk]; if (mm.map) { mm.map.magFilter = THREE.NearestFilter; mm.map.minFilter = THREE.NearestFilter; } }
         objL.setMaterials(mtl);
         objL.load(BASEP + kind + '.obj', res, undefined, () => res(null));
       }, undefined, () => { objL.setMaterials(null); objL.load(BASEP + kind + '.obj', res, undefined, () => res(null)); });
-    }));
+      })));
     for (const it of items) {
       loadOne(it.kind).then((tpl) => {
         if (!tpl || !this.active || !this.scene) return;
         const bb = new THREE.Box3().setFromObject(tpl);
         const size = bb.getSize(new THREE.Vector3());
-        const target = (it.kind.startsWith('Tree') || it.kind.startsWith('DeadTree')) ? 1.5 : 0.55;
+        const DK_TALL = ['dk:banner_standing','dk:obelisk','dk:pillar_broken','dk:brazier','dk:torch_standing','dk:lantern'];
+        const target = (it.kind.startsWith('Tree') || it.kind.startsWith('DeadTree')) ? 1.5 : DK_TALL.includes(it.kind) ? 0.95 : 0.55;
         const k = target / (size.y || 1);
         const m = tpl.clone(true);
         m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
