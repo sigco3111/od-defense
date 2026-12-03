@@ -189,3 +189,10 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
 #boss-intro .boss-intro-name { color:#e8dcc0; font-size:42px; letter-spacing:.3em; text-shadow:0 0 26px #8a4aff, 0 0 60px #5a2acc; }
 #boss-intro .boss-intro-sub { color:#c9b8e8; font-size:14px; letter-spacing:.18em; margin-top:12px; }
 @keyframes bossIntroFade { 0% {opacity:0} 14% {opacity:1} 74% {opacity:1} 100% {opacity:0} }
+
+/* 캠페인 종료 연출 */
+.ending-box { min-width: 260px; text-align: center; }
+.ending-stats { margin: 14px 0 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+.ending-stats div { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(232,201,106,0.25); padding: 4px 2px; }
+.ending-stats span { color: #b8a888; font-size: 13px; }
+.ending-stats b { color: #e8c96a; }

@@ -34,6 +34,33 @@ const MapScreen = {
     this.computePositions();
     if (!this.view) this.resetView();
     this.draw();
+    if (State.s.over) this.showEnding();
+  },
+  /* 캠페인 종료 연출: 통일 엔딩 / 멸망 */
+  showEnding() {
+    const s = State.s, st = s.stats || {};
+    const won = s.won;
+    const ov = document.createElement('div');
+    ov.className = 'overlay';
+    ov.innerHTML = `<div class="overlay-box ending-box">
+      <div class="overlay-title">${won?'대륙 통일':'멸망'}</div>
+      <div class="overlay-sub">${won
+        ? `${NATIONS[s.nation].ko}의 깃발이 41개 성 모두에 펼쳐졌습니다`
+        : `모든 성을 잃고 ${NATIONS[s.nation].ko}의 깃발이 꺾였습니다`}</div>
+      <div class="ending-stats">
+        <div><span>소요 일수</span><b>${s.day}일</b></div>
+        <div><span>전투 승리</span><b>${st.win||0}</b></div>
+        <div><span>공격 실패</span><b>${st.lose||0}</b></div>
+        <div><span>후퇴</span><b>${st.retreat||0}</b></div>
+        <div><span>침공 격퇴</span><b>${st.repel||0}</b></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" id="end-new">새 게임</button>
+        <button class="btn" id="end-title">타이틀로</button>
+      </div></div>`;
+    document.getElementById('ui').appendChild(ov);
+    document.getElementById('end-new').onclick = ()=>{ State.wipe(); App.nationSelect(); };
+    document.getElementById('end-title').onclick = ()=>App.title();
   },
   unmount() {
     if (this._onResize) { window.removeEventListener('resize', this._onResize); this._onResize = null; }

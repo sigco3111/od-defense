@@ -28,6 +28,7 @@ const State = {
       ],
       log: [],
       armyAt: CASTLES.find(c=>c.nation===nationId && c.capital).id,
+      stats: {win:0, lose:0, retreat:0, repel:0},
       over: false, won: false,
     };
     this.addLog(`${NATIONS[nationId].ko}의 여정이 시작됩니다.`);
@@ -94,6 +95,7 @@ const State = {
       const cs = s.castles[c.id];
       const defPower = cs.garrison.reduce((a,g)=>a+g.count*(UNIT_BY_ID[g.unitId]?UNIT_BY_ID[g.unitId].hp*0.3:30), 0) + this.wallMax(c.id)*0.2;
       if (defPower >= atkPower) {
+        if (this.s.stats) this.s.stats.repel++;
         this.addLog(`${c.name}: ${from.name}의 침공을 격퇴했습니다.`);
       } else {
         cs.owner = from.nation;

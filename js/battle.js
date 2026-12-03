@@ -500,8 +500,14 @@ const BattleScreen = {
       cs.owner = State.s.nation; cs.garrison = [];
       cs.facilities = {aude_mine: castle.capital?1:0, market:0, workshop:0, barracks:0, wall:0};
       State.s.armyAt = this.castleId;
+      if (State.s.stats) State.s.stats.win++;
       State.addLog(`${castle.name} 점령! 전리품 ◈${spoilGold} ✦${spoilShards}`);
-    } else State.addLog(`${castle.name} 공격 ${retreat?'후퇴':'실패'}.`);
+      // 마지막 성 점령 시 즉시 통일 판정
+      if (CASTLES.every(c=>State.s.castles[c.id].owner===State.s.nation)) { State.s.won = true; State.s.over = true; State.addLog('대륙을 통일했습니다!'); }
+    } else {
+      if (State.s.stats) retreat ? State.s.stats.retreat++ : State.s.stats.lose++;
+      State.addLog(`${castle.name} 공격 ${retreat?'후퇴':'실패'}.`);
+    }
     State.save();
     const overlay = document.createElement('div');
     overlay.className = 'overlay';
