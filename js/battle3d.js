@@ -273,9 +273,9 @@ function pickTreeKind(theme, rng) {
 function pickPropKind(theme, rng) {
   const pk = (arr) => arr[Math.floor(rng() * arr.length)];
   const r = rng();
-  if (theme === 'grass') return r < 0.3 ? 'Flowers_1' : r < 0.45 ? 'Chest_Closed' : pk(['dk:barrel','dk:crate','dk:mushrooms','dk:pot_large','dk:straw_pile','dk:sack_coins']);
+  if (theme === 'grass') return r < 0.3 ? 'Flowers_1' : r < 0.45 ? 'Chest_Closed' : pk(['dk:barrel','dk:crate','dk:mushrooms','dk:pot_large','dk:straw_pile','dk:sack_coins','mv:wheat','mv:hay','mv:pumpkin','mv:cabbage','mv:bush_a','mv:bush_b','mv:flower_red','mv:flower_yellow','mv:logs','mv:rock_a','mv:stall_a']);
   if (theme === 'snow') return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Flowers_1' : pk(['dk:lantern','dk:pillar_broken','dk:urn','dk:rubble_small','dk:obelisk']);
-  if (theme === 'desert') return r < 0.3 ? 'Chest_Closed' : r < 0.4 ? 'Crystal_Big' : pk(['dk:bones','dk:skull_pile','dk:rubble_large','dk:jars','dk:obelisk','dk:pillar_broken']);
+  if (theme === 'desert') return r < 0.3 ? 'Chest_Closed' : r < 0.4 ? 'Crystal_Big' : pk(['dk:bones','dk:skull_pile','dk:rubble_large','dk:jars','dk:obelisk','dk:pillar_broken','mv:deadshrub','mv:rock_b']);
   return r < 0.35 ? 'Crystal_Big' : r < 0.45 ? 'Chest_Closed' : pk(['dk:brazier','dk:bones','dk:chains','dk:obelisk','dk:rubble_large','dk:ore_rock']);
 }
 
@@ -661,7 +661,11 @@ const Battle3D = {
     const BASEP = 'assets3d/cubeworld/';
     const mtlL = new MTLLoader(), objL = new OBJLoader(), glbL = new GLTFLoader();
     const cache = {};
-    const loadOne = (kind) => kind.startsWith('dk:')
+    const loadOne = (kind) => kind.startsWith('mv:')
+      ? (cache[kind] || (cache[kind] = new Promise((res) => {
+          glbL.load('assets3d/medieval/glb/' + kind.slice(3) + '.glb', (g) => res(g.scene), undefined, () => res(null));
+        })))
+      : kind.startsWith('dk:')
       ? (cache[kind] || (cache[kind] = new Promise((res) => {
           glbL.load('assets3d/dungeon/glb/' + kind.slice(3) + '.glb', (g) => res(g.scene), undefined, () => res(null));
         })))
@@ -679,7 +683,7 @@ const Battle3D = {
         const bb = new THREE.Box3().setFromObject(tpl);
         const size = bb.getSize(new THREE.Vector3());
         const DK_TALL = ['dk:banner_standing','dk:obelisk','dk:pillar_broken','dk:brazier','dk:torch_standing','dk:lantern'];
-        const target = (it.kind.startsWith('Tree') || it.kind.startsWith('DeadTree')) ? 1.5 : DK_TALL.includes(it.kind) ? 0.95 : 0.55;
+        const target = (it.kind.startsWith('Tree') || it.kind.startsWith('DeadTree')) ? 1.5 : DK_TALL.includes(it.kind) ? 0.95 : it.kind.startsWith('mv:stall') ? 0.85 : it.kind === 'mv:wheat' || it.kind === 'mv:hay' ? 0.7 : 0.55;
         const k = target / (size.y || 1);
         const m = tpl.clone(true);
         m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
