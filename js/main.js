@@ -52,6 +52,18 @@ const App = {
     });
   },
   async boot() {
+    // 오래된 index.html 캐시 자동 갱신: 서버의 최신 버전과 다르면 1회 새로고침
+    try {
+      const cur = (document.querySelector('script[src*="main.js"]')?.src.match(/[?&]v=(\d+)/)||[])[1];
+      const html = await (await fetch(location.pathname + '?ts=' + Date.now(), {cache:'no-store'})).text();
+      const latest = (html.match(/main\.js\?v=(\d+)/)||[])[1];
+      if (cur && latest && cur !== latest && !sessionStorage.getItem('od-reloaded')) {
+        sessionStorage.setItem('od-reloaded','1');
+        location.href = location.pathname + '?b=' + latest;
+        return;
+      }
+      sessionStorage.removeItem('od-reloaded');
+    } catch(e) {}
     await Sprites.load();
     if (!this.current) this.title();   // 로드 대기 중 화면 전환이 있었으면 덮지 않음
   },
