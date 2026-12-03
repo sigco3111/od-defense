@@ -16,6 +16,7 @@ const MapScreen = {
       </div>
       <canvas id="map-canvas"></canvas>
       <div id="map-hint">드래그 이동 · 핀치/휠 확대 · 더블탭 전체 보기</div>
+      <div id="map-legend">⚑ 부대 위치 · ⚔ 공격 가능 · → 이동 가능 · 파란 숫자 = 주둔 병력</div>
       <div id="map-bottombar">
         <button id="btn-army" class="pill">부대 편성</button>
         <button id="btn-log" class="pill">기록</button>
@@ -300,10 +301,37 @@ const MapScreen = {
           ctx.fillText('내구 '+State.wallMax(c.id), p.x, p.y+20*s+24);
         }
       }
-      // 부대 위치 깃발
+      // 주둔 병력 배지 (내 성): 성 좌상단 원형 숫자
+      const br = Math.max(8, 8.5*s);
+      if (mine) {
+        const n = st.garrison.reduce((a,g)=>a+g.count,0);
+        const bx = p.x-20*s, by = p.y-18*s;
+        ctx.fillStyle='rgba(20,16,11,0.88)'; ctx.strokeStyle='#7ec8e8'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#bfe6f7'; ctx.font='bold '+Math.round(br*1.2)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(String(n), bx, by+1); ctx.textBaseline='alphabetic';
+      }
+      // 부대 위치 표시: 금색 큰 배지 (현재 부대가 있는 성)
       if (State.s.armyAt===c.id) {
-        ctx.font='15px serif'; ctx.fillStyle='#e8c96a'; ctx.textAlign='center';
-        ctx.fillText('⚑', p.x+24*s, p.y-18*s);
+        const fx = p.x+22*s, fy = p.y-18*s, fr = br*1.25;
+        ctx.fillStyle='rgba(60,44,12,0.95)'; ctx.strokeStyle='#e8c96a'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#ffe08a'; ctx.font='bold '+Math.round(fr*1.35)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('⚑', fx, fy+1); ctx.textBaseline='alphabetic';
+      } else if (!mine && State.neighbors(State.s.armyAt).includes(c.id)) {
+        // 부대에서 바로 공격 가능한 인접 적 성
+        const fx = p.x+22*s, fy = p.y-18*s, fr = br;
+        ctx.fillStyle='rgba(70,18,12,0.92)'; ctx.strokeStyle='#e8785a'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#ffb09a'; ctx.font='bold '+Math.round(fr*1.2)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('⚔', fx, fy+1); ctx.textBaseline='alphabetic';
+      } else if (mine && State.neighbors(State.s.armyAt).includes(c.id)) {
+        // 부대 이동 가능한 인접 내 성
+        const fx = p.x+22*s, fy = p.y-18*s, fr = br*0.9;
+        ctx.strokeStyle='#e8c96a'; ctx.lineWidth=1.5; ctx.setLineDash([3,2]);
+        ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle='#e8c96a'; ctx.font=Math.round(fr*1.2)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('→', fx, fy+1); ctx.textBaseline='alphabetic';
       }
     }
   },
