@@ -203,3 +203,10 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
   border-radius: 10px; padding: 5px 9px; cursor: pointer; }
 #btn-sound:active { transform: scale(0.96); }
 @media (max-width: 600px) { #btn-sound { bottom: 74px; } }   /* 모바일: 하단 바와 겹침 방지 */
+
+/* 튜토리얼 */
+.tut-box { max-width:340px; text-align:center; }
+.tut-body { color:#d8cfae; line-height:1.6; margin:14px 0 16px; font-size:14px; }
+.tut-dots { margin-bottom:14px; }
+.tut-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#5a4a30; margin:0 4px; }
+.tut-dot.on { background:#e8c96a; }

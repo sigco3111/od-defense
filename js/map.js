@@ -19,6 +19,7 @@ const MapScreen = {
       <div id="map-bottombar">
         <button id="btn-army" class="pill">부대 편성</button>
         <button id="btn-log" class="pill">기록</button>
+        <button id="btn-help" class="pill">도움말</button>
         <button id="btn-endday" class="pill primary">다음 날로</button>
       </div>
       <div id="castle-panel" class="panel hidden"></div>`;
@@ -29,6 +30,8 @@ const MapScreen = {
     document.getElementById('btn-endday').onclick = ()=>{ if (typeof Sfx!=='undefined') Sfx.play('day'); State.endDay(); App.refresh(); };
     document.getElementById('btn-army').onclick = ()=>App.show('formation');
     document.getElementById('btn-log').onclick = ()=>this.showLog();
+    document.getElementById('btn-help').onclick = ()=>Tutorial.show(0);
+    setTimeout(()=>Tutorial.maybeShow(), 600);
     this.attachInput();
     if (!this.bg) { this.bg = new Image(); this.bg.src = 'assets/bg/world.jpg'; this.bg.onload = ()=>{ this.computePositions(); if (!this.view) this.resetView(); this.draw(); }; }
     this.computePositions();
