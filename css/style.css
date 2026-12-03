@@ -290,3 +290,12 @@ select { font-family:inherit; background:#2b2016; color:#e8dcc0; border:1px soli
   #snd-panel { bottom:112px; }
   #map-toast { bottom:112px; }
 }
+
+/* 스크롤바: 게임 UI 톤(짙은 갈색 + 금 테두리)으로 통일 */
+* { scrollbar-width: thin; scrollbar-color: #8a6d2f #1a120b; }
+*::-webkit-scrollbar { width: 11px; height: 11px; }
+*::-webkit-scrollbar-track { background: #150e08; border-left: 1px solid #3a2b17; border-radius: 6px; }
+*::-webkit-scrollbar-thumb { background: linear-gradient(90deg,#b8923a,#7a5c22); border: 2px solid #150e08; border-radius: 7px; min-height: 36px; }
+*::-webkit-scrollbar-thumb:hover { background: linear-gradient(90deg,#e8c96a,#a8822e); }
+*::-webkit-scrollbar-corner { background: #150e08; }
+@media (max-width:620px) { body:has(#map-bottombar) #btn-sound { bottom:auto; right:auto; left:8px; top:50px; } }
