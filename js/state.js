@@ -280,7 +280,7 @@ const State = {
     // 적 성 수비 증강: 매일 일정 확률로 비플레이어 성 수비군이 늘어남 (국가 난이도 배율, 일수에 따라 상한 상승)
     {
       const gm = (typeof DIFF_MOD!=='undefined' && DIFF_MOD[s.nation] && DIFF_MOD[s.nation].grow) || 1;
-      const gcap = 3 + Math.floor(s.day * 0.9 * gm);
+      const gcap = 6;   // 파편 괴물 수비 상한 고정 (종류당 6기, 수도 +2)
       for (const c of CASTLES) {
         const cs = s.castles[c.id];
         if (cs.owner !== 'monster' || !cs.garrison.length) continue;   // 국가 성은 js/ai.js의 경제로 성장
